@@ -17,7 +17,7 @@ month.11 = noviembre
 month.12 = diciembre
 setting = {0}: {1}
 
-app.name = Cubewise
+app.name = Cubo Florecita
 colour.yellow = amarillo
 colour.orange = naranja
 colour.green = verde

@@ -14,7 +14,7 @@ shops' shelves. Written 21 Dec 2026. Until now every picture was drawn in code; 
 - A generator comes near a colour, not onto it. The colours are given so it aims right; I correct them afterwards to
   the app's exact ones, and cut every size the phones want from the one large picture.
 - **No picture has words in it.** The name is set in the app's own font (Nunito, extra bold) in code. Generators
-  misspell, and "Cubewise" is still a working name.
+  misspell. (It was still "Cubewise" then; it is Daisy Cube now, with a name of its own in each language.)
 
 ## Turn a picture down if
 

@@ -27,7 +27,7 @@ month.11 = November
 month.12 = December
 setting = {0}: {1}
 
-app.name = Cubewise
+app.name = Daisy Cube
 colour.yellow = yellow
 colour.orange = orange
 colour.green = green

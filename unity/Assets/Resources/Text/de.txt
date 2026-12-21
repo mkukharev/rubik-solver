@@ -17,7 +17,7 @@ month.11 = November
 month.12 = Dezember
 setting = {0}: {1}
 
-app.name = Cubewise
+app.name = Blümchenwürfel
 colour.yellow = Gelb
 colour.orange = Orange
 colour.green = Grün

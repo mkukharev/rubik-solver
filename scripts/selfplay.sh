@@ -7,9 +7,9 @@
 #   scripts/selfplay.sh <simulator's id> 0 7 & scripts/selfplay.sh <another's> 8 10 & wait
 set -eu
 cd "$(dirname "$0")/.."
-id=com.redium.cubewise
+id=com.redium.daisycube
 first="${2:-0}"; last="${3:-10}"
-xcrun simctl install "$1" build/derived/Build/Products/Debug-iphonesimulator/Cubewise.app
+xcrun simctl install "$1" build/derived/Build/Products/Debug-iphonesimulator/*.app
 xcrun simctl terminate "$1" $id 2>/dev/null || true
 folder="$(xcrun simctl get_app_container "$1" $id data)/Documents"
 mkdir -p "$folder"

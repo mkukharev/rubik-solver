@@ -30,6 +30,11 @@ namespace Cubewise
             var name = Ui.Label(Root, Words.Say("app.name"), 68, true, TextAlignmentOptions.Left);
             name.rectTransform.Strip(18, 124, true, 56);
             name.characterSpacing = -2;
+            /* the name is its own in every language, some longer: it stops short of the round keys and is written smaller if it must be */
+            int keys = Save.Family.players.Count > 1 ? 3 : 2;
+            name.rectTransform.offsetMax = new Vector2(-(40 + keys * (124 + 22)), name.rectTransform.offsetMax.y);
+            name.enableAutoSizing = true; name.fontSizeMin = 40; name.fontSizeMax = 68;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
             var grown = Ui.Round(Root, Shapes.Gear, () => App.Grown(false));
             grown.GetComponent<RectTransform>().Pin(1, 1, 124, 124, -40, -18);
             var look = Ui.Round(Root, Shapes.Palette, App.Look);

@@ -27,6 +27,15 @@ year olds to look at first. A line is named as in the text file.
   with one sentence after it. It should read as an invitation to whoever has a cube, never as something a child
   without one has failed to do.
 
+- The app's name (`app.name`) is its own in each language, not a translation of "Daisy Cube" (21 Dec 2026). Each is
+  built on that language's daisy or little flower of the first lesson: Blümchenwürfel, Cubo Florecita, Cube
+  Marguerite, Cubo Margheritina, Cubo Margarida, Кубик-ромашка, お花キューブ, 데이지 큐브, 小花魔方, 小花魔術方塊.
+  None was found as an app in its country's App Store or on Google Play (a search, not a trade mark search). Three
+  first choices were dropped for what they bring to mind: "Cubo Margarita" (the drink, most of all in Mexico), "Cubo
+  Margherita" (the pizza) and 小花方塊 (方塊 alone is a block game in Taiwan's store). A native reader should still
+  say whether each sounds like a name a child would use. German "Würfel" alone is first a die: the shop's subtitle
+  should say Zauberwürfel. Chinese says "little flower" on purpose: the word for a daisy has a rude sense.
+
 ## German (`de.txt`)
 
 - Righty, Lefty: Rechti, Linki. Move: Trick. Edge, corner, middle: Kante, Ecke, Mitte. Daisy: Gänseblümchen.

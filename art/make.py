@@ -144,8 +144,8 @@ def loading(width, height, dark):
     toy = night_with_shadow() if dark else with_shadow
     across = round(min(width * 0.86, height * 0.5))
     centred(page, toy.resize((across, across), Image.LANCZOS), 0.5, 0.44)
-    font = words("Cubewise", round(across * 0.115))
-    ImageDraw.Draw(page).text((width / 2, height * 0.44 + across * 0.44), "Cubewise", font=font, fill=NightInk if dark else Ink, anchor="mm")
+    font = words("Daisy Cube", round(across * 0.115))
+    ImageDraw.Draw(page).text((width / 2, height * 0.44 + across * 0.44), "Daisy Cube", font=font, fill=NightInk if dark else Ink, anchor="mm")
     return page
 
 def banner():
@@ -159,7 +159,7 @@ if (here / "loading/day.png").exists() and (here / "loading/night.png").exists()
         for dark in (False, True): save(loading(width, height, dark), f"loading/as-shown/{name}-{'night' if dark else 'day'}.jpg", True)
     plain = banner(); save(plain, "shop/banner.png", True)
     named = plain.copy()
-    ImageDraw.Draw(named).text((72, 250), "Cubewise", font=words("Cubewise", 84), fill=Ink, anchor="lm")
+    ImageDraw.Draw(named).text((72, 250), "Daisy Cube", font=words("Daisy Cube", 84), fill=Ink, anchor="lm")
     save(named, "shop/banner-with-the-name.jpg", True)
 
 # --- one sheet to look at: each icon as a phone cuts it, large and at the size it is met

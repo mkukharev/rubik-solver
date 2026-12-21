@@ -5,7 +5,7 @@
 # English prints a few too: those are labels that are meant to run over. A language is checked against them.
 set -eu
 cd "$(dirname "$0")/.."
-id=com.redium.cubewise
+id=com.redium.daisycube
 folder="$(xcrun simctl get_app_container "$1" $id data)/Documents"
 mkdir -p "$folder"
 found="$(mktemp)"

@@ -17,7 +17,7 @@ month.11 = ноября
 month.12 = декабря
 setting = {0}: {1}
 
-app.name = Cubewise
+app.name = Кубик-ромашка
 colour.yellow = жёлтый
 colour.orange = оранжевый
 colour.green = зелёный

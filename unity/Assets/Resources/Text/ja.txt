@@ -17,7 +17,7 @@ month.11 = 11月
 month.12 = 12月
 setting = {0}：{1}
 
-app.name = Cubewise
+app.name = お花キューブ
 colour.yellow = 黄色
 colour.orange = オレンジ
 colour.green = みどり

@@ -20,6 +20,11 @@ namespace Cubewise.EditorTools
         const string Folder = "Assets/Settings", Kept = "Assets/Resources", Scene = "Assets/Scenes/App.unity";
         /* what the phone shows before the app can draw: the colour at the top of every page, by day and by night */
         const string PaperHex = "fbf8f1", NightHex = "0e1524";
+        /* what the phones and the shops know the app by; the name a child sees is app.name in each language's text */
+        public const string Identifier = "com.redium.daisycube";
+        /* a line of a language's text file, by its name */
+        static string Line(string file, string name) =>
+            File.ReadAllLines(file).Where(line => line.StartsWith(name + " = ")).Select(line => line.Substring(name.Length + 3).Trim()).FirstOrDefault();
         static Color Paper => Ui.Hex(PaperHex);
 
         [MenuItem("Cubewise/Set up")]
@@ -189,7 +194,7 @@ namespace Cubewise.EditorTools
             settings.FindProperty("submitAnalytics").boolValue = false;
             settings.ApplyModifiedPropertiesWithoutUndo();
             PlayerSettings.companyName = "Redium";
-            PlayerSettings.productName = "Cubewise";
+            PlayerSettings.productName = "Daisy Cube";
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -199,7 +204,7 @@ namespace Cubewise.EditorTools
             PlayerSettings.stripEngineCode = true;
             foreach (var target in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android })
             {
-                PlayerSettings.SetApplicationIdentifier(target, "com.redium.cubewise");
+                PlayerSettings.SetApplicationIdentifier(target, Identifier);
                 PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
             }
             PlayerSettings.iOS.targetOSVersionString = "15.0";
@@ -219,7 +224,7 @@ namespace Cubewise.EditorTools
             var list = new UnityEditor.iOS.Xcode.PlistDocument();
             list.ReadFromFile(path + "/Info.plist");
             list.root.SetBoolean("CADisableMinimumFrameDurationOnPhone", true);
-            string Why(string file) => File.ReadAllLines(file).Where(line => line.StartsWith("photos.why = ")).Select(line => line.Substring(13).Trim()).FirstOrDefault();
+            string Why(string file) => Line(file, "photos.why");
             list.root.SetString("NSPhotoLibraryAddUsageDescription", Why(Kept + "/Text/en.txt"));
             /* the languages the app speaks, for the phone's settings and the shop's page */
             var languages = list.root.CreateArray("CFBundleLocalizations");
@@ -232,10 +237,12 @@ namespace Cubewise.EditorTools
             /* the phone asks in its owner's language */
             foreach (var file in Directory.GetFiles(Kept + "/Text", "*.txt"))
             {
-                string language = Path.GetFileNameWithoutExtension(file), why = Why(file);
-                if (why == null) continue;
+                /* and shows the app under its name in that language: each has its own (app.name) */
+                string language = Path.GetFileNameWithoutExtension(file), why = Why(file) ?? Why(Kept + "/Text/en.txt"), name = Line(file, "app.name");
+                string Quoted(string text) => text.Replace("\"", "\\\"");
                 Directory.CreateDirectory($"{path}/{language}.lproj");
-                File.WriteAllText($"{path}/{language}.lproj/InfoPlist.strings", $"\"NSPhotoLibraryAddUsageDescription\" = \"{why.Replace("\"", "\\\"")}\";\n");
+                File.WriteAllText($"{path}/{language}.lproj/InfoPlist.strings", $"\"NSPhotoLibraryAddUsageDescription\" = \"{Quoted(why)}\";\n"
+                    + (name == null ? "" : $"\"CFBundleDisplayName\" = \"{Quoted(name)}\";\n\"CFBundleName\" = \"{Quoted(name)}\";\n"));
                 project.AddFileToBuild(project.GetUnityMainTargetGuid(), project.AddFolderReference($"{language}.lproj", $"{language}.lproj"));
             }
             project.WriteToFile(projectPath);
@@ -367,6 +374,15 @@ namespace Cubewise.EditorTools
                 }
                 /* and the icon's one-colour form, for a phone that colours its icons itself: Unity has no place for it */
                 string launcher = path + "/../launcher/src/main/res";
+                /* under the icon, the app's name in the phone's language: each has its own (app.name) */
+                foreach (var file in Directory.GetFiles(Kept + "/Text", "*.txt"))
+                {
+                    string language = Path.GetFileNameWithoutExtension(file), name = Line(file, "app.name");
+                    if (language == "en" || name == null) continue;
+                    string folder = $"{launcher}/values-{(language.Contains("-") ? "b+" + language.Replace('-', '+') : language)}";
+                    Directory.CreateDirectory(folder);
+                    File.WriteAllText(folder + "/strings.xml", $"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n  <string name=\"app_name\">{System.Security.SecurityElement.Escape(name).Replace("'", "\\'")}</string>\n</resources>\n");
+                }
                 File.Copy("Assets/Icon/AndroidOneColour.png", launcher + "/mipmap-xxxhdpi/ic_launcher_one_colour.png", true);
                 foreach (var file in Directory.GetFiles(launcher + "/mipmap-anydpi-v26", "*.xml"))
                 {

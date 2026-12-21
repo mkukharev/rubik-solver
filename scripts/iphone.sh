@@ -13,4 +13,4 @@ xcodebuild -project build/ios-test/Unity-iPhone.xcodeproj -scheme Unity-iPhone -
   -quiet build > unity/Logs/xcode-iphone.log 2>&1 || { grep -E "error" unity/Logs/xcode-iphone.log | head -20; exit 1; }
 app="$(find "$PWD/build/derived-iphone/Build/Products" -maxdepth 2 -name "*.app" | head -1)"
 xcrun devicectl device install app --device "$1" "$app"
-xcrun devicectl device process launch --device "$1" com.redium.cubewise
+xcrun devicectl device process launch --device "$1" com.redium.daisycube

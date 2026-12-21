@@ -17,7 +17,7 @@ month.11 = 11月
 month.12 = 12月
 setting = {0}：{1}
 
-app.name = Cubewise
+app.name = 小花魔方
 colour.yellow = 黄色
 colour.orange = 橙色
 colour.green = 绿色

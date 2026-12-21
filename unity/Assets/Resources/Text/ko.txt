@@ -17,7 +17,7 @@ month.11 = 11월
 month.12 = 12월
 setting = {0}: {1}
 
-app.name = Cubewise
+app.name = 데이지 큐브
 colour.yellow = 노란색
 colour.orange = 주황색
 colour.green = 초록색
