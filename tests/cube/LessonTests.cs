@@ -265,6 +265,42 @@ namespace Cubewise.Tests
             Check.True(Lessons.Path.Where(lesson => lesson != Lessons.RealCube).SequenceEqual(Enumerable.Range(0, Lessons.Count)), "the ten are in their order");
         }
 
+        /* A card that says what a move does shows it. The move is made on a cube where it's wanted, the piece it's about
+           is lit, and when the turns are over everything done before is whole again, as the card promises. */
+        public static void WhatAMoveDoesIsShown()
+        {
+            for (int seed = 0; seed < 40; seed++)
+            {
+                var random = new Random(seed);
+                for (int lesson = 3; lesson <= 7; lesson++)
+                {
+                    var mess = Lessons.Cards(lesson, random).Single(card => card.Say == lesson + ".mess");
+                    Check.True(mess.Turns.Count >= 4, $"lesson {lesson}'s move isn't shown");
+                    var after = mess.State.After(mess.Turns);
+                    Check.True(after.IsSolved || (int)Teacher.Current(after) >= lesson - 1, $"lesson {lesson}'s move leaves what was done broken");
+                    var halfway = mess.State.After(mess.Turns.Take(mess.Turns.Count / 2).ToList());
+                    Check.True((int)Teacher.Current(halfway) < lesson - 1, $"lesson {lesson}'s move never looks broken on the way");
+                }
+                var cards = Lessons.Cards(3, random);
+                Card Named(string say) => cards.Single(card => card.Say == say);
+                var home = Named("3.home"); var front = home.State.Centre(Side.Front); var right = home.State.Centre(Side.Right);
+                Check.True(home.Turns.Count == 0 && home.State.Find(home.Look).Equals(new Place(1, 1, 1)), "the corner isn't shown above its home");
+                Check.True(home.Look.Contains(Colour.White) && home.Look.Contains(front) && home.Look.Contains(right), "its colours aren't those of the middles beside it");
+                var does = Named("3.does");
+                Check.Same(4, does.Turns.Count, "turns in one Righty");
+                Check.True(does.State.After(does.Turns)[Side.Down, 0, 2] == Colour.White && does.State.After(does.Turns).Find(does.Look).Equals(new Place(1, -1, 1)), "one Righty doesn't take it home");
+                var twisted = Named("3.twisted"); var once = twisted.State.After(twisted.Turns.Take(4).ToList()); var twice = twisted.State.After(twisted.Turns.Take(8).ToList());
+                Check.Same(12, twisted.Turns.Count, "turns in three Righties");
+                Check.True(once.Find(twisted.Look).Y == -1 && once[Side.Down, 0, 2] != Colour.White, "it doesn't go in twisted first");
+                Check.True(twice.Find(twisted.Look).Y == 1, "it doesn't come out again");
+                Check.True(twisted.State.After(twisted.Turns)[Side.Down, 0, 2] == Colour.White, "the third doesn't put it right");
+                var petal = Named("3.mess");
+                Check.True(petal.Look.Length == 2 && petal.Look.Contains(Colour.White) && petal.State.Find(petal.Look).Y == -1, "the piece lit isn't a petal of the cross");
+                Check.True(petal.State.After(petal.Turns.Take(1).ToList()).Find(petal.Look).Y != -1, "Righty's first turn doesn't lift it out");
+                Check.True(petal.State.After(petal.Turns).Find(petal.Look).Equals(petal.State.Find(petal.Look)), "it isn't put back");
+            }
+        }
+
         public static void OldProgressIsKept()
         {
             var old = new Progress { lessons = new Progress().lessons.Take(Lessons.Count).ToArray() };

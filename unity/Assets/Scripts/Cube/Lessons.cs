@@ -34,6 +34,8 @@ namespace Cubewise.Cube
         /* Tell: turns it shows over and over; Learn: the move */
         public List<Turn> Turns = new List<Turn>();
         public int[] Glow = Array.Empty<int>();
+        /* Tell: a piece to light up by its colours, wherever the turns shown take it */
+        public Colour[] Look;
         /* Learn: rounds, the last with nothing shown if there are three. Spot: questions to get right. Alone: goes to win */
         public int Times;
         /* Tell: shows how to tip the cube to see under and behind it */
@@ -78,6 +80,31 @@ namespace Cubewise.Cube
 
         static Card Tell(string say, CubeState state, IEnumerable<int> glow = null, string turns = "") =>
             new Card { Kind = CardKind.Tell, Say = say, State = state, Glow = glow?.ToArray() ?? Array.Empty<int>(), Turns = Turn.Read(turns) };
+        /* A moment in a stage, from a cube as that stage meets it: the cube just before the step that take says to start
+           at, and that step with as many after it as take asks for. What a move does is shown on it, not only said. */
+        static (CubeState State, List<Step> Steps) Moment(Stage stage, Random random, Func<List<Step>, int, int> take)
+        {
+            for (int tries = 0; tries < 400; tries++)
+            {
+                var state = Quiz.At(stage, random);
+                var plan = Teacher.Plan(state, stage);
+                for (int index = 0; index < plan.Count; index++)
+                {
+                    int count = take(plan, index);
+                    if (count > 0) return (state, plan.GetRange(index, count));
+                    state = state.After(plan[index].Turns);
+                }
+            }
+            throw new InvalidOperationException($"no such moment in {stage}");
+        }
+
+        /* a card that shows those steps' turns over and over, with the piece they're about lit up */
+        static Card Shown(string say, (CubeState State, List<Step> Steps) moment, Colour[] look = null, bool still = false) => new Card
+        {
+            Kind = CardKind.Tell, Say = say, State = moment.State, Look = look ?? moment.Steps[0].Look,
+            Turns = still ? new List<Turn>() : moment.Steps.SelectMany(step => step.Turns).ToList()
+        };
+
         static Card Learn(string say, string turns, int times = 3) =>
             new Card { Kind = CardKind.Learn, Say = say, State = CubeState.Solved, Turns = Turn.Read(turns), Times = times };
 
@@ -159,11 +186,20 @@ namespace Cubewise.Cube
             }
             var stage = (Stage)(lesson - 1);
             cards.Add(Tell(lesson + ".why", Reached(stage, random), Goal(stage)));
+            /* a white corner above its home, one Righty from in, and one that takes three: what's said about them is seen */
+            bool Twisted(List<Step> plan, int index) => index + 1 < plan.Count && plan[index + 1].Say == "corner.twisted";
+            var corner = stage != Stage.WhiteCorners ? default : Moment(stage, random, (plan, index) => plan[index].Say == "corner.righty" && !Twisted(plan, index) ? 1 : 0);
+            if (stage == Stage.WhiteCorners) cards.Add(Shown("3.home", corner, null, true));
             cards.Add(Tell(lesson + ".how", Quiz.At(stage, random)));
             cards.Add(new Card { Kind = CardKind.Watch, Say = "watch", State = Quiz.At(stage, random) });
             switch (stage)
             {
-                case Stage.WhiteCorners: cards.Add(Learn("learn.righty", Teacher.Righty)); break;
+                case Stage.WhiteCorners:
+                    cards.Add(Learn("learn.righty", Teacher.Righty));
+                    cards.Add(Shown("3.does", corner));
+                    cards.Add(Shown("3.twisted", Moment(stage, random, (plan, index) =>
+                        plan[index].Say == "corner.righty" && Twisted(plan, index) && !Twisted(plan, index + 2) ? 3 : 0)));
+                    break;
                 case Stage.MiddleEdges:
                     cards.Add(Learn("learn.lefty", Teacher.Lefty));
                     cards.Add(Learn("learn.edgeright", "U " + Teacher.Righty + " y " + Teacher.Lefty));
@@ -175,9 +211,18 @@ namespace Cubewise.Cube
                 case Stage.LastTwist: cards.Add(Learn("learn.twist", Teacher.TwistMove)); break;
             }
             /* A move takes apart what's done and puts it back. Halfway, the cube looks worse than before, and that's where
-               children stop: so it's said before their first go, in every lesson with such a move. The last twist says it
-               in its own way. */
-            if (stage >= Stage.WhiteCorners && stage < Stage.LastTwist) cards.Add(Tell(lesson + ".mess", Quiz.At(stage, random)));
+               children stop: so it's shown before their first go, in every lesson with such a move: the move is made on a
+               cube where it's wanted, over and over, and what was done comes back each time. The last twist says it in
+               its own way. */
+            switch (stage)
+            {
+                /* the petal on the right is the one Righty lifts out of the cross and puts back */
+                case Stage.WhiteCorners: cards.Add(Shown("3.mess", corner, corner.State.PieceAt(new Place(1, -1, 0)).ToArray())); break;
+                case Stage.MiddleEdges: cards.Add(Shown("4.mess", Moment(stage, random, (plan, index) => plan[index].Say.StartsWith("edge.away") ? 4 : 0))); break;
+                case Stage.YellowCross: cards.Add(Shown("5.mess", Moment(stage, random, (plan, index) => plan[index].Say == "yellow.line" ? 1 : 0))); break;
+                case Stage.YellowEdges: cards.Add(Shown("6.mess", Moment(stage, random, (plan, index) => plan[index].Say == "sides.move" ? 1 : 0))); break;
+                case Stage.YellowCorners: cards.Add(Shown("7.mess", Moment(stage, random, (plan, index) => plan[index].Say == "place.move" ? 1 : 0))); break;
+            }
             cards.Add(new Card { Kind = CardKind.Spot, Say = "spot", Times = 4 });
             cards.Add(new Card { Kind = CardKind.Together, Say = "together" });
             cards.Add(new Card { Kind = CardKind.Alone, Say = "alone", Times = 3 });

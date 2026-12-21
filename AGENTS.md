@@ -24,6 +24,12 @@ watching to doing alone:
 4. **Together**: the child turns, the coach says what's next.
 5. **Alone**: three goes with no help. Help is always there, but a go with help doesn't count.
 
+Every line that says what to do says why (Maxim, 21 Dec 2026): what the move is for, what it will do, how the child
+can tell where a piece belongs. A child who only follows orders can't go on alone. And what a move does is shown, not
+only said: a card about it makes the move on a cube where it's wanted, over and over, with the piece it's about lit
+up (`Lessons.Moment`, `Lessons.Shown`; tested: what the card promises does happen). The coach says what it sees: a
+corner that went in twisted and one that came back up get different lines (`Teacher`).
+
 Finished lessons come back as warm-ups after 1, 3, 7, 16 and 35 days (`Progress.Due`).
 
 The last lesson is the whole cube alone, five times over at least three days: only two a day count, and the last two have no

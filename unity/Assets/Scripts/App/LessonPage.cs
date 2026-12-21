@@ -91,7 +91,7 @@ namespace Cubewise
         IEnumerator Tell(Card card)
         {
             Cube.Show(card.State);
-            Cube.Glow(card.Glow);
+            if (card.Look != null) Cube.Look(card.Look); else Cube.Glow(card.Glow);
             Say(Words.Say("card." + card.Say));
             var demo = card.Tip ? StartCoroutine(Tip()) : card.Turns.Count > 0 ? StartCoroutine(Demo(card)) : null;
             if (card.Again > 0)
@@ -177,14 +177,21 @@ namespace Cubewise
             }
         }
 
+        /* The card's turns, slowly, then a look at what they did, then the same again from the start: so what a move does
+           to one piece can be watched as often as it takes. */
         IEnumerator Demo(Card card)
         {
             while (true)
+            {
                 foreach (var turn in card.Turns)
                 {
                     yield return new WaitForSeconds(0.5f);
                     yield return Cube.Play(turn, 0.6f);
                 }
+                yield return new WaitForSeconds(1.6f);
+                Cube.Show(card.State);
+                yield return new WaitForSeconds(0.6f);
+            }
         }
 
         IEnumerator Watch(Card card)

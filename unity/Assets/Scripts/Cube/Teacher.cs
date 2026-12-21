@@ -229,7 +229,10 @@ namespace Cubewise.Cube
                 {
                     var option = new Option(state, Stage.WhiteCorners).Add("corner.hold", Turn.Times('y', hold), piece, front, right)
                         .Top("corner.above", now => now.Find(piece).Equals(new Place(1, 1, 1)), piece, front, right);
-                    for (int again = 0; !WhiteCornerHome(option.State); again++) option.Add(again == 0 ? "corner.righty" : "corner.again", Righty, piece);
+                    /* Righty swaps the corner on top with the one under it, turned a little: so it's in after one, three or
+                       five, and between them it's either in but twisted or back on top. Each is said for what it is. */
+                    for (int again = 0; !WhiteCornerHome(option.State); again++)
+                        option.Add(again == 0 ? "corner.righty" : option.State.Find(piece).Y < 0 ? "corner.twisted" : "corner.back", Righty, piece);
                     options.Add(option);
                 }
                 else if (!waiting && held.PieceAt(new Place(1, -1, 1)).Contains(Colour.White))
@@ -251,9 +254,9 @@ namespace Cubewise.Cube
                     .Add("edge.match", Turn.Times('U', top), piece, front);
                 var other = lined[Side.Up, 2, 1];
                 if (other == lined.Centre(Side.Right))
-                    option.Add("edge.awayleft", "U", piece, other).Add("edge.righty", Righty, piece).Add("edge.nextleft", "y", piece).Add("edge.lefty", Lefty, piece);
+                    option.Add("edge.awayleft", "U", piece, other).Add("edge.out.righty", Righty, piece).Add("edge.nextleft", "y", piece).Add("edge.in.lefty", Lefty, piece);
                 else
-                    option.Add("edge.awayright", "U'", piece, other).Add("edge.lefty", Lefty, piece).Add("edge.nextright", "y'", piece).Add("edge.righty", Righty, piece);
+                    option.Add("edge.awayright", "U'", piece, other).Add("edge.out.lefty", Lefty, piece).Add("edge.nextright", "y'", piece).Add("edge.in.righty", Righty, piece);
                 options.Add(option);
             }
             if (options.Count > 0) return;
@@ -263,7 +266,7 @@ namespace Cubewise.Cube
                 var stuck = held.PieceAt(new Place(1, 0, 1)).ToArray();
                 if (stuck.Contains(Colour.Yellow) || MiddleEdgeHome(held)) continue;
                 options.Add(new Option(state, Stage.MiddleEdges).Add("edge.stuck", Turn.Times('y', hold), stuck).Add("edge.out", "U", stuck)
-                    .Add("edge.righty", Righty, stuck).Add("edge.nextleft", "y", stuck).Add("edge.lefty", Lefty, stuck));
+                    .Add("edge.free.righty", Righty, stuck).Add("edge.nextleft", "y", stuck).Add("edge.free.lefty", Lefty, stuck));
             }
         }
 

@@ -101,6 +101,30 @@ year olds to look at first. A line is named as in the text file.
 - Look at: 招 and the moves' names (側面招, 角塊招, 扭扭招), 彎角 for the corner shape, `home.mycube` (解開我的方塊),
   `look.title` (我的造型), 橘色 for orange (Hong Kong says 橙色).
 
+## The lines that say why (21 Dec 2026)
+
+Forty-seven English lines were rewritten or added so that each instruction gives its reason, and three were dropped
+(`step.corner.again`, `step.edge.righty`, `step.edge.lefty`). All ten translations followed the same day. They are
+longer than what they replaced and say something exact about how the cube moves, so they are the first lines a
+native reader should check. Where the translator had doubts:
+
+- In every language: `card.3.twisted` (keeping "twisted" and "turned" apart), `step.sides.moveopposite` (long, and
+  "two across" can be taken for the two that match), `step.place.none` ("sends three corners round"),
+  `step.edge.free.lefty` ("the wrong edge" must not sound like the child's mistake), `step.twist.move`.
+- "It" for a move: German says "Das …", French "Ça …", Russian "Этот приём …", Spanish "Así …", so that Righty and
+  Lefty need no gender. Russian could say "Он", as `card.learn.righty` already does, and be shorter.
+- Colours in a gap: German "Mitten mit {0}" (no dative form of a colour exists in the file), French "il y a {0:le}
+  et {1:le}" and "son dessus est {0}", Spanish and Portuguese "tiene/tem {0}", Italian never an article before a
+  gap, Korean never a particle after one (which makes `step.corner.hold` long).
+- Portuguese: "vira" is both "becomes" (`step.yellow.*`) and the twist's verb; "se transforma em" if that clashes.
+- French: `step.twist.hold` and `step.twist.move` say "tourner" where the file elsewhere says "retourner".
+- Japanese: `step.twist.next` (ひとりでに beside the file's many ひとりで), `card.4.mess` and `card.6.mess` (何回か).
+- Korean: 방향을 바꿔요 for turning a corner, to keep it from 돌려요; 십자가 in `step.yellow.*` also means a crucifix
+  (십자 모양 avoids it).
+- Chinese: `step.daisy.space` and `step.edge.out` say 带走 and 换到上面 where 挤 would be exact; traditional says
+  對不好 and 好起來 where 修 would be the word. Both were chosen to stay within the letters the font had; the font
+  can be remade (`scripts/fonts.py`), so a reader should prefer the exact word.
+
 ## Seen on a screen
 
 All ten were walked through every page and every lesson on an iPhone simulator (`scripts/language.sh`), with nothing
