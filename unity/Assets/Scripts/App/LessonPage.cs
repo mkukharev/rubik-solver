@@ -92,7 +92,7 @@ namespace Cubewise
         {
             Cube.Show(card.State);
             if (card.Look != null) Cube.Look(card.Look); else Cube.Glow(card.Glow);
-            Say(Words.Say("card." + card.Say));
+            Say(Words.Say("card." + card.Say, card.Colours.Select(Words.Name).ToArray()));
             var demo = card.Tip ? StartCoroutine(Tip()) : card.Turns.Count > 0 ? StartCoroutine(Demo(card)) : null;
             if (card.Again > 0)
             {

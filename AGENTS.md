@@ -157,7 +157,9 @@ screen's size (`1248x1972`) shows the app as that screen would. It is not the ph
 
 - Names are whole words, as in mageholm.
 - A rule of the cube or of teaching goes in `Scripts/Cube` with a test. Randomness and the day are passed in.
-- Lines are short, say one thing, and never tell a child off.
+- Lines are short, say one thing, and never tell a child off. "One thing" is meant strictly (Maxim, 21 Dec 2026): a line that is
+  correct but takes working out ("this one's other two match the two middles beside it") is wrong. Name the thing, name
+  its colours, and say the next thing on the next card; a card lights exactly what its line names (`Lessons.Lit`).
 - Pink always and only means "do this".
 - The app never says "Rubik's": it's someone's trade mark. It says "the cube" (tested).
 - A child never sees a price or a sum unasked: something shut leads to "ask a grown-up" first.

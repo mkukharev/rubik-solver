@@ -283,9 +283,13 @@ namespace Cubewise.Tests
                 }
                 var cards = Lessons.Cards(3, random);
                 Card Named(string say) => cards.Single(card => card.Say == say);
-                var home = Named("3.home"); var front = home.State.Centre(Side.Front); var right = home.State.Centre(Side.Right);
-                Check.True(home.Turns.Count == 0 && home.State.Find(home.Look).Equals(new Place(1, 1, 1)), "the corner isn't shown above its home");
-                Check.True(home.Look.Contains(Colour.White) && home.Look.Contains(front) && home.Look.Contains(right), "its colours aren't those of the middles beside it");
+                /* where a piece lives is told a thing at a time, each card lighting exactly what its line names */
+                var home = Named("3.home.1"); var front = home.State.Centre(Side.Front); var right = home.State.Centre(Side.Right);
+                var above = home.State.PieceAt(new Place(1, 1, 1)).ToArray();
+                Check.True(above.Contains(Colour.White) && above.Contains(front) && above.Contains(right), "the corner shown isn't the one that lives between the middles in sight");
+                Check.True(home.Colours.SequenceEqual(new[] { front, right }) && Named("3.home.2").Colours.SequenceEqual(new[] { front, right }), "the colours named aren't the corner's");
+                Check.True(home.Glow.Length == 3 && Named("3.home.2").Glow.Length == 5 && Named("3.home.3").Glow.Length == 8, "a card lights more or less than it names");
+                Check.True(Named("3.home.2").Glow.Contains((int)Side.Front * 9 + 4) && Named("3.home.3").Glow.Intersect(CubeState.At(new Place(1, -1, 1))).Count() == 3, "the middles or the home aren't lit");
                 var does = Named("3.does");
                 Check.Same(4, does.Turns.Count, "turns in one Righty");
                 Check.True(does.State.After(does.Turns)[Side.Down, 0, 2] == Colour.White && does.State.After(does.Turns).Find(does.Look).Equals(new Place(1, -1, 1)), "one Righty doesn't take it home");
@@ -299,8 +303,11 @@ namespace Cubewise.Tests
                 Check.True(lift.State.Find(lift.Look).Y == 0 && lifted.Find(lift.Look).Y == 1 && CubeState.At(lifted.Find(lift.Look)).Any(index => index < 9 && lifted[index] == Colour.White), "the white edge isn't carried up to be a petal");
                 var drop = In(2, "2.does"); var dropped = drop.State.After(drop.Turns);
                 Check.True(drop.State.Find(drop.Look).Y == 1 && dropped.Find(drop.Look).Equals(new Place(0, -1, 1)) && dropped[Side.Front, 2, 1] == dropped.Centre(Side.Front), "the petal doesn't go down on its own side");
-                var edgeHome = In(4, "4.home"); var edge = edgeHome.State.PieceAt(new Place(0, 1, 1)).ToArray();
-                Check.True(edgeHome.Turns.Count == 0 && edge.OrderBy(c => c).SequenceEqual(edgeHome.Look.OrderBy(c => c)) && !edge.Contains(Colour.Yellow), "the edge isn't shown where its home can be read");
+                var four = Lessons.Cards(4, random);
+                var edgeHome = four.Single(card => card.Say == "4.home.1"); var edge = edgeHome.State.PieceAt(new Place(0, 1, 1)).ToArray();
+                Check.True(edgeHome.Turns.Count == 0 && edge.OrderBy(c => c).SequenceEqual(edgeHome.Colours.OrderBy(c => c)) && !edge.Contains(Colour.Yellow), "the edge isn't shown where its home can be read");
+                Check.True(edgeHome.Colours.SequenceEqual(new[] { edgeHome.State.Centre(Side.Front), edgeHome.State.Centre(Side.Right) }), "the edge's home isn't between the two middles in sight");
+                Check.True(edgeHome.Glow.Length == 2 && four.Single(card => card.Say == "4.home.3").Glow.Intersect(CubeState.At(new Place(1, 0, 1))).Count() == 2, "the edge or its home isn't lit");
                 var outward = In(4, "4.out"); var inward = In(4, "4.in");
                 Check.True(outward.Look.Contains(Colour.White) && outward.State.Find(outward.Look).Y == -1 && outward.State.After(outward.Turns).Find(outward.Look).Y == 1, "the first half doesn't lift the white corner out");
                 Check.True(inward.State.Find(inward.Look).Y == 1 && inward.State.After(inward.Turns).Find(inward.Look).Y == 0 && (int)Teacher.Current(inward.State.After(inward.Turns)) >= 3, "the second half doesn't put the edge in and the corner back");
@@ -311,8 +318,9 @@ namespace Cubewise.Tests
                 var sides = In(6, "6.does"); var swapped = sides.State.After(sides.Turns);
                 Check.True(sides.State.Find(sides.Look).Equals(new Place(0, 1, 1)) && swapped.Find(sides.Look).Equals(new Place(-1, 1, 0)), "the front edge doesn't go to the left");
                 Check.True(swapped.PieceAt(new Place(1, 1, 0)).SequenceEqual(sides.State.PieceAt(new Place(1, 1, 0))) && swapped.PieceAt(new Place(0, 1, -1)).SequenceEqual(sides.State.PieceAt(new Place(0, 1, -1))), "the back and right edges don't stay");
-                var placed = In(7, "7.home"); var around = new[] { Colour.Yellow, placed.State.Centre(Side.Front), placed.State.Centre(Side.Right) };
-                Check.True(placed.Turns.Count == 0 && placed.State.Find(placed.Look).Equals(new Place(1, 1, 1)) && placed.Look.OrderBy(c => c).SequenceEqual(around.OrderBy(c => c)), "the corner shown isn't one in its place");
+                var placed = In(7, "7.home.1"); var around = new[] { Colour.Yellow, placed.State.Centre(Side.Front), placed.State.Centre(Side.Right) };
+                Check.True(placed.Turns.Count == 0 && placed.State.PieceAt(new Place(1, 1, 1)).OrderBy(c => c).SequenceEqual(around.OrderBy(c => c)), "the corner shown isn't one in its place");
+                Check.True(placed.Colours.SequenceEqual(around.Skip(1)), "the colours named aren't the corner's");
                 var cycle = In(7, "7.does"); var cycled = cycle.State.After(cycle.Turns);
                 Check.True(cycle.State.Find(cycle.Look).Equals(new Place(-1, 1, 1)) && cycled.Find(cycle.Look).Y == 1 && !cycled.Find(cycle.Look).Equals(new Place(-1, 1, 1)), "the corner watched doesn't move round the top");
                 Check.True(cycled.PieceAt(new Place(1, 1, 1)).OrderBy(c => c).SequenceEqual(cycle.State.PieceAt(new Place(1, 1, 1)).OrderBy(c => c)), "the front right corner doesn't stay");

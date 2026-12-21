@@ -36,6 +36,8 @@ namespace Cubewise.Cube
         public int[] Glow = Array.Empty<int>();
         /* Tell: a piece to light up by its colours, wherever the turns shown take it */
         public Colour[] Look;
+        /* Tell: the colours its line names, as a step's line does */
+        public Colour[] Colours = Array.Empty<Colour>();
         /* Learn: rounds, the last with nothing shown if there are three. Spot: questions to get right. Alone: goes to win */
         public int Times;
         /* Tell: shows how to tip the cube to see under and behind it */
@@ -107,6 +109,16 @@ namespace Cubewise.Cube
         };
         static Card Shown(string say, (CubeState State, List<Step> Steps) moment, bool still = false) => Shown(say, moment, moment.Steps[0].Look, still);
         static Colour[] Piece(CubeState state, int x, int y, int z) => state.PieceAt(new Place(x, y, z)).ToArray();
+
+        /* A card that says one plain thing about a cube and lights exactly what it names: these places and these sides'
+           middles, and nothing else. How a piece's colours say where it lives is told in such cards, a thing at a time:
+           the piece and its colours, then the middles of those colours, then the place between them. */
+        static Card Lit(string say, CubeState state, Place[] places, Side[] middles, params Colour[] colours) => new Card
+        {
+            Kind = CardKind.Tell, Say = say, State = state, Colours = colours,
+            Glow = places.SelectMany(place => CubeState.At(place)).Concat(middles.Select(side => (int)side * 9 + 4)).ToArray()
+        };
+        static readonly Side[] none = Array.Empty<Side>(), frontRight = { Side.Front, Side.Right };
 
         static Card Learn(string say, string turns, int times = 3) =>
             new Card { Kind = CardKind.Learn, Say = say, State = CubeState.Solved, Turns = Turn.Read(turns), Times = times };
@@ -198,8 +210,26 @@ namespace Cubewise.Cube
             {
                 case Stage.Daisy: cards.Add(Tell("1.because", Reached(stage, random), Goal(stage))); break;
                 case Stage.WhiteCross: cards.Add(Tell("2.because", Reached(stage, random), Goal(stage))); break;
-                case Stage.WhiteCorners: cards.Add(Shown("3.home", corner, true)); break;
-                case Stage.MiddleEdges: cards.Add(Shown("4.home", Moment(stage, random, (plan, index) => Says(plan, index, "edge.away") ? 1 : 0), true)); break;
+                case Stage.WhiteCorners:
+                {
+                    var cube = corner.State; Place piece = new Place(1, 1, 1), home = new Place(1, -1, 1);
+                    Colour front = cube.Centre(Side.Front), right = cube.Centre(Side.Right);
+                    cards.Add(Lit("3.home.1", cube, new[] { piece }, none, front, right));
+                    cards.Add(Lit("3.home.2", cube, new[] { piece }, frontRight, front, right));
+                    cards.Add(Lit("3.home.3", cube, new[] { piece, home }, frontRight));
+                    break;
+                }
+                case Stage.MiddleEdges:
+                {
+                    /* an edge that goes to the right, so that both its middles and its home are in sight */
+                    var cube = Moment(stage, random, (plan, index) => plan[index].Say == "edge.awayleft" ? 1 : 0).State;
+                    Place piece = new Place(0, 1, 1), home = new Place(1, 0, 1);
+                    Colour front = cube.Centre(Side.Front), right = cube.Centre(Side.Right);
+                    cards.Add(Lit("4.home.1", cube, new[] { piece }, none, front, right));
+                    cards.Add(Lit("4.home.2", cube, new[] { piece }, frontRight, front, right));
+                    cards.Add(Lit("4.home.3", cube, new[] { piece, home }, frontRight));
+                    break;
+                }
             }
             cards.Add(Tell(lesson + ".how", Quiz.At(stage, random)));
             /* and what the stage's one little turn does to a piece, before a whole one is watched */
@@ -209,7 +239,15 @@ namespace Cubewise.Cube
                 case Stage.WhiteCross:
                     cards.Add(Shown("2.does", Moment(stage, random, (plan, index) => plan[index].Say == "cross.match" && Says(plan, index + 1, "cross.drop") ? 2 : 0)));
                     break;
-                case Stage.YellowCorners: cards.Add(Shown("7.home", Moment(stage, random, (plan, index) => plan[index].Say == "place.move" ? 1 : 0), true)); break;
+                case Stage.YellowCorners:
+                {
+                    var cube = Moment(stage, random, (plan, index) => plan[index].Say == "place.move" ? 1 : 0).State;
+                    var piece = new[] { new Place(1, 1, 1) };
+                    Colour front = cube.Centre(Side.Front), right = cube.Centre(Side.Right);
+                    cards.Add(Lit("7.home.1", cube, piece, none, front, right));
+                    cards.Add(Lit("7.home.2", cube, piece, new[] { Side.Up, Side.Front, Side.Right }, front, right));
+                    break;
+                }
             }
             cards.Add(new Card { Kind = CardKind.Watch, Say = "watch", State = Quiz.At(stage, random) });
             switch (stage)

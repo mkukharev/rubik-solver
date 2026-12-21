@@ -152,6 +152,22 @@ it only comes up; the two go down together in the second half. Doubts from this 
 - The Chinese lines that had been worded round missing letters now use the exact words (挤, 修); simplified
   `why.space.no` may be another such line.
 
+A third pass the same day made the hardest of those lines plain. One card that said how a piece's colours tell
+where it lives became three ("This one is white, {0} and {1}." / "Here is the {0} middle. And here is the {1}
+middle." / "So this corner lives between those two, down at the bottom."), for the corner, the edge and the yellow
+corner; `card.2.because`, `card.3.twisted` and `step.corner.hold` were reworded. They are the first card lines with
+colours in their gaps. Doubts:
+
+- "This one is white, {0} and {1}" says "has" in German, Spanish, Portuguese, Chinese and Korean, so that no colour
+  has to agree with the piece. Russian says "this corner's colours: …"; French says "il y a {0:le} et {1:le}" for
+  the edge, which is feminine.
+- "Until they are in front and on the right" is spelt out as "one in front, the other on the right" in Spanish,
+  Portuguese and Chinese: a bare "they" read as both being front right.
+- German `step.corner.hold` says "gehört zwischen die {0:e} Mitte" where "wohnt zwischen der roten Mitte" would need
+  a form of the colour the file doesn't have. Russian has two colons in a row there for the same reason.
+- `card.2.because` names red outright, as English does: it must stay the same word as that file's `colour.red`.
+- "Again and again" (`card.3.twisted`): Italian "ancora e ancora" and Portuguese "de novo e de novo" may be stiff.
+
 ## The shops' texts (21 Dec 2026)
 
 `store/text/<language>.txt` holds what a parent reads in the App Store and on Google Play: written in English and
