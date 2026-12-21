@@ -125,6 +125,24 @@ native reader should check. Where the translator had doubts:
   對不好 and 好起來 where 修 would be the word. Both were chosen to stay within the letters the font had; the font
   can be remade (`scripts/fonts.py`), so a reader should prefer the exact word.
 
+A second batch the same day gave every lesson its explaining cards (fourteen new `card.*` lines: `1.because`,
+`1.does`, `2.because`, `2.does`, `4.home`, `4.out`, `4.in`, `5.dot`, `5.corner`, `6.does`, `7.home`, `7.does`,
+`8.does`, `8.mess`) and corrected four `step.edge.*` lines, which had said the corner comes up "to meet the edge":
+it only comes up; the two go down together in the second half. Doubts from this batch:
+
+- "Side" is two things in English, a face of the cube and where a petal sits round the middle; `card.1.because` and
+  `card.2.because` had to choose a word in every language (Spanish "lado", Italian "parte", Russian "сторона").
+- "Its own colour" in `card.2.because` means the petal's second colour, not white; German and French are as loose as
+  the English.
+- "The first half" and "the second half" of a move (`card.4.out`, `card.4.in`) brought in a new word everywhere:
+  Hälfte, moitié, はんぶん, 절반.
+- French `card.6.does` says "arête" where the lesson otherwise says "côté"; `card.5.*` say "À partir de …" where the
+  steps say "… devient …".
+- Japanese and Korean `card.5.mess` and `card.8.mess` now say "the rows below" with no number; "the two rows below"
+  read better and is still true.
+- The Chinese lines that had been worded round missing letters now use the exact words (挤, 修); simplified
+  `why.space.no` may be another such line.
+
 ## Seen on a screen
 
 All ten were walked through every page and every lesson on an iPhone simulator (`scripts/language.sh`), with nothing

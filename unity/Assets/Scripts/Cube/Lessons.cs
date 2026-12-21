@@ -98,12 +98,15 @@ namespace Cubewise.Cube
             throw new InvalidOperationException($"no such moment in {stage}");
         }
 
-        /* a card that shows those steps' turns over and over, with the piece they're about lit up */
-        static Card Shown(string say, (CubeState State, List<Step> Steps) moment, Colour[] look = null, bool still = false) => new Card
+        /* a card that shows those steps' turns over and over, with a piece lit up: the one the first step is about, or
+           another that's worth watching; with still, the cube as it is before them, to be looked at */
+        static Card Shown(string say, (CubeState State, List<Step> Steps) moment, Colour[] look, bool still = false) => new Card
         {
-            Kind = CardKind.Tell, Say = say, State = moment.State, Look = look ?? moment.Steps[0].Look,
+            Kind = CardKind.Tell, Say = say, State = moment.State, Look = look,
             Turns = still ? new List<Turn>() : moment.Steps.SelectMany(step => step.Turns).ToList()
         };
+        static Card Shown(string say, (CubeState State, List<Step> Steps) moment, bool still = false) => Shown(say, moment, moment.Steps[0].Look, still);
+        static Colour[] Piece(CubeState state, int x, int y, int z) => state.PieceAt(new Place(x, y, z)).ToArray();
 
         static Card Learn(string say, string turns, int times = 3) =>
             new Card { Kind = CardKind.Learn, Say = say, State = CubeState.Solved, Turns = Turn.Read(turns), Times = times };
@@ -189,8 +192,25 @@ namespace Cubewise.Cube
             /* a white corner above its home, one Righty from in, and one that takes three: what's said about them is seen */
             bool Twisted(List<Step> plan, int index) => index + 1 < plan.Count && plan[index + 1].Say == "corner.twisted";
             var corner = stage != Stage.WhiteCorners ? default : Moment(stage, random, (plan, index) => plan[index].Say == "corner.righty" && !Twisted(plan, index) ? 1 : 0);
-            if (stage == Stage.WhiteCorners) cards.Add(Shown("3.home", corner, null, true));
+            bool Says(List<Step> plan, int index, string start) => index < plan.Count && plan[index].Say.StartsWith(start);
+            /* why this stage is done this way, and how a child can tell where a piece belongs: before how it's done */
+            switch (stage)
+            {
+                case Stage.Daisy: cards.Add(Tell("1.because", Reached(stage, random), Goal(stage))); break;
+                case Stage.WhiteCross: cards.Add(Tell("2.because", Reached(stage, random), Goal(stage))); break;
+                case Stage.WhiteCorners: cards.Add(Shown("3.home", corner, true)); break;
+                case Stage.MiddleEdges: cards.Add(Shown("4.home", Moment(stage, random, (plan, index) => Says(plan, index, "edge.away") ? 1 : 0), true)); break;
+            }
             cards.Add(Tell(lesson + ".how", Quiz.At(stage, random)));
+            /* and what the stage's one little turn does to a piece, before a whole one is watched */
+            switch (stage)
+            {
+                case Stage.Daisy: cards.Add(Shown("1.does", Moment(stage, random, (plan, index) => plan[index].Say == "daisy.lift" ? 1 : 0))); break;
+                case Stage.WhiteCross:
+                    cards.Add(Shown("2.does", Moment(stage, random, (plan, index) => plan[index].Say == "cross.match" && Says(plan, index + 1, "cross.drop") ? 2 : 0)));
+                    break;
+                case Stage.YellowCorners: cards.Add(Shown("7.home", Moment(stage, random, (plan, index) => plan[index].Say == "place.move" ? 1 : 0), true)); break;
+            }
             cards.Add(new Card { Kind = CardKind.Watch, Say = "watch", State = Quiz.At(stage, random) });
             switch (stage)
             {
@@ -204,11 +224,33 @@ namespace Cubewise.Cube
                     cards.Add(Learn("learn.lefty", Teacher.Lefty));
                     cards.Add(Learn("learn.edgeright", "U " + Teacher.Righty + " y " + Teacher.Lefty));
                     cards.Add(Learn("learn.edgeleft", "U' " + Teacher.Lefty + " y' " + Teacher.Righty));
+                    /* the move's two halves: the white corner under the edge's home comes up, then goes back with the edge */
+                    var first = Moment(stage, random, (plan, index) => Says(plan, index, "edge.away") ? 2 : 0);
+                    cards.Add(Shown("4.out", first, Piece(first.State, first.Steps[1].Say == "edge.out.righty" ? 1 : -1, -1, 1)));
+                    cards.Add(Shown("4.in", Moment(stage, random, (plan, index) => Says(plan, index, "edge.next") && Says(plan, index + 1, "edge.in.") ? 2 : 0)));
                     break;
-                case Stage.YellowCross: cards.Add(Learn("learn.cross", Teacher.CrossMove)); break;
-                case Stage.YellowEdges: cards.Add(Learn("learn.sides", Teacher.EdgeMove)); break;
-                case Stage.YellowCorners: cards.Add(Learn("learn.corners", Teacher.CornerMove)); break;
-                case Stage.LastTwist: cards.Add(Learn("learn.twist", Teacher.TwistMove)); break;
+                case Stage.YellowCross:
+                    cards.Add(Learn("learn.cross", Teacher.CrossMove));
+                    cards.Add(Shown("5.dot", Moment(stage, random, (plan, index) => plan[index].Say == "yellow.dot" ? 1 : 0), null));
+                    cards.Add(Shown("5.corner", Moment(stage, random, (plan, index) => plan[index].Say == "yellow.corner" ? 1 : 0), null));
+                    break;
+                case Stage.YellowEdges:
+                    cards.Add(Learn("learn.sides", Teacher.EdgeMove));
+                    var swap = Moment(stage, random, (plan, index) => plan[index].Say == "sides.move" ? 1 : 0);
+                    cards.Add(Shown("6.does", swap, Piece(swap.State, 0, 1, 1)));
+                    break;
+                case Stage.YellowCorners:
+                    cards.Add(Learn("learn.corners", Teacher.CornerMove));
+                    var round = Moment(stage, random, (plan, index) => plan[index].Say == "place.move" ? 1 : 0);
+                    cards.Add(Shown("7.does", round, Piece(round.State, -1, 1, 1)));
+                    break;
+                case Stage.LastTwist:
+                    cards.Add(Learn("learn.twist", Teacher.TwistMove));
+                    cards.Add(Shown("8.does", Moment(stage, random, (plan, index) =>
+                        plan[index].Say == "twist.move" && Says(plan, index + 1, "twist.again") && !Says(plan, index + 2, "twist.again") ? 2 : 0)));
+                    /* six twists in all is the fewest there can be: short enough to watch to the end, where it all comes back */
+                    cards.Add(Shown("8.mess", Moment(stage, random, (plan, index) => index == 0 && plan.Count(step => step.Say.StartsWith("twist.move") || step.Say == "twist.again") == 6 ? plan.Count : 0), null));
+                    break;
             }
             /* A move takes apart what's done and puts it back. Halfway, the cube looks worse than before, and that's where
                children stop: so it's shown before their first go, in every lesson with such a move: the move is made on a
@@ -217,10 +259,10 @@ namespace Cubewise.Cube
             switch (stage)
             {
                 /* the petal on the right is the one Righty lifts out of the cross and puts back */
-                case Stage.WhiteCorners: cards.Add(Shown("3.mess", corner, corner.State.PieceAt(new Place(1, -1, 0)).ToArray())); break;
+                case Stage.WhiteCorners: cards.Add(Shown("3.mess", corner, Piece(corner.State, 1, -1, 0))); break;
                 case Stage.MiddleEdges: cards.Add(Shown("4.mess", Moment(stage, random, (plan, index) => plan[index].Say.StartsWith("edge.away") ? 4 : 0))); break;
-                case Stage.YellowCross: cards.Add(Shown("5.mess", Moment(stage, random, (plan, index) => plan[index].Say == "yellow.line" ? 1 : 0))); break;
-                case Stage.YellowEdges: cards.Add(Shown("6.mess", Moment(stage, random, (plan, index) => plan[index].Say == "sides.move" ? 1 : 0))); break;
+                case Stage.YellowCross: cards.Add(Shown("5.mess", Moment(stage, random, (plan, index) => plan[index].Say == "yellow.line" ? 1 : 0), null)); break;
+                case Stage.YellowEdges: cards.Add(Shown("6.mess", Moment(stage, random, (plan, index) => plan[index].Say == "sides.move" ? 1 : 0), null)); break;
                 case Stage.YellowCorners: cards.Add(Shown("7.mess", Moment(stage, random, (plan, index) => plan[index].Say == "place.move" ? 1 : 0))); break;
             }
             cards.Add(new Card { Kind = CardKind.Spot, Say = "spot", Times = 4 });
