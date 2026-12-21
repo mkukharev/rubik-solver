@@ -1,0 +1,408 @@
+using System.IO;
+using System.Linq;
+using Cubewise.Cube;
+using TMPro;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.TextCore.LowLevel;
+
+namespace Cubewise.EditorTools
+{
+    /* Makes what the project needs but doesn't keep as files drawn by hand: the renderer's settings, materials, fonts, the
+       icon and the one scene; then builds. scripts/unity.sh runs these headless. */
+    public static class Setup
+    {
+        const string Folder = "Assets/Settings", Kept = "Assets/Resources", Scene = "Assets/Scenes/App.unity";
+        /* what the phone shows before the app can draw: the colour at the top of every page, by day and by night */
+        const string PaperHex = "fbf8f1", NightHex = "0e1524";
+        static Color Paper => Ui.Hex(PaperHex);
+
+        [MenuItem("Cubewise/Set up")]
+        public static void All()
+        {
+            foreach (var folder in new[] { Folder, Kept + "/Materials", Kept + "/Fonts", Kept + "/Shaders", "Assets/Scenes", "Assets/Icon" }) Directory.CreateDirectory(folder);
+            AssetDatabase.Refresh();
+            Pipeline();
+            Materials();
+            Fonts();
+            MakeScene();
+            Icon();
+            Player();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Cubewise] setup done");
+        }
+
+        static void Pipeline()
+        {
+            string rendererPath = Folder + "/Renderer.asset", path = Folder + "/URP.asset";
+            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+            if (!renderer) { renderer = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(renderer, rendererPath); }
+            var urp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (!urp) { urp = UniversalRenderPipelineAsset.Create(renderer); AssetDatabase.CreateAsset(urp, path); }
+            urp.supportsHDR = false; urp.msaaSampleCount = 4; urp.shadowDistance = 0;
+            var serialized = new SerializedObject(urp);
+            serialized.FindProperty("m_MainLightShadowsSupported").boolValue = false;
+            serialized.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(urp);
+            GraphicsSettings.defaultRenderPipeline = urp;
+            for (int level = 0; level < QualitySettings.names.Length; level++) { QualitySettings.SetQualityLevel(level, false); QualitySettings.renderPipeline = urp; QualitySettings.antiAliasing = urp.msaaSampleCount; }
+        }
+
+        static void Materials()
+        {
+            Material Make(string name, string shader, string colour, float smooth = 0)
+            {
+                var path = $"{Kept}/Materials/{name}.mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!material) { material = new Material(Shader.Find(shader)); AssetDatabase.CreateAsset(material, path); }
+                material.shader = Shader.Find(shader);
+                material.SetColor(material.HasProperty("_BaseColor") ? "_BaseColor" : "_Color", Ui.Hex(colour));
+                if (material.HasProperty("_Gloss")) material.SetFloat("_Gloss", smooth);
+                if (material.HasProperty("_Dome")) material.SetFloat("_Dome", name == "Sticker" ? 0.6f : 0);
+                if (material.HasProperty("_Mark")) material.SetFloat("_Mark", 0);
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+            Make("Plastic", "Cubewise/Toy", "14181c", 0.45f);
+            Make("Sticker", "Cubewise/Toy", "ffffff", 0.8f);
+            Make("Shadow", "Cubewise/Blob", "0d1a29");
+            Make("Picture", "Cubewise/Picture", "ffffff");
+            Make("Sign", "Cubewise/Sign", "ffffff");
+            foreach (var arrow in new[] { Make("Arrow", "Universal Render Pipeline/Unlit", "e0176f"), Make("ArrowEdge", "Universal Render Pipeline/Unlit", "ffffff") })
+                arrow.SetFloat("_Cull", (float)CullMode.Off);
+        }
+
+        static void Fonts()
+        {
+            /* every letter any language's file uses, but those a language has a font of its own for (Alphabet) */
+            var letters = new string(Directory.GetFiles(Kept + "/Text", "*.txt").SelectMany(File.ReadAllText).Concat(" ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?.,:;'()/+-×=").Where(letter => letter >= ' ' && !Alphabet.EastAsian(letter)).Distinct().ToArray());
+            foreach (var name in new[] { "CubewiseSans-Medium", "CubewiseSans-ExtraBold" })
+            {
+                var path = $"{Kept}/Fonts/{name} SDF.asset";
+                var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+                if (!font)
+                {
+                    font = TMP_FontAsset.CreateFontAsset(AssetDatabase.LoadAssetAtPath<Font>($"Assets/Fonts/{name}.ttf"), 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+                    font.name = name + " SDF";
+                    AssetDatabase.CreateAsset(font, path);
+                    font.atlasTextures[0].name = font.name + " Atlas";
+                    AssetDatabase.AddObjectToAsset(font.atlasTextures[0], font);
+                    font.material.name = font.name + " Material";
+                    AssetDatabase.AddObjectToAsset(font.material, font);
+                }
+                /* a new language's letters join the ones already there; one the font can't write is said at once */
+                if (!font.TryAddCharacters(letters, out var missing)) Debug.LogError("[Cubewise] the font lacks: " + missing);
+                EditorUtility.SetDirty(font);
+            }
+            /* bold words in a line use the bold letters, not the usual ones thickened */
+            var medium = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>($"{Kept}/Fonts/CubewiseSans-Medium SDF.asset");
+            medium.fontWeightTable[7].regularTypeface = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>($"{Kept}/Fonts/CubewiseSans-ExtraBold SDF.asset");
+            EditorUtility.SetDirty(medium);
+            /* a label has the default font for a moment before it's given its own */
+            var settings = new SerializedObject(Resources.Load<TMP_Settings>("TMP Settings"));
+            settings.FindProperty("m_defaultFontAsset").objectReferenceValue = medium;
+            /* Korean is broken into lines between words, as it's written now, not between any two letters */
+            settings.FindProperty("m_UseModernHangulLineBreakingRules").boolValue = true;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void MakeScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var eye = new GameObject("screen", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
+            eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = Ui.Back; eye.cullingMask = 0; eye.depth = -10; eye.allowMSAA = false;
+            Light();
+            new GameObject("app", typeof(App));
+            EditorSceneManager.SaveScene(scene, Scene);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+        }
+
+        static void Light()
+        {
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.8f, 0.81f, 0.83f);
+            RenderSettings.skybox = null;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+            RenderSettings.reflectionIntensity = 0;
+            var sun = new GameObject("light", typeof(Light)).GetComponent<Light>();
+            sun.type = LightType.Directional; sun.intensity = 0.6f; sun.shadows = LightShadows.None;
+            sun.transform.rotation = Quaternion.Euler(42, -30, 0);
+        }
+
+        /* the app's own cube, drawn once: a daisy on top, the first thing a child makes */
+        /* The icon and the pictures of the first moment come from art/make.py, which puts them in Assets/Icon: one cube,
+           made once, and everything else put together from it. An iPhone also gets a night icon and one for tinting
+           (Start, below); Android gets a front, a back and a one-colour form, cut to whatever outline the phone has. */
+        static void Icon()
+        {
+            Texture2D Picture(string name)
+            {
+                string path = $"Assets/Icon/{name}.png";
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                if (importer.mipmapEnabled || importer.textureCompression != TextureImporterCompression.Uncompressed || importer.npotScale != TextureImporterNPOTScale.None)
+                {
+                    importer.mipmapEnabled = false; importer.textureCompression = TextureImporterCompression.Uncompressed; importer.npotScale = TextureImporterNPOTScale.None;
+                    importer.alphaIsTransparency = true; importer.maxTextureSize = 2048;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            var icon = Picture("Icon");
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            foreach (var target_ in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android })
+            {
+                int count = PlayerSettings.GetIconSizes(target_, IconKind.Application).Length;
+                PlayerSettings.SetIcons(target_, Enumerable.Repeat(icon, count).ToArray(), IconKind.Application);
+            }
+#if UNITY_ANDROID
+            var kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
+            var adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            foreach (var one in adaptive)
+            {
+                one.SetTexture(Picture("AndroidBack"), 0);
+                one.SetTexture(Picture("AndroidFront"), 1);
+            }
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, adaptive);
+            Debug.Log($"[Cubewise] Android icon: {adaptive.Length} sizes, {(adaptive.Length > 0 ? adaptive[0].maxLayerCount : 0)} layers each");
+#endif
+            /* the loading page's pictures: as they are, not squeezed, and no smaller copies */
+            foreach (string path in Directory.GetFiles(Kept + "/Art", "*.png"))
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path.Replace('\\', '/'));
+                if (!importer.mipmapEnabled && importer.textureCompression == TextureImporterCompression.Uncompressed && importer.npotScale == TextureImporterNPOTScale.None) continue;
+                importer.mipmapEnabled = false; importer.textureCompression = TextureImporterCompression.Uncompressed; importer.npotScale = TextureImporterNPOTScale.None;
+                importer.alphaIsTransparency = true; importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static void Player()
+        {
+            /* the app sends nothing to anyone, and that includes Unity's count of what phones it runs on */
+            var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            settings.FindProperty("submitAnalytics").boolValue = false;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            PlayerSettings.companyName = "Redium";
+            PlayerSettings.productName = "Cubewise";
+            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.SplashScreen.backgroundColor = Paper;
+            PlayerSettings.stripEngineCode = true;
+            foreach (var target in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android })
+            {
+                PlayerSettings.SetApplicationIdentifier(target, "com.redium.cubewise");
+                PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
+            }
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.requiresFullScreen = true;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        }
+
+#if UNITY_IOS
+        /* Lets an iPhone with a fast screen draw as often as it can: scrolling and turning are smoother. And says why the
+           app asks to add to the photos, which the phone shows its owner when the certificate is kept (photos.why). */
+        [UnityEditor.Callbacks.PostProcessBuild]
+        public static void Smooth(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS) return;
+            var list = new UnityEditor.iOS.Xcode.PlistDocument();
+            list.ReadFromFile(path + "/Info.plist");
+            list.root.SetBoolean("CADisableMinimumFrameDurationOnPhone", true);
+            string Why(string file) => File.ReadAllLines(file).Where(line => line.StartsWith("photos.why = ")).Select(line => line.Substring(13).Trim()).FirstOrDefault();
+            list.root.SetString("NSPhotoLibraryAddUsageDescription", Why(Kept + "/Text/en.txt"));
+            /* the languages the app speaks, for the phone's settings and the shop's page */
+            var languages = list.root.CreateArray("CFBundleLocalizations");
+            foreach (var file in Directory.GetFiles(Kept + "/Text", "*.txt").OrderBy(file => file)) languages.AddString(Path.GetFileNameWithoutExtension(file));
+            list.WriteToFile(path + "/Info.plist");
+            string projectPath = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path);
+            var project = new UnityEditor.iOS.Xcode.PBXProject();
+            project.ReadFromFile(projectPath);
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "Photos.framework", false);
+            /* the phone asks in its owner's language */
+            foreach (var file in Directory.GetFiles(Kept + "/Text", "*.txt"))
+            {
+                string language = Path.GetFileNameWithoutExtension(file), why = Why(file);
+                if (why == null) continue;
+                Directory.CreateDirectory($"{path}/{language}.lproj");
+                File.WriteAllText($"{path}/{language}.lproj/InfoPlist.strings", $"\"NSPhotoLibraryAddUsageDescription\" = \"{why.Replace("\"", "\\\"")}\";\n");
+                project.AddFileToBuild(project.GetUnityMainTargetGuid(), project.AddFolderReference($"{language}.lproj", $"{language}.lproj"));
+            }
+            project.WriteToFile(projectPath);
+        }
+#endif
+
+#if UNITY_IOS
+        /* An iPhone's first moment: the cube on the page's own colour, by day or by night as the phone is, exactly where
+           the loading page (App.Loading) then has it, so nothing jumps. And the icon's night and tinted forms, which the
+           phone picks between itself. Both are written over what Unity made: it has no setting for either. */
+        [UnityEditor.Callbacks.PostProcessBuild(10)]
+        public static void Start(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS) return;
+            string pictures = path + "/Unity-iPhone/Images.xcassets", icons = pictures + "/AppIcon.appiconset";
+            const string night = "\"appearances\" : [ { \"appearance\" : \"luminosity\", \"value\" : \"dark\" } ], ";
+            const string info = "\"info\" : { \"author\" : \"xcode\", \"version\" : 1 }";
+            foreach (var file in Directory.GetFiles(icons)) File.Delete(file);
+            foreach (var name in new[] { "Icon", "IconNight", "IconTinted" }) File.Copy($"Assets/Icon/{name}.png", $"{icons}/{name}.png");
+            File.WriteAllText(icons + "/Contents.json", "{ \"images\" : [\n"
+                + "  { \"filename\" : \"Icon.png\", \"idiom\" : \"universal\", \"platform\" : \"ios\", \"size\" : \"1024x1024\" },\n"
+                + "  { " + night + "\"filename\" : \"IconNight.png\", \"idiom\" : \"universal\", \"platform\" : \"ios\", \"size\" : \"1024x1024\" },\n"
+                + "  { \"appearances\" : [ { \"appearance\" : \"luminosity\", \"value\" : \"tinted\" } ], \"filename\" : \"IconTinted.png\", \"idiom\" : \"universal\", \"platform\" : \"ios\", \"size\" : \"1024x1024\" }\n"
+                + "], " + info + " }\n");
+
+            Directory.CreateDirectory(pictures + "/LaunchCube.imageset");
+            File.Copy("Assets/Icon/LaunchCube.png", pictures + "/LaunchCube.imageset/LaunchCube.png", true);
+            File.Copy("Assets/Icon/LaunchCubeNight.png", pictures + "/LaunchCube.imageset/LaunchCubeNight.png", true);
+            File.WriteAllText(pictures + "/LaunchCube.imageset/Contents.json", "{ \"images\" : [\n"
+                + "  { \"filename\" : \"LaunchCube.png\", \"idiom\" : \"universal\" },\n"
+                + "  { " + night + "\"filename\" : \"LaunchCubeNight.png\", \"idiom\" : \"universal\" }\n"
+                + "], " + info + " }\n");
+            string Colour(string hex) => "\"color\" : { \"color-space\" : \"srgb\", \"components\" : { \"alpha\" : \"1.000\", "
+                + $"\"red\" : \"0x{hex.Substring(0, 2).ToUpper()}\", \"green\" : \"0x{hex.Substring(2, 2).ToUpper()}\", \"blue\" : \"0x{hex.Substring(4, 2).ToUpper()}\" }} }}";
+            Directory.CreateDirectory(pictures + "/LaunchBack.colorset");
+            File.WriteAllText(pictures + "/LaunchBack.colorset/Contents.json", "{ \"colors\" : [\n"
+                + "  { " + Colour(PaperHex) + ", \"idiom\" : \"universal\" },\n"
+                + "  { " + night + Colour(NightHex) + ", \"idiom\" : \"universal\" }\n"
+                + "], " + info + " }\n");
+            /* the cube: across the middle, its middle 44 hundredths of the way down, as wide as 86 hundredths of the
+               screen but never taller than half of it. App.Loading says the same. */
+            string board = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+<document type=""com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB"" version=""3.0"" toolsVersion=""15702"" targetRuntime=""iOS.CocoaTouch"" propertyAccessControl=""none"" useAutolayout=""YES"" launchScreen=""YES"" useTraitCollections=""YES"" colorMatched=""YES"" initialViewController=""UnityLaunchScreen-ViewController"">
+    <dependencies>
+        <deployment identifier=""iOS""/>
+        <plugIn identifier=""com.apple.InterfaceBuilder.IBCocoaTouchPlugin"" version=""15704""/>
+        <capability name=""Named colors"" minToolsVersion=""9.0""/>
+        <capability name=""documents saved in the Xcode 8 format"" minToolsVersion=""8.0""/>
+    </dependencies>
+    <scenes>
+        <scene sceneID=""UnityLaunchScreen-Scene"">
+            <objects>
+                <viewController id=""UnityLaunchScreen-ViewController"" sceneMemberID=""viewController"">
+                    <view key=""view"" userInteractionEnabled=""NO"" contentMode=""scaleToFill"" id=""UnityLaunchScreen-RootView"" userLabel=""RootView"">
+                        <rect key=""frame"" x=""0.0"" y=""0.0"" width=""390"" height=""844""/>
+                        <autoresizingMask key=""autoresizingMask"" widthSizable=""YES"" heightSizable=""YES""/>
+                        <subviews>
+                            <imageView userInteractionEnabled=""NO"" contentMode=""scaleAspectFit"" image=""LaunchCube"" translatesAutoresizingMaskIntoConstraints=""NO"" id=""UnityLaunchScreen-ImageView"" userLabel=""Cube"">
+                                <rect key=""frame"" x=""27"" y=""204"" width=""335"" height=""335""/>
+                                <constraints>
+                                    <constraint firstAttribute=""width"" secondItem=""UnityLaunchScreen-ImageView"" secondAttribute=""height"" multiplier=""1:1"" id=""cube-square""/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <color key=""backgroundColor"" name=""LaunchBack""/>
+                        <constraints>
+                            <constraint firstItem=""UnityLaunchScreen-ImageView"" firstAttribute=""centerX"" secondItem=""UnityLaunchScreen-RootView"" secondAttribute=""centerX"" id=""cube-across""/>
+                            <constraint firstItem=""UnityLaunchScreen-ImageView"" firstAttribute=""centerY"" secondItem=""UnityLaunchScreen-RootView"" secondAttribute=""centerY"" multiplier=""0.88"" id=""cube-down""/>
+                            <constraint firstItem=""UnityLaunchScreen-ImageView"" firstAttribute=""width"" secondItem=""UnityLaunchScreen-RootView"" secondAttribute=""width"" multiplier=""0.86"" priority=""750"" id=""cube-wide""/>
+                            <constraint firstItem=""UnityLaunchScreen-ImageView"" firstAttribute=""width"" relation=""lessThanOrEqual"" secondItem=""UnityLaunchScreen-RootView"" secondAttribute=""width"" multiplier=""0.86"" id=""cube-no-wider""/>
+                            <constraint firstItem=""UnityLaunchScreen-ImageView"" firstAttribute=""height"" relation=""lessThanOrEqual"" secondItem=""UnityLaunchScreen-RootView"" secondAttribute=""height"" multiplier=""0.5"" id=""cube-no-taller""/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier=""IBFirstResponder"" id=""UnityLaunchScreen-First"" userLabel=""First Responder"" sceneMemberID=""firstResponder""/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name=""LaunchCube"" width=""1024"" height=""1024""/>
+        <namedColor name=""LaunchBack"">
+            <color red=""0.984"" green=""0.973"" blue=""0.945"" alpha=""1"" colorSpace=""custom"" customColorSpace=""sRGB""/>
+        </namedColor>
+    </resources>
+</document>
+";
+            foreach (var file in Directory.GetFiles(path, "LaunchScreen-*.storyboard")) File.WriteAllText(file, board);
+        }
+#endif
+
+#if UNITY_ANDROID
+        /* An Android phone only lets an app find its reading voice if the app says beforehand that it will look for one. */
+        sealed class Voice : UnityEditor.Android.IPostGenerateGradleAndroidProject
+        {
+            public int callbackOrder => 0;
+            public void OnPostGenerateGradleAndroidProject(string path)
+            {
+                string file = path + "/src/main/AndroidManifest.xml", text = File.ReadAllText(file);
+                if (text.Contains("TTS_SERVICE")) return;
+                File.WriteAllText(file, text.Replace("</manifest>", "  <queries><intent><action android:name=\"android.intent.action.TTS_SERVICE\" /></intent></queries>\n</manifest>"));
+            }
+        }
+
+        /* An Android phone's first moment is its own: the icon on a colour, then that colour until the app draws. Unity
+           makes that colour black. It is the page's own here, by day and by night as the phone is. */
+        sealed class First : UnityEditor.Android.IPostGenerateGradleAndroidProject
+        {
+            public int callbackOrder => 1;
+            public void OnPostGenerateGradleAndroidProject(string path)
+            {
+                string values = path + "/src/main/res/values";
+                foreach (var (folder, hex) in new[] { (values, PaperHex), (values + "-night", NightHex) })
+                {
+                    Directory.CreateDirectory(folder);
+                    File.WriteAllText(folder + "/first.xml", $"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n  <color name=\"firstMoment\">#{hex.ToUpper()}</color>\n</resources>\n");
+                }
+                foreach (var file in Directory.GetFiles(path + "/src/main/res", "styles.xml", SearchOption.AllDirectories))
+                {
+                    string text = File.ReadAllText(file);
+                    File.WriteAllText(file, text.Replace("<item name=\"android:windowBackground\">@android:color/black</item>", "<item name=\"android:windowBackground\">@color/firstMoment</item>")
+                        .Replace("@color/staticSplashScreenBackgroundColor", "@color/firstMoment")
+                        .Replace("@color/windowSplashScreenAnimatedIconColor", "@drawable/first_cube"));
+                }
+                /* on that colour, the cube: the icon's front, which fits the circle the phone shows it in */
+                foreach (var (folder, name) in new[] { ("drawable-xxxhdpi", "AndroidFront"), ("drawable-night-xxxhdpi", "AndroidFrontNight") })
+                {
+                    Directory.CreateDirectory($"{path}/src/main/res/{folder}");
+                    File.Copy($"Assets/Icon/{name}.png", $"{path}/src/main/res/{folder}/first_cube.png", true);
+                }
+                /* and the icon's one-colour form, for a phone that colours its icons itself: Unity has no place for it */
+                string launcher = path + "/../launcher/src/main/res";
+                File.Copy("Assets/Icon/AndroidOneColour.png", launcher + "/mipmap-xxxhdpi/ic_launcher_one_colour.png", true);
+                foreach (var file in Directory.GetFiles(launcher + "/mipmap-anydpi-v26", "*.xml"))
+                {
+                    string text = File.ReadAllText(file);
+                    if (!text.Contains("<monochrome")) File.WriteAllText(file, text.Replace("</adaptive-icon>", "    <monochrome android:drawable=\"@mipmap/ic_launcher_one_colour\"/>\n</adaptive-icon>"));
+                }
+            }
+        }
+#endif
+
+        public static void BuildSimulator() => BuildIos(iOSSdkVersion.SimulatorSDK, "../build/ios-simulator", BuildOptions.Development);
+        public static void BuildIphone() => BuildIos(iOSSdkVersion.DeviceSDK, "../build/ios", BuildOptions.None);
+        /* for a phone in the hand: a development build, where "Unlock (test)" opens the paid lessons */
+        public static void BuildIphoneTest() => BuildIos(iOSSdkVersion.DeviceSDK, "../build/ios-test", BuildOptions.Development);
+
+        static void BuildIos(iOSSdkVersion sdk, string folder, BuildOptions options)
+        {
+            All();
+            PlayerSettings.iOS.sdkVersion = sdk;
+            PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
+            Build(BuildTarget.iOS, folder, options);
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+        }
+
+        public static void BuildAndroid()
+        {
+            All();
+            Build(BuildTarget.Android, "../build/cubewise.apk", BuildOptions.Development);
+        }
+
+        static void Build(BuildTarget target, string path, BuildOptions options)
+        {
+            Directory.CreateDirectory("../build");
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = path, target = target, options = options });
+            Debug.Log($"[Cubewise] {target}: {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalSize / 1048576} MB, {report.summary.totalTime.TotalSeconds:0} s");
+            if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+    }
+}

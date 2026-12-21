@@ -1,0 +1,116 @@
+# Translation notes
+
+Ten drafts were written on 20 December 2026, one beside `en.txt` in `unity/Assets/Resources/Text`. No native speaker
+has read them yet. This is what each translator chose and which lines they would want a native teacher of 7 to 10
+year olds to look at first. A line is named as in the text file.
+
+## The same in every language
+
+- The turn letters R L U F D B and the mark in R' are kept. The first lesson says what each letter stands for.
+- Righty and Lefty have a pet name of their own in each language, used everywhere.
+- "All by yourself" is said as "with no help" wherever the language would otherwise need to know if the child is a
+  boy or a girl (French, Spanish, Italian, Portuguese, Russian). It is flatter than English; say if the usual
+  masculine form is preferred.
+- "On" and "Off" are "Yes" and "No" in French, Spanish, Italian and Portuguese, because "switched on" would have to
+  agree with each setting's gender.
+- A parent is addressed formally in German (Sie), French (vous), Russian (вы), Chinese (您), Japanese and Korean,
+  and informally in Spanish, Italian and Portuguese, as children's apps do there.
+- `home.mycube` is "Solve my cube" (Maxim, 21 Dec 2026; it was "My real cube", which didn't say what it does). Each
+  language says it with its own word for solving, the one the lessons use: Meinen Würfel lösen, Resolver mi cubo,
+  Résoudre mon cube, Risolvere il mio cubo, Resolver meu cubo, Собрать мой кубик, マイキューブを そろえる, 내 큐브
+  맞추기, 还原我的魔方, 解開我的方塊. The name is quoted in `card.first.solve` and `guide.wrong`: the
+  three go together. It is free for everyone, so `unlock.text` no longer names it.
+
+- Nobody is asked whether they have a cube any more (21 Dec 2026), so the question and its answers, "I got a cube!"
+  and the grown-ups' switch are gone from every language. New in each: `lesson.real`, the last line of a lesson that
+  taught a stage ("Lesson finished! Have a real cube? Try it there too."), which is that language's `lesson.done`
+  with one sentence after it. It should read as an invitation to whoever has a cube, never as something a child
+  without one has failed to do.
+
+## German (`de.txt`)
+
+- Righty, Lefty: Rechti, Linki. Move: Trick. Edge, corner, middle: Kante, Ecke, Mitte. Daisy: Gänseblümchen.
+- Lesson 6 is "Gelbe Kanten", not "Gelbe Seiten": that is the Yellow Pages' name in Germany.
+- Look at: `undo` (Rückgängig is hard to read at seven), `look.title` (Mein Stil), `whole.turn` (ganz),
+  `card.meet.clockwise` (U and F are explained with the English words), "Trick" as the word for a move,
+  `home.gotcube` (Mein Würfel ist da!).
+
+## Spanish (`es.txt`), neutral for Spain and Latin America
+
+- Righty, Lefty: Derechín, Izquierdín. Move: jugada. Edge, corner, middle: arista, esquina, centro. The twist: la
+  pirueta.
+- Look at: "en el costado" for a piece's side colour, "coincidir" for "match", `look.cube.2` (Sin adhesivos),
+  `settings.add` (Añadir otro niño o niña), `grown.me` (Soy mayor de edad).
+
+## French (`fr.txt`)
+
+- Righty, Lefty: Droitou, Gauchou. Move: formule. Edge, corner, middle: arête, coin, milieu. Row: étage. The twist:
+  la pirouette.
+- Look at: "Gauchou" (any echo of "gaucho"?), the corner shape as "un coude", `middle.row` (tranche), the spoken
+  rhymes `card.learn.*`, `voice.back` (R retour, not the cubers' "R prime"), `home.warmup` (Échauffement).
+- No line may begin with D' or L' and a straight apostrophe followed by a space or a mark: the voice would take it
+  for a turn. The lines are worded to avoid it.
+
+## Italian (`it.txt`)
+
+- Righty, Lefty: Destrino, Mancino. Move: mossa. Edge, corner, middle: spigolo, angolo, centro. The twist: la
+  giravolta.
+- Elisions use the curly apostrophe (L’ultima); the straight one is only the turn mark.
+- Look at: "il sopra, il sotto, il davanti" as names of sides, "giravolta" beside the verb "ruotare", `lesson.6`,
+  `done.when` (Dal giorno …), `home.warmup` (Ripasso).
+
+## Portuguese (`pt.txt`), Brazil's, readable in Portugal
+
+- Righty, Lefty: Direitinha, Esquerdinha. Move: jogada. Edge, corner, middle: aresta, canto, centro. Row: camada.
+- Look at: `look.title` (Meu jeito), `home.play` (Brincar livre), `lesson.10` ("de verdade" makes
+  it long), `shape.corner`, "tem" for "there is" (Brazilian).
+
+## Russian (`ru.txt`)
+
+- Righty, Lefty: Правша, Левша (cubers say «пиф-паф» for Righty). Move: приём. Edge, corner, middle: ребро, угол,
+  серединка. Row: слой. The twist: вертушка.
+- Look at: «вертушка» (made up), `card.learn.edgeright` and `edgeleft`, `grown.me` (Здесь взрослый), `on` and `off`
+  (Вкл, Выкл), `whole.tomorrow` (Утро вечера мудренее), `warmup.done` (Руки помнят!).
+
+## Japanese (`ja.txt`)
+
+- Righty, Lefty: ミギー, ヒダリー. Move: わざ. Edge, corner, middle: エッジ, コーナー, まん中. Row: だん.
+- What a child reads uses only the kanji of school years 1 and 2, with a space between phrases; a line is broken at
+  a space, never inside a word. Parents' lines are ordinary です/ます.
+- Look at: エッジ and コーナー (loanwords, not かど or へん), `look.cube.0` (黒, not "Classic"), マイキューブ and
+  マイスタイル, the rhymes `card.learn.*`, `done.can` with `done.alone`, and how the voice reads 1だん目, 2×2 and
+  the single kanji on keys.
+
+## Korean (`ko.txt`)
+
+- Righty, Lefty: 오른돌이, 왼돌이. Move: 공식. Edge, corner, middle: 모서리, 꼭짓점, 가운데 조각. Row: 층.
+- No particle ever follows a gap, as it would depend on the word put there.
+- Look at: "ㄱ자 모양" for the corner shape (does the voice say 기역?), 모서리 and 꼭짓점 (school words; some say
+  엣지 and 코너), 공식 (a little like school), `settings.cube`, `look.title` (내 스타일).
+
+## Chinese, simplified (`zh-Hans.txt`)
+
+- Righty, Lefty: 小右, 小左. Move: 公式. Edge, corner, middle: 棱块, 角块, 中心块. Row: 层. Cube: 魔方.
+- Look at: 棱 (can a seven-year-old read it? 边块 is the easier word), `voice.back` (R 撇, as cubers say),
+  `card.learn.twist`, `lesson.6` (黄色侧面), `home.certificate` (我的奖状), `look.title` (我的装扮).
+
+## Chinese, traditional (`zh-Hant.txt`), Taiwan's, readable in Hong Kong
+
+- Righty, Lefty: 小右, 小左. Move: 招 (not 公式). Edge, corner, middle: 邊塊, 角塊, 中心. Row: 層. Cube: 方塊, with
+  魔術方塊 where it is first met.
+- Look at: 招 and the moves' names (側面招, 角塊招, 扭扭招), 彎角 for the corner shape, `home.mycube` (解開我的方塊),
+  `look.title` (我的造型), 橘色 for orange (Hong Kong says 橙色).
+
+## Seen on a screen
+
+All ten were walked through every page and every lesson on an iPhone simulator (`scripts/language.sh`), with nothing
+stuck, no letter missing and no label too small for its words. Chinese, Japanese and Korean are written with Noto
+Sans, cut to the letters each text uses and kept in the app.
+
+## Not seen on a screen
+
+No language but English has run on an Android phone, and the voice was not heard in any.
+
+The lines a real cube's mistakes bring up (`check.*`), the ends of a timed solve (`time.best`, `time.done`,
+`time.helped`) and the lines for a second go without a cube (`here.*`) were not reached by the check that walks the
+pages. They are on the lesson card, which grows with its words.

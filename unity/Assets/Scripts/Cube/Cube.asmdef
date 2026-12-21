@@ -1,0 +1,7 @@
+{
+    "name": "Cubewise.Cube",
+    "rootNamespace": "Cubewise.Cube",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

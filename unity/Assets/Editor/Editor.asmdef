@@ -1,0 +1,6 @@
+{
+    "name": "Cubewise.Editor",
+    "rootNamespace": "Cubewise.EditorTools",
+    "references": ["Cubewise.App", "Cubewise.Cube", "Unity.TextMeshPro", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": ["Editor"]
+}

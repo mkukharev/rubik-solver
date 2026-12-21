@@ -1,0 +1,16 @@
+.DS_Store
+.idea/
+/build/
+bin/
+obj/
+/unity/Library/
+/unity/Temp/
+/unity/Logs/
+/unity/obj/
+/unity/UserSettings/
+/unity/*.csproj
+/unity/*.sln
+/unity/*.slnx
+/third_party/fonts/noto/*.ttf
+/unity/.utmp/
+__pycache__/

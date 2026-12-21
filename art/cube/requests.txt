@@ -1,0 +1,46 @@
+# The three requests that led to art/cube/generated.png, in order, each given to codex with the picture before it attached.
+# Run as: codex exec --skip-git-repo-check -s workspace-write -C <folder> -i <picture> "$(cat request.txt)" < /dev/null
+
+=== round 1 ===
+Use your built-in image generation tool to make ONE picture, as an edit of the attached reference image start.png. Do not draw it with code, do not write any script, do not change any other file. When the picture exists, save it as round-1.png in the current working directory (copy it there if the tool put it somewhere else), then answer with only the size of the picture in pixels and the path.
+
+Ask the image tool for: a square picture at the largest size it offers, with a transparent background, highest quality.
+
+THE PICTURE. The attached image shows one toy puzzle cube (3 by 3 by 3, nine tiles a face) and it is nearly right. Keep its look exactly: the softly rounded near-black plastic body, the slightly domed satin tiles with their soft shine, the thin dark borders between tiles, the camera looking down on the cube from above, the cube turned so that its nearest vertical edge is a little right of the middle and the green face is a little wider than the orange face. Keep the top face exactly: middle tile yellow, the four tiles sharing a side with the middle tile white, the four corner tiles yellow. Keep the left face nine green tiles and the right face nine orange tiles.
+
+FIX ONLY THE GEOMETRY OF THE ORANGE FACE. The cube must be drawn as a true rigid cube in orthographic (parallel) projection: no perspective at all. That means: on each face the three columns of tiles are exactly the same width as each other, and the three rows exactly the same height as each other. All edges that are parallel on the real cube are exactly parallel in the picture: every vertical edge is exactly vertical; the horizontal edges of the green face all slope at one angle; the horizontal edges of the orange face all slope at one other angle. In the attached image the orange face is wrong: its column nearest the green face is the narrowest and its far column the widest. Make the three orange columns equal in width.
+
+COLOURS, flat and saturated: yellow #FFD60A, white #F8F8F4 (clean warm white, not grey), green #00A84F, orange #FF7A00, body #14181C.
+
+The cube is centred, fills about 70 percent of the picture's width, is fully opaque, and has no shadow, no glow, no floor, no text, no logo, no mark on any tile. Everything outside the cube is fully transparent.
+
+=== round 2b ===
+Use your built-in image generation tool to make ONE picture, as an edit of the attached reference image round-1.png. Do not draw it with code, do not write any script, do not change any other file. When the picture exists, save it as round-2b.png in the current working directory (copy it there if the tool put it somewhere else), then answer with only the size of the picture in pixels and the path.
+
+Ask the image tool for a square picture with a genuinely transparent background at the highest quality. If the tool lets you choose a size, choose 2048 by 2048; otherwise take its largest.
+
+THE PICTURE. The attached image shows one toy puzzle cube (3 by 3 by 3, nine tiles a face) and it is right. Reproduce it faithfully: the same softly rounded near-black plastic body, the same slightly domed satin tiles with the same soft shine, the same thin dark borders, the same camera angle from above, the same turn of the cube with its nearest vertical edge a little right of the middle and the green face a little wider than the orange face. The same top face: middle tile yellow, the four tiles sharing a side with the middle tile white, the four corner tiles yellow. Left face nine green tiles, right face nine orange tiles. Orthographic projection, no perspective: every vertical edge exactly vertical, the three columns of each face equal in width, the three rows of each face equal in height.
+
+CHANGE ONLY THESE THREE THINGS.
+1. Make the cube bigger in the frame. It now fills about 60 percent of the picture. Make it fill 90 percent of the picture's width and 90 percent of its height, centred, with a small even transparent margin on all four sides and nothing cut off.
+2. On the orange face the far right column of tiles is still very slightly wider than the other two. Make all three orange columns exactly the same width.
+3. The white tiles are a little grey. Make them a clean, bright warm white, #F8F8F4, clearly lighter than a sheet of cream paper.
+
+COLOURS, flat and saturated: yellow #FFD60A, white #F8F8F4, green #00A84F, orange #FF7A00, body #14181C.
+
+The cube is fully opaque. No shadow, no glow, no floor, no reflection, no text, no logo, no mark on any tile. Everything outside the cube is fully transparent.
+
+=== round 3b ===
+Use your built-in image generation tool to make ONE picture, as an edit of the attached reference image round-2b.png. Do not draw it with code, do not write any script, do not change any other file. When the picture exists, save it as round-3b.png in the current working directory (copy it there if the tool put it somewhere else), then answer with only the size of the picture in pixels and the path.
+
+Ask the image tool for a square picture with a genuinely transparent background at the highest quality.
+
+THE PICTURE. The attached image shows one toy puzzle cube (3 by 3 by 3, nine tiles a face) and it is almost perfect. Reproduce it faithfully, at the same size and in the same place in the frame: the same softly rounded near-black plastic body, the same slightly domed satin tiles with the same soft shine, the same thin dark borders, the same camera angle, the same turn of the cube. The same top face: middle tile yellow, the four tiles sharing a side with the middle tile white, the four corner tiles yellow. Left face nine green tiles, right face nine orange tiles. Every vertical edge exactly vertical.
+
+CHANGE ONLY ONE THING: the widths of the three columns of tiles on the orange (right) face. In the attached image the orange column at the far right edge of the cube is wider than the other two orange columns, as if the face were swelling away from the viewer. That is wrong. Narrow the far right orange column and widen the orange column next to the green face, so that the orange column next to the green face is the widest of the three by a hair, the middle one equal or a hair narrower, and the far right one the narrowest by a hair. The whole orange face keeps its overall width and the cube keeps its outline.
+
+Do not change anything else: not the green face, not the top face, not the colours, not the size, not the light.
+
+COLOURS, flat and saturated: yellow #FFD60A, white #F8F8F4 (clean bright warm white), green #00A84F, orange #FF7A00, body #14181C.
+
+The cube is fully opaque. No shadow, no glow, no floor, no reflection, no text, no logo, no mark on any tile. Everything outside the cube is fully transparent.

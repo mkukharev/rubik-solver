@@ -1,0 +1,143 @@
+# Cubewise
+
+A phone app (Unity) that teaches children of 7 to 10 to solve a Rubik's cube. "Cubewise" is a working name.
+
+## What was decided (Maxim, 19 Dec 2026)
+
+- **It's a teacher, not a solver.** A child who finishes it should solve a cube alone, without the app. A feature that
+  solves for the child only belongs here if it teaches.
+- Lessons on a 3D cube, plus help with the child's own cube, whose colours are tapped in. No camera for now.
+- **iOS first**, then Android, from the one project.
+- Free, with one purchase that opens the rest: lessons 1 to 3 are free; lessons 4 to 10 are paid, behind a parental
+  gate. "Solve my cube", the help with the child's own cube, is free for everyone (Maxim, 21 Dec 2026). No ads,
+  accounts, analytics or network use; progress stays on the device.
+- The stack is mageholm's (the sibling project): Unity 6000.3.28f1, URP, uGUI and TextMeshPro built in code.
+
+## How it teaches
+
+Yellow stays on top throughout; eight stages (`Stage`), a handful of moves. Every stage's lesson (`Lessons.Cards`) goes from
+watching to doing alone:
+
+1. **Tell / Watch**: why this stage, and one piece done step by step, each step with its reason.
+2. **Learn**: the move with arrows, then letters only, then by heart.
+3. **Spot**: what to do when. A move known but not recognised is no use away from the app.
+4. **Together**: the child turns, the coach says what's next.
+5. **Alone**: three goes with no help. Help is always there, but a go with help doesn't count.
+
+Finished lessons come back as warm-ups after 1, 3, 7, 16 and 35 days (`Progress.Due`).
+
+The last lesson is the whole cube alone, five times over at least three days: only two a day count, and the last two have no
+Undo (`Progress.WholeGoes`). Two in one sitting doesn't mean knowing it next week.
+
+On the child's own cube the app can't see a wrong turn. So "Solve my cube" asks after every stage whether the two cubes
+still look alike, and "Looks different" is always there: only the squares that differ are painted again, and the way
+goes on from there.
+
+Once the lessons are done, a whole cube can be solved against the clock (`PlayPage.Timed`, from the certificate). The
+clock starts with the first turn, and only a time made with no help can be the best (`Progress.Timed`).
+
+Nobody is asked whether they have a cube (Maxim, 21 Dec 2026): the app is the same for every child, and what needs a
+real cube is simply there for whoever has one. Everything is learnt without one. Every lesson that teaches a stage ends
+with one more go from a cube mixed up all the way, which a lesson's own goes never are (`CardKind.Mixed`), and then says
+to try it on a real cube too (`Lessons.Ending`). "My first real cube" (`Lessons.RealCube`) is for a cube in the hand:
+holding it, turning it, looking round it and finding the way back with no Undo. It isn't one of the ten, comes straight
+after the first on the home path (`Lessons.Path`), is always open, and is free. "Solve my cube" is on the home page and
+open for everyone, paid or not.
+
+## Where things are
+
+- `unity/Assets/Scripts/Cube`: plain C#, no Unity. `CubeState`, `Teacher` (solves the way it's taught), `Coach` (a hint from
+  anywhere, whatever the child did), `Checker` (a painted cube that can't be), `Quiz`, `Lessons` and `Progress`.
+- `unity/Assets/Scripts/App`: the Unity side. `CubeView` draws and is touched; `CubePage` is what every page with a cube
+  shares; `LessonPage`, `RealPage`, `PlayPage`, `HomePage`, `GrownPage`, `LookPage`, `DonePage` (the certificate), `WhoPage`.
+- `Save` keeps progress, one file a child. `Family` is who plays on the device: up to six children, each a number and
+  a colour of the cube, never a name. Another child is added in the grown-ups' settings; what was paid for opens the
+  lessons for all of them.
+- `unity/Assets/Resources/Text/en.txt`: every line the app says. Another language is another file beside it with the
+  same names (tested), picked by the phone's language (`Words`); English lies underneath. Nothing the app says is in
+  the code: months, the voice's language, how a setting is written and why the phone asks about photos are lines too.
+  A colour's name can take another form inside a line (`{0:form}` and `colour.green.form`). A development build with
+  a file called `long` in its documents folder says every line half as long again.
+- There are ten more languages beside English: de, es, fr, it, pt (Brazil's), ru, ja, ko, zh-Hans and zh-Hant. All
+  are drafts (20 Dec 2026) that no native speaker has read yet; a teacher of that age should, before one ships. Each
+  has its own pet names for Righty and Lefty and its own words for the pieces, the same all through; what was chosen
+  and which lines to look at first is in `reports/Translation notes.md`.
+- The app's font writes Latin and Cyrillic letters. Chinese, Japanese and Korean each have a font of their own in the
+  app (`Alphabet`, `Letters`): Noto Sans, cut to the letters that language's text uses, so a translation that gains a
+  letter needs `scripts/fonts.py` run again (tested). The phone's own font isn't used: an iPhone's Chinese one can't
+  be drawn by anything but Apple's programs. Greek, Arabic, Hebrew, Hindi and Thai can't be written at all yet.
+- `unity/Assets/Editor/Setup.cs`: makes the scene, materials, fonts and icon, and builds.
+- `art`: the pictures that aren't drawn in code: the icon, the first moment and the shops' banner. One cube made
+  with a picture generator (`art/cube`, 21 Dec 2026), everything else put together from it by `art/make.py`, which
+  also writes the app's copies (`Assets/Icon`, `Resources/Art`). How, and the prompts: `reports/Picture prompts.md`.
+- The first moment: the phone's own start screen has the cube on the page's colour, by day or night as the phone is
+  (an iPhone's is written by `Setup.Start`; Android's colour by `Setup.First`), and `App.Loading` then has the same
+  cube at the same place for a second while the light and the name come up. `First.mm` keeps an iPhone's start screen
+  up until the app has drawn once, or there is a black second in between. Self-play and the tour skip the loading page.
+
+Everything drawn while the app is used, and every sound, is made in code (`Shapes`, `CubeMeshes`, `Sound`, the shaders
+in `Resources/Shaders`); only the icon and the first moment are pictures (`art`). The one
+voice is the phone's own (`Speak`): the loudspeaker on a line reads it out, and "Read to me" reads every line. Nothing
+is recorded and nothing is sent. The font is
+Nunito, a semibold and an extra bold cut from its one file (`scripts/fonts.py`, from `third_party/fonts`, under the Open
+Font License). Noto Sans is under the same licence; its four big files (`third_party/fonts/noto`, 50 MB) aren't kept
+with the project, and the script fetches one that's missing.
+
+## How it looks and feels
+
+Why it's so is in `reports/Modern kids app design 2027.md`.
+
+- `Ui` has the pieces: warm paper running into pale aqua behind, ink for words, white cards (`Sheet`) for what's read, keys
+  with an edge they sink onto (`Button`) for what's done, rounds and bars of frosted glass (`Round`, a glass `Sheet`) only
+  for getting about. One pink key a page.
+- The cube is a toy under studio lamps (`Toy.shader`): its colours stay true, the shine and its shadow make it a thing.
+- Things move on springs (`Motion`), and a finger feels what it did (`Feel`): a key, a side clicking home. A mistake is
+  never felt. With the phone's "reduce motion" on, nothing travels or bounces.
+- A turn the child is to make with their own finger is shown by a finger: it presses where to press and slides the way to
+  slide, and the line it leaves is the arrow (`CubeView.Arrow`, `Turn.Slide`). A finger doing the same nearby is enough.
+  Where the turn is made on a real cube (`CubeView.Finger` off), an arrow goes round the side as before.
+- The whole cube is turned by dragging on the ground beside it, or by pushing its middle row sideways (`Turn.Pushed`):
+  that row never turns alone, and a child pushing it means the cube. How far a finger must go is measured against the
+  cube's picture, never the screen (`CubeView.Span`), and the ground in front stays in the picture on any screen
+  (`CubeView.Ground`): a wide phone, an unfolded one and a tablet are where this went wrong.
+- Home is one path of lessons, with the next thing to do at the bottom, where a thumb is.
+- Paper is thrown for a go won alone (a handful) and a lesson finished (the page). Never pink.
+- The certificate can be kept as a picture with the phone's photos (`Keep`): the app only ever adds there, and the
+  phone asks first.
+- On the home path a lock is only on what a grown-up opens; a lesson not reached yet shows its number, faint.
+- The grown-ups' settings have "Helping your child" (`guide.*` in the text): which cube to get, how to help, what a
+  cube that can't be solved means.
+- "My look" (`LookPage`, the palette on the home page) is the child's own: the cube black, white or with no stickers, a
+  sign on each colour for a child who can't tell some of them apart, day or night (as the phone is, unless chosen), the
+  colour behind, quick or gentle turns, every line read out, and a left hand for the finger that shows. Nothing there costs anything, so it needs no grown-up. `Ui.Dress` puts the
+  colours on; a page takes its colours from `Ui` as it's built, never a colour of its own.
+
+## Commands
+
+- `scripts/test.sh [word]`: the tests of everything in `Scripts/Cube` and of the text; seconds, no Unity.
+- `scripts/selfplay.sh <simulator's id> [first last [shape]]`: installs the build and plays the lessons itself;
+  a change to how the cube is touched is run on a tall phone's shape, a wide one's (1248x1972) and a tablet's
+  (2448x1848, 1640x2360).
+- `scripts/ios.sh`: builds for the iPhone simulator, into `build/derived/Build/Products/Debug-iphonesimulator`. It seals
+  the app's files with a signature for nobody: a simulator shows black in place of an unsealed app's start screen.
+- `CUBEWISE_TEAM=<team id> scripts/iphone.sh <phone's id>`: puts a test build on a paired iPhone, over the air too,
+  signed with what the Mac already has.
+- `scripts/unity.sh All | BuildSimulator | BuildIphone | BuildAndroid`: one Unity command.
+- `scripts/language.sh <simulator's id> de`: shows every page and plays every lesson in that language, and prints the
+  labels whose words don't fit ("tight"). English prints a few that are meant to run over: compare with those.
+
+A development build that finds a file called `auto` in its documents folder plays every lesson itself, with the right
+answers, and logs `[Cubewise]` lines: a quick check that nothing gets stuck. It turns the cube as a finger does, pressing
+and sliding where the app shows (`CubeView.Touch`), and logs a `finger` line where that made no turn or a fingertip had
+no room. With a file called `tour` instead it shows every other page for a moment. A file called `shape` holding a
+screen's size (`1248x1972`) shows the app as that screen would. It is not the phone: what the simulator can't show
+(a real finger, a real screen) is only known once it's been in a hand.
+
+## Rules
+
+- Names are whole words, as in mageholm.
+- A rule of the cube or of teaching goes in `Scripts/Cube` with a test. Randomness and the day are passed in.
+- Lines are short, say one thing, and never tell a child off.
+- Pink always and only means "do this".
+- The app never says "Rubik's": it's someone's trade mark. It says "the cube" (tested).
+- A child never sees a price or a sum unasked: something shut leads to "ask a grown-up" first.

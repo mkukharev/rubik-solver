@@ -1,0 +1,421 @@
+# Every line the app says. name = line; {0}, {1} are filled in (colours come out in their colour).
+# Written for 7 to 10: short, one thing at a time, nobody is ever told off.
+#
+# Another language is another file beside this one (de.txt, es.txt) with the same names; the phone's language picks it.
+# For a translator:
+# - The letters of the turns (R L U F D B) stay as they are: they're the same all over the world.
+# - A gap that holds a colour can ask for another form of the word: write {0:to} in the line, and add a line
+#   colour.green.to for each colour with the word as it's said there. A plain {0} is the plain name below.
+# - A gap that holds a number is never a word's only clue to one or many: keep such lines as "Squares to go: {0}".
+# - voice is the language the phone's voice reads the lines in; voice.back is how R' is said aloud.
+# - photos.why is what the phone itself shows a grown-up when the app first asks to add a picture to the photos.
+
+voice = en-GB
+voice.back = {0} back
+date = {0} {1} {2}
+month.1 = January
+month.2 = February
+month.3 = March
+month.4 = April
+month.5 = May
+month.6 = June
+month.7 = July
+month.8 = August
+month.9 = September
+month.10 = October
+month.11 = November
+month.12 = December
+setting = {0}: {1}
+
+app.name = Cubewise
+colour.yellow = yellow
+colour.orange = orange
+colour.green = green
+colour.white = white
+colour.red = red
+colour.blue = blue
+
+lesson.0 = Meet the cube
+lesson.1 = The daisy
+lesson.2 = White cross
+lesson.3 = White corners
+lesson.4 = Middle row
+lesson.5 = Yellow cross
+lesson.6 = Yellow sides
+lesson.7 = Yellow corners
+lesson.8 = The last twist
+lesson.9 = The whole cube
+lesson.10 = My first real cube
+
+# --- home
+home.start = Start
+home.go = Carry on
+home.mycube = Solve my cube
+home.play = Free play
+home.warmup = Warm up: {0}
+home.grey = Every lesson colours in more of your cube
+home.done = {0} of 10 lessons done
+home.whole = {0} of {1} whole cubes solved alone
+home.tomorrow = {0} of {1} whole cubes solved alone. More tomorrow!
+home.master = You can solve the cube!
+home.shut = A grown-up opens these
+who.title = Who's playing?
+who.new = Just starting
+
+# --- buttons
+ok = OK
+next = Next
+back = Back
+again = Show again
+again.try = Try again
+start = Start
+help = Help
+undo = Undo
+mix = Mix it up
+yes = Yes
+no = No
+close = Close
+play.again = One more
+check = Check my cube
+clear = Start over
+
+# --- cards
+card.meet.hello = This is a puzzle cube. When you finish this app, you'll be able to solve one all by yourself.
+card.meet.centres = The middle pieces never move. Watch! So the middle tells you what colour its side will be.
+card.meet.edges = Edges have two colours. There are twelve of them.
+card.meet.corners = Corners have three colours. There are eight of them.
+card.meet.clockwise = Every side has a letter. R is right, L is left, U is up, F is front. Watch the finger, then slide yours the same way.
+card.meet.back = A little mark means the other way round. R' is R turned back.
+card.meet.both = Now all mixed. D is down, at the bottom.
+card.spot = What do you see?
+card.watch = Watch one first
+card.together = Your turn. Do as the finger shows.
+card.together.9 = Let's do a whole cube together. You turn, I'll help.
+card.alone = Now by yourself!
+card.alone.0 = Someone turned the cube! Turn it back.
+card.alone.9 = A whole cube, all by yourself!
+
+card.1.why = First we make a daisy: a yellow middle with four white petals.
+card.1.how = Look for edges with white on them. Each one becomes a petal. Never mind the corners!
+card.2.why = Next, the petals go down to make a white cross. The sides match their middles too.
+card.2.how = Each petal has a second colour on its side. Take it to the middle of that colour, then down it goes.
+card.3.why = Now the white corners. Then the whole bottom row is done!
+card.3.how = Find a white corner on top. Put it above its home, between its two colours. Then one little move takes it in.
+card.3.mess = In the middle of Righty the white cross looks broken. Do all four turns, and it's whole again.
+card.4.why = Now four edges go into the middle row. After that, two rows are done.
+card.4.how = Look on top for an edge with no yellow. Match its side to a middle. Its top colour says left or right.
+card.4.mess = This move is long. Halfway, the bottom row looks broken. Keep going to the end, and it all comes back.
+card.5.why = Now the top. First, a yellow cross. Don't worry about the corners.
+card.5.how = Look only at the yellow edges on top. You'll see a dot, a corner shape or a line. One move fixes them all.
+card.5.mess = On the way, the two rows below look mixed up. Finish the move, and they're back.
+card.6.why = The yellow cross is there. Now its sides have to match the middles too.
+card.6.how = Turn the top until two sides match. Hold those two at the back and on the right. Then do the move.
+card.6.mess = In the middle the whole cube looks mixed up. That's how it should be! Do every turn, to the last.
+card.7.why = Now every yellow corner goes to its own place. It may still be twisted.
+card.7.how = A corner is in its place when its three colours are the same as the three sides around it.
+card.7.mess = This move is the longest. The cube looks very mixed up on the way. Trust the move, and finish it.
+card.8.why = The last one! Twist the corners, and the cube is solved.
+card.8.how = Do the move until the corner is yellow on top. Then turn only the top to bring the next one. The cube looks broken on the way. It isn't!
+card.9.why = You know every part. Now put them together: daisy, white cross, white corners, middle row, yellow cross, yellow sides, yellow corners, last twist.
+
+card.learn.righty = This move is called Righty. You'll use it all the time, so let's learn it by heart.
+card.learn.lefty = This is Lefty. It's Righty in a mirror!
+card.learn.edgeright = To send an edge right: top away from it, Righty, turn the whole cube, Lefty.
+card.learn.edgeleft = To send an edge left: top away from it, Lefty, turn the whole cube, Righty.
+card.learn.cross = Front, Righty, front back. You know most of it already!
+card.learn.sides = The right side goes up, down, up, down. The top turns in between.
+card.learn.corners = Right and left take turns. The top turns in between.
+card.learn.twist = Right down, bottom, right up, bottom back. Just four turns.
+
+card.real.8 = You know the whole way now. Next: put it all together.
+card.real.9 = You can solve the cube! Mix up a real one and show someone.
+
+
+# --- one more go at the end of a lesson, from a cube that's mixed up all the way
+card.mixed.1 = You made the daisy alone! One more? This cube is all mixed up.
+card.mixed.2 = White cross, done! Now from the very start. This cube is all mixed up: daisy first, then the cross.
+card.mixed.3 = The first row is yours! Now take a mixed-up cube and see if you can get this far.
+card.mixed.4 = Two rows! Most people never get this far. Can you do it from a mixed-up cube?
+card.mixed.5 = You made the yellow cross! Can you get this far from a mixed-up cube?
+card.mixed.6 = The sides match! Can you get this far from a mixed-up cube?
+card.mixed.7 = All the corners are home. Try it from a mixed-up cube. One lesson to go!
+mixed.go = One more go
+mixed.won = All that from a mixed-up cube, all by yourself!
+mixed.helped = You got there! A little help is fine.
+
+# --- my first real cube
+card.first.hello = Your own cube! Let's see how it feels. If it's new and solved, don't mix it up yet.
+card.first.hold = Hold it like this: yellow on top, green in front. Orange is on the right.
+card.first.turns = One hand holds the cube still, the other turns a side. Do this turn on your cube.
+card.first.back = Now take them all back, one by one.
+card.first.same = Does your cube look just like before? Then every turn was right! If not, try once more, slowly.
+card.first.six = These four turns are called Righty. Do them six times, with green always in front.
+card.first.round = Six times Righty, and everything comes back. Did yours? Then you never lost the front!
+card.first.look = To see under it or behind it, tip the cube and look. Then bring it back: yellow on top, green in front.
+card.first.lost = There's no Undo here, and that's fine. Lost? Put yellow on top and find the last thing that's still right. Go on from there.
+card.first.solve = You're ready. Mix up your cube and solve it! If you get stuck, go to "Solve my cube" on the first page.
+card.first.far = Now mix up your cube and see how far you get. Every lesson takes you further!
+
+# --- learning a move
+learn.show = Do as the finger does
+learn.letters = Now just the letters
+learn.heart = Now by heart!
+learn.oops = Not that one. Try again.
+learn.follow = Not that one. Watch the finger, then do just the same.
+learn.good = You know it by heart!
+
+# --- together, alone
+alone.won = All by yourself! {0} of {1}
+alone.helped = Solved, with a little help. Now try one with no help.
+alone.stuck = Lost the way? Help shows the next turn.
+alone.goal.0 = Make every side one colour
+alone.goal.1 = Make the daisy
+alone.goal.2 = Make the white cross
+alone.goal.3 = Put in the white corners
+alone.goal.4 = Fill the middle row
+alone.goal.5 = Make the yellow cross
+alone.goal.6 = Match the yellow sides
+alone.goal.7 = Put the yellow corners in their places
+alone.goal.8 = Twist the corners and finish!
+alone.goal.9 = Solve the whole cube
+together.done = You did it!
+whole.tomorrow = {0} of {1} done! Sleep on it: the next one counts tomorrow.
+whole.noundo = This time there's no Undo, just like on a real cube. Turn the wrong way? Turn it back yourself.
+whole.fun = One for fun
+whole.bye = See you tomorrow
+whole.fundone = Solved, just for fun!
+lost = That went off the path. Let's go back a turn.
+hold = First turn the whole cube this way. Drag beside it.
+stage.done = {0}: done!
+lesson.done = Lesson finished!
+lesson.real = Lesson finished! Have a real cube? Try it there too.
+warmup.done = Still got it!
+warmup.helped = Good that we practised. We'll do it again soon.
+middle.row = The middle row stays put. Turn the side next to it.
+
+# --- questions
+ask.tap.corner = Tap a corner piece
+ask.tap.edge = Tap an edge piece
+ask.tap.centre = Tap a middle piece
+ask.middle = What colour will the front be when the cube is solved?
+ask.tap.petal = Tap a white edge that isn't a petal yet
+ask.space = The right side would lift this white edge. Is the space above it free?
+ask.petal = Is this petal above its own colour?
+ask.tap.white = Tap a white corner on top
+ask.above = Is this corner above its home?
+ask.way = Where does this edge go?
+ask.shape = What do the yellow edges make?
+ask.held = Are you holding it the right way for the move?
+ask.match = Does this side match?
+ask.where = Two sides next to each other match. Where do you hold them for the move?
+ask.placed = Is this corner in its own place?
+ask.twist = You're twisting the corners. What now?
+ask.next = What comes next on this cube?
+
+why.tap.corner = Corners have three colours.
+why.tap.edge = Edges have two colours.
+why.tap.centre = Middles have one colour and never move.
+why.middle = The middle never moves, so it tells you the colour.
+why.tap.petal = These are white edges still looking for the daisy.
+why.space.yes = There's no petal there, so up it goes.
+why.space.no = There's a petal there already. Turn the top first, or you'd lose it.
+why.petal.yes = Its side is the same colour as the middle. Turn the front twice!
+why.petal.no = The colours are different. Keep turning the top.
+why.tap.white = These corners have white on them.
+why.above.yes = Its other two colours match the two middles next to it.
+why.above.no = Its colours don't match the two middles. Turn the top to find its home.
+why.way.left = The colour on top is the same as the left middle.
+why.way.right = The colour on top is the same as the right middle.
+why.way.none = It has yellow on it, so it stays on top.
+why.shape.dot = No yellow edges at all, only the middle: a dot.
+why.shape.corner = Two yellow edges next to each other: a corner shape.
+why.shape.line = Two yellow edges across from each other: a line.
+why.held.line = The line goes from left to right.
+why.held.corner = The corner shape goes at the back and on the left.
+why.match.yes = The edge and the middle are the same colour.
+why.match.no = The edge and the middle are different colours.
+why.where = At the back and on the right. The other two get swapped.
+why.placed.yes = It has the colours of all three sides around it. It can be twisted, that's fine.
+why.placed.no = One of its colours belongs to another side.
+why.twist.again = The corner isn't yellow on top yet. Keep doing the move.
+why.twist.top = This corner is done. Turn only the top to bring the next one.
+why.next.daisy = Not every white petal is there yet. The daisy comes first.
+why.next.whitecross = The daisy is there, so the petals go down.
+why.next.whitecorners = The white cross is done. Now its corners.
+why.next.middleedges = The first row is done. Now the middle row.
+why.next.yellowcross = Two rows are done. Now the yellow cross.
+why.next.yellowedges = There's a yellow cross, but its sides don't match yet.
+why.next.yellowcorners = The sides match, but the corners aren't in their places.
+why.next.lasttwist = Every corner is in its place, only twisted.
+
+left = Left
+right = Right
+leave = Nowhere, leave it
+shape.dot = A dot
+shape.corner = A corner
+shape.line = A line
+where.frontleft = Front and left
+where.backright = Back and right
+where.frontright = Front and right
+twist.again = Do the move again
+twist.top = Turn only the top
+twist.whole = Turn the whole cube
+quiz.right = Yes!
+quiz.wrong = Not quite.
+
+# --- the steps, one line each
+step.daisy.hold = Turn the whole cube until the white edge is in front.
+step.daisy.space = Make space: turn the top until no petal is in the way.
+step.daisy.lift = Lift the white edge up to the daisy.
+step.daisy.under = It's right below. Turn the front twice to bring it up.
+step.daisy.flip = White is facing you. Turn the front once to bring it to the side.
+step.cross.match = This petal has {0} on its side. Turn the top until it meets the {0} middle.
+step.cross.hold = Let's take down the petal with {0} on its side. Turn the whole cube so the {0} middle is in front.
+step.cross.drop = They match! Turn the front twice. The petal goes down to white.
+step.corner.hold = This corner lives between {0} and {1}. Turn the whole cube so its home is front right.
+step.corner.above = Turn the top until the corner is above its home.
+step.corner.righty = Do Righty.
+step.corner.again = White isn't at the bottom yet. Righty again.
+step.corner.stuck = This white corner is in the wrong place. Hold it front right.
+step.corner.out = Do Righty once to take it out.
+step.edge.hold = No yellow on this edge, and {0} on its side. Turn the whole cube so the {0} middle is in front.
+step.edge.match = Turn the top until the edge meets the {0} middle.
+step.edge.awayleft = It goes right, to {0}. First turn the top away from there.
+step.edge.awayright = It goes left, to {0}. First turn the top away from there.
+step.edge.righty = Now Righty.
+step.edge.lefty = Now Lefty.
+step.edge.nextleft = Turn the whole cube to see the next side.
+step.edge.nextright = Turn the whole cube to see the next side.
+step.edge.stuck = This edge is in the wrong place. Hold it front right.
+step.edge.out = We'll take it out with the same move. First the top.
+step.yellow.holdcorner = A corner shape. Hold it at the back and on the left.
+step.yellow.holdline = A line. Hold it from left to right.
+step.yellow.holddot = Only a dot. You can hold it any way.
+step.yellow.corner = Do the cross move: front, Righty, front back.
+step.yellow.line = Do the cross move: front, Righty, front back.
+step.yellow.dot = Only a dot. Do the cross move: front, Righty, front back.
+step.sides.match = Turn the top until two sides match their middles.
+step.sides.hold = Two neighbours match. Hold them at the back and on the right.
+step.sides.holdopposite = Two sides across from each other match. Hold one in front.
+step.sides.move = Do the sides move. The last turn of the top puts it right.
+step.sides.moveopposite = Do the sides move once. Then look again.
+step.sides.last = All four can match! Just turn the top.
+step.place.hold = This corner is in its place. Hold it front right.
+step.place.any = No corner is in its place yet. Hold it any way.
+step.place.move = Do the corners move. This corner stays, the other three swap.
+step.place.none = No corner is in its place yet. Do the corners move, then look again.
+step.twist.hold = Hold a corner that isn't yellow on top front right.
+step.twist.move = Do the twist: four turns.
+step.twist.again = Not yellow on top yet. Twist again.
+step.twist.next = Yellow on top! Now turn only the top to bring the next corner.
+step.twist.last = Every corner is yellow. Turn the top, and it's solved!
+
+# --- solve my cube
+paint.hold = Hold your cube with yellow on top and green in front. Pick a colour, then tap the squares to match.
+paint.left = Squares to go: {0}
+paint.full = All painted! Let's check it.
+paint.sides = Turn the cube with your finger to see every side.
+paint.good = That's a real cube. Let's solve it!
+paint.solved = Your cube is solved already!
+check.many = There are {1} {0} squares. A cube has nine of each colour. Look for a wrong one.
+check.piece = No real cube has this piece. Check its colours.
+check.twice = This piece is here two times. Check both.
+check.twisted = One corner can't be right. Check the corners again. If they're all right, a corner of your cube got twisted: ask a grown-up to twist one back.
+check.flipped = One edge can't be right. Check the edges again. If they're all right, an edge of your cube got flipped: ask a grown-up to take it out and turn it.
+check.swapped = Two pieces are swapped. Check the colours again. If they're all right, your cube was put together wrong: ask a grown-up to take it apart and build it solved.
+solve.did = Done, next
+solve.finished = You solved your cube!
+solve.same = {0}: done! Does your cube look just like this one?
+solve.differs = Looks different
+paint.again = That happens! Hold it with yellow on top and green in front. Tap the squares that look different.
+
+# --- the end, and what next
+home.certificate = My certificate
+done.title = My certificate
+done.can = I can solve the cube
+done.alone = all by myself
+done.when = Since {0}
+done.next = What next?
+next.fun = Mix one up, just for fun
+next.time = Time yourself
+next.best = Time yourself. Your best: {0}
+done.keep = Keep a picture
+done.kept = It's with your photos
+done.nokeep = Ask a grown-up to allow photos
+photos.why = To keep a picture of the certificate with your photos.
+time.title = Against the clock
+time.ready = Mix it up and look as long as you like. The clock starts with your first turn.
+time.ready.best = Your best is {0}. The clock starts with your first turn.
+time.go = Solve it as fast as you can
+time.best = {0}. Your best time yet!
+time.done = {0}. Your best is {1}.
+time.helped = Solved in {0}, with a little help. Only a go with no help can be your best.
+next.teach = Teach someone. It's the best practice.
+next.two = Try a 2 by 2 cube. It's all corners!
+next.club = Ask a grown-up about a cubing club near you.
+
+# --- grown-ups
+grown.title = For grown-ups
+grown.hand = This part is opened by a grown-up. Ask one to come and have a look.
+grown.me = I'm a grown-up
+grown.ask = To go on, please answer: {0} × {1} = ?
+grown.wrong = That's not it. Here's another one.
+unlock.title = Open all the lessons
+unlock.text = The first three lessons are free. One purchase opens the other seven, for good. No ads, no accounts, and nothing about your child leaves this device.
+unlock.buy = Unlock {0}
+unlock.restore = I bought it before
+unlock.none = The shop can't be reached right now. Please try again later.
+unlock.thanks = Everything is open. Thank you!
+settings.sound = Sound
+settings.shapes = Shapes on the colours
+settings.feel = Taps you can feel
+settings.guide = Helping your child
+settings.add = Add another child
+settings.remove = Remove this player
+settings.gone = Really remove this player, and all they have done? This can't be taken back.
+settings.remove.yes = Yes, remove
+
+# --- for the grown-up who helps: read once, so these may be longer
+guide.time.title = A little, often
+guide.time = About fifteen minutes a day works best. Most children solve their first cube after two to six weeks.
+guide.cube.title = Which cube to get
+guide.cube = Any standard 3 by 3 cube will do, with white opposite yellow. One that turns easily helps a lot: on a stiff cube, small hands slip and turn two rows at once. A cube sold as a "speed cube" turns easily and needn't cost more.
+guide.help.title = How to help
+guide.help = Let your child make every turn. When they're stuck, ask what the app says next instead of doing it for them. A go only counts when it's done with no help, so there is no hurry.
+guide.mess.title = When it looks worse
+guide.mess = Halfway through a move the cube looks more mixed up than before. That's how it should be, and it's where children want to stop. Remind them to finish the move.
+guide.days.title = The last lesson takes days
+guide.days = The whole cube has to be solved alone five times, and only two a day count. Solving it twice in one evening doesn't mean knowing it next week.
+guide.wrong.title = A cube that can't be solved
+guide.wrong = If "Solve my cube" says a corner is twisted, an edge is flipped or two pieces are swapped, the cube was put together wrongly at some time. No turns can mend that. Ease the piece out, put it back the right way round, and it can be solved again.
+guide.read.title = For a child who reads slowly
+guide.read = The loudspeaker on each line reads it out. "Read to me" in "My look" reads every line as it comes.
+guide.share.title = Sharing the phone
+guide.share = "Add another child" gives each child their own progress and their own colour. What you bought opens the lessons for all of them.
+
+# --- my look
+look.title = My look
+look.cube = Cube
+look.cube.0 = Classic
+look.cube.1 = White
+look.cube.2 = No stickers
+look.theme = Day or night
+look.theme.0 = Like the phone
+look.theme.1 = Day
+look.theme.2 = Night
+look.sky = Background
+look.turns = Turns
+look.turns.0 = Quick
+look.turns.1 = Gentle
+look.aloud = Read to me
+look.aloud.hear = I'll read every line to you.
+look.hand = The finger that shows
+look.hand.0 = Right hand
+look.hand.1 = Left hand
+settings.reset = Forget all progress
+settings.sure = Really forget all progress? This can't be taken back.
+settings.yes = Yes, forget it
+settings.privacy = Progress is kept on this device only. The app collects nothing.
+on = On
+off = Off
+whole.turn = cube
