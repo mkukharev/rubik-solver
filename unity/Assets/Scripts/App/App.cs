@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using Cubewise.Cube;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,6 +17,8 @@ namespace Cubewise
         /* With a file called tour there instead, it shows every other page for a moment, one after another. Either way it
            logs each label whose words don't fit where they're put ("tight"): how a new language is checked. */
         public static bool Tour { get; private set; }
+        /* keys a page is to press by itself, when a picture of what follows them is wanted (the file called show) */
+        public static int Presses;
 
         RectTransform column, safe;
         Transform screen;
@@ -97,10 +100,36 @@ namespace Cubewise
             column.sizeDelta = new Vector2(1080, 0);
             Fit();
             if (Auto || Tour) { Log(); StartCoroutine(Watch()); }
+            /* A development build with a file called show in its folder, holding a page's name (home, look, real, done,
+               play, or lesson and its number), opens straight at that page: how the shops' pictures are taken. A number
+               after "lesson 3" is how many pink keys the page then presses itself, to show what comes after them. */
+            string show = Path.Combine(Application.persistentDataPath, "show");
+            string[] straight = Debug.isDebugBuild && !Auto && !Tour && File.Exists(show) ? File.ReadAllText(show).Trim().Split(' ') : null;
+            /* with no loading page, an iPhone's start screen still has to be told the app has drawn (First.mm) */
+            if (Auto || Tour || straight != null) StartCoroutine(Drawn());
             if (Auto) Lesson(Mathf.Max(0, Array.FindIndex(Save.Progress.lessons, record => !record.done)));
             else if (Tour) StartCoroutine(Round());
+            else if (straight != null)
+                switch (straight[0])
+                {
+                    case "look": Look(); break;
+                    case "real": Real(); break;
+                    case "done": Done(); break;
+                    case "play": Play(); break;
+                    case "lesson" when straight.Length > 1 && int.TryParse(straight[1], out int lesson) && lesson >= 0 && lesson < Lessons.All:
+                        if (straight.Length > 2) int.TryParse(straight[2], out Presses);
+                        Lesson(lesson);
+                        break;
+                    default: Home(); break;
+                }
             /* a phone that's shared: whose turn is it? */
             else StartCoroutine(Loading(() => { if (Save.Family.players.Count > 1) Who(); else Home(); }));
+        }
+
+        IEnumerator Drawn()
+        {
+            yield return new WaitForEndOfFrame();
+            FirstDrawn();
         }
 
 #if UNITY_IOS && !UNITY_EDITOR

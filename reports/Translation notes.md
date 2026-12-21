@@ -152,6 +152,29 @@ it only comes up; the two go down together in the second half. Doubts from this 
 - The Chinese lines that had been worded round missing letters now use the exact words (挤, 修); simplified
   `why.space.no` may be another such line.
 
+## The shops' texts (21 Dec 2026)
+
+`store/text/<language>.txt` holds what a parent reads in the App Store and on Google Play: written in English and
+put into the ten other languages the same day, as marketing copy rather than word for word. All are drafts. They
+matter more than any line in the app, since they are read before it is opened. What the translators doubted:
+
+- The Google title has 30 letters and each language's name takes half of them, so most say only what the app is
+  after the name ("…: Zauberwürfel", "…: cubo mágico", "…: cubo magico"), and "cube" is said twice. French could say
+  "cube magique" where it says "le cube 3x3".
+- "Their cube, their way" (the last caption) reads as "your" as easily as "their" in German, Spanish and Portuguese.
+  Chinese says it in the child's voice.
+- "Stuck" was said without a word that needs the child's gender: German "ratlos", French "qui coince", Spanish
+  "¿No sale…?", Italian "non riesce", Portuguese "trava" (Brazilian).
+- Portuguese: the subtitle says "resolver", as the app does; Brazilian parents search for "montar o cubo mágico".
+- Spanish "cubo mágico" is Latin America's everyday word, understood but less used in Spain.
+- Russian: the first caption drops "from the first turn" to fit; "без слежки" for "no tracking" is a little blunt.
+- Japanese and Korean use the app's own child-level words for a move and a warm-up (わざ, 준비 운동) in copy for
+  adults; Korean is in the 해요 style where many listings use 합니다. "マジックキューブ" and "매직큐브" in the keywords
+  are generic names for unbranded cubes: drop them if they feel like a product's name.
+- Chinese: 解法器 and 解題程式 for "a solver" are the least sure; traditional says 招 for a move, as the app does.
+- Keywords in every language are guesses at what parents there type. Nobody has checked them against what is
+  searched for.
+
 ## Seen on a screen
 
 All ten were walked through every page and every lesson on an iPhone simulator (`scripts/language.sh`), with nothing

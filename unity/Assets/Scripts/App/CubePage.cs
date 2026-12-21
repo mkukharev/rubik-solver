@@ -188,6 +188,8 @@ namespace Cubewise
         {
             Buttons(choices);
             if (App.Auto) { yield return null; Pressed = Mathf.Max(0, Array.FindIndex(choices, choice => choice.Main)); }
+            /* for a picture of what comes after a key: the page presses its own pink key, as often as it was told to */
+            else if (App.Presses > 0) { App.Presses--; yield return new WaitForSeconds(0.8f); Pressed = Mathf.Max(0, Array.FindIndex(choices, choice => choice.Main)); }
             while (Pressed < 0) { turns.Clear(); yield return null; }
         }
 

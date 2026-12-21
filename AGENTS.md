@@ -80,6 +80,9 @@ open for everyone, paid or not.
   letter needs `scripts/fonts.py` run again (tested). The phone's own font isn't used: an iPhone's Chinese one can't
   be drawn by anything but Apple's programs. Greek, Arabic, Hebrew, Hindi and Thai can't be written at all yet.
 - `unity/Assets/Editor/Setup.cs`: makes the scene, materials, fonts and icon, and builds.
+- `store`: what the App Store and Google Play ask for: the texts in every language (`store/text`), the privacy policy,
+  the proposed answers to the shops' forms and what is still missing (`store/README.md`). The pictures are made, not
+  kept.
 - `art`: the pictures that aren't drawn in code: the icon, the first moment and the shops' banner. One cube made
   with a picture generator (`art/cube`, 21 Dec 2026), everything else put together from it by `art/make.py`, which
   also writes the app's copies (`Assets/Icon`, `Resources/Art`). How, and the prompts: `reports/Picture prompts.md`.
@@ -136,13 +139,17 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
 - `CUBEWISE_TEAM=<team id> scripts/iphone.sh <phone's id>`: puts a test build on a paired iPhone, over the air too,
   signed with what the Mac already has.
 - `scripts/unity.sh All | BuildSimulator | BuildIphone | BuildAndroid`: one Unity command.
+- `scripts/shots.sh <simulator's id> phone 1320x2868` and `... tablet -`: takes the shops' pictures of the app, six
+  pages in each language, on an iPad simulator. `python3 store/check.py` checks the shops' texts against what they
+  allow and writes them out for uploading; `python3 store/make.py` puts each picture on a page with its caption.
 - `scripts/language.sh <simulator's id> de`: shows every page and plays every lesson in that language, and prints the
   labels whose words don't fit ("tight"). English prints a few that are meant to run over: compare with those.
 
 A development build that finds a file called `auto` in its documents folder plays every lesson itself, with the right
 answers, and logs `[Cubewise]` lines: a quick check that nothing gets stuck. It turns the cube as a finger does, pressing
 and sliding where the app shows (`CubeView.Touch`), and logs a `finger` line where that made no turn or a fingertip had
-no room. With a file called `tour` instead it shows every other page for a moment. A file called `shape` holding a
+no room. With a file called `tour` instead it shows every other page for a moment. A file called `show` holding a page's name
+(`home`, `look`, `real`, `done`, `lesson 3`, and after that how many pink keys to press by itself) opens straight at it. A file called `shape` holding a
 screen's size (`1248x1972`) shows the app as that screen would. It is not the phone: what the simulator can't show
 (a real finger, a real screen) is only known once it's been in a hand.
 
