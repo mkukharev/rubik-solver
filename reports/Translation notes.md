@@ -191,6 +191,14 @@ matter more than any line in the app, since they are read before it is opened. W
 - Keywords in every language are guesses at what parents there type. Nobody has checked them against what is
   searched for.
 
+## Where a finished lesson starts (21 Dec 2026)
+
+`lesson.parts` and the six or seven keys under it (`part.*`) were written in all ten languages with each one's words
+for the move and for a go without help, as the lessons already say them. They are keys, two side by side, so each has
+to stay short: a reader who finds a better word should keep it to two or three. The ones to look at first:
+`part.spot` (Japanese says "quiz", Korean and Chinese "answer questions", the others "questions"), and `part.do`
+("on my cube"), which is only in the lesson for a real cube.
+
 ## Seen on a screen
 
 All ten were walked through every page and every lesson on an iPhone simulator (`scripts/language.sh`), with nothing

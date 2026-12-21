@@ -13,7 +13,7 @@ run() { # the file that starts it, the first lesson, the last line to wait for
   xcrun simctl terminate "$1" $id 2>/dev/null || true
   python3 -c "
 import json
-lessons = [{'done': lesson < $3, 'day': 100000} for lesson in range(11)]
+lessons = [{'done': lesson < $3 or '$2' == 'tour' and lesson == 10, 'day': 100000} for lesson in range(11)]
 print(json.dumps({'unlocked': '$2' == 'auto', 'quiet': True, 'lessons': lessons}))" > "$folder/progress.json"
   rm -f "$folder/auto" "$folder/tour" "$folder/auto.log" "$folder/family.json" "$folder"/progress.?.json
   touch "$folder/$2"

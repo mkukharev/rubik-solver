@@ -96,17 +96,21 @@ namespace Cubewise
             public Choice(string text, bool main = false, Sprite icon = null) { Text = text; Main = main; Icon = icon; }
         }
 
-        protected Pressable[] Buttons(params Choice[] choices) => Buttons(false, choices);
+        protected Pressable[] Buttons(params Choice[] choices) => Buttons(choices.Length, choices);
 
-        /* side by side, or one below the other; Pressed becomes the number of the one pressed */
-        protected Pressable[] Buttons(bool stacked, params Choice[] choices)
+        /* side by side, or one below the other */
+        protected Pressable[] Buttons(bool stacked, params Choice[] choices) => Buttons(stacked ? 1 : choices.Length, choices);
+
+        /* so many side by side, and the rest in rows below; Pressed becomes the number of the one pressed */
+        protected Pressable[] Buttons(int across, params Choice[] choices)
         {
             Ui.Clear(buttons);
             Pressed = -1;
             string all = string.Join("|", choices.Select(choice => choice.Text));
             bool fresh = all != shownButtons;
             shownButtons = all;
-            Arrange(choices.Length == 0 ? 0 : stacked ? choices.Length * 148 - 14 : 150);
+            bool stacked = across == 1, rows = stacked || across < choices.Length;
+            Arrange(choices.Length == 0 ? 0 : rows ? (choices.Length + across - 1) / across * 148 - 14 : 150);
             var made = new Pressable[choices.Length];
             for (int index = 0; index < choices.Length; index++)
             {
@@ -116,8 +120,10 @@ namespace Cubewise
                 if (stacked) rect.Strip(index * 148, 134, true, 60);
                 else
                 {
-                    rect.anchorMin = new Vector2(index / (float)choices.Length, 0); rect.anchorMax = new Vector2((index + 1f) / choices.Length, 1);
-                    rect.offsetMin = new Vector2(index == 0 ? 0 : 12, 0); rect.offsetMax = new Vector2(index == choices.Length - 1 ? 0 : -12, 0);
+                    /* a last row with fewer in it shares the width among those */
+                    int row = rows ? index / across : 0, beside = rows ? Mathf.Min(across, choices.Length - row * across) : choices.Length, place = index - row * across * (rows ? 1 : 0);
+                    rect.anchorMin = new Vector2(place / (float)beside, rows ? 1 : 0); rect.anchorMax = new Vector2((place + 1f) / beside, 1);
+                    rect.offsetMin = new Vector2(place == 0 ? 0 : 12, rows ? -row * 148 - 134 : 0); rect.offsetMax = new Vector2(place == beside - 1 ? 0 : -12, rows ? -row * 148 : 0);
                 }
                 /* new buttons arrive; the same ones made again just stay */
                 if (fresh) Motion.Arrive(rect, 0.04f * index, 0.94f);

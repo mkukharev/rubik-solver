@@ -7,7 +7,8 @@ using UnityEngine;
 
 namespace Cubewise
 {
-    /* One lesson, card by card, or a warm-up: one go alone at a lesson finished before. */
+    /* One lesson, card by card, or a warm-up: one go alone at a lesson finished before. A lesson finished before opens at
+       whichever of its parts is wanted. */
     public sealed class LessonPage : CubePage
     {
         public int Lesson;
@@ -27,7 +28,22 @@ namespace Cubewise
             var earlier = Ui.Round(Root, Shapes.ArrowRound, Earlier);
             earlier.Icon.Mirror();
             earlier.GetComponent<RectTransform>().Pin(1, 1, 124, 124, -40, -18);
-            running = StartCoroutine(Run());
+            running = StartCoroutine(record.done && !App.Auto ? Choose() : Run());
+        }
+
+        /* A lesson finished before asks where to start: whoever comes back for its last go alone doesn't have to do
+           everything before it again. No key is pink: none of them is the one to press. */
+        IEnumerator Choose()
+        {
+            record.card = record.won = 0;
+            var parts = Lessons.Parts(cards);
+            Say(Words.Say("lesson.parts"));
+            Buttons(2, parts.Select(part => new Choice(Words.Say("part." + part.Name))).ToArray());
+            if (App.Presses > 0) { App.Presses--; yield return new WaitForSeconds(0.8f); Pressed = 0; }
+            while (Pressed < 0) yield return null;
+            record.card = parts[Pressed].Card;
+            Save.Write();
+            yield return Run();
         }
 
         /* back to the card before, to hear it again */
@@ -51,6 +67,7 @@ namespace Cubewise
                 Level();
                 Title.text = Words.Say("lesson." + Lesson);
                 Chips(null, 0);
+                practised |= card.Kind == CardKind.Alone;
                 if (App.Auto) Debug.Log($"[Cubewise] lesson {Lesson} card {record.card} {card.Kind} {card.Say}");
                 switch (card.Kind)
                 {
@@ -69,7 +86,7 @@ namespace Cubewise
                 Save.Write();
             }
             bool first = !record.done;
-            Save.Progress.Finish(Lesson, Save.Today);
+            Save.Progress.Finish(Lesson, Save.Today, practised);
             Save.Write();
             Pips(cards.Count, cards.Count);
             Cube.Glow(null);
@@ -85,6 +102,9 @@ namespace Cubewise
             else if (Save.Progress.Paid(Lesson + 1)) App.Lesson(Lesson + 1);
             else App.Grown(true);
         }
+
+        /* whether a go alone was part of this time through: a lesson opened at its end hasn't been practised */
+        bool practised;
 
         Choice Next => new Choice(Words.Say("next"), true);
 

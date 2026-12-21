@@ -41,6 +41,7 @@ namespace Cubewise.Tests
                 foreach (Stage stage in Enum.GetValues(typeof(Stage)))
                     foreach (var option in Teacher.Options(Quiz.At(stage, random), stage)) foreach (var step in option) wanted.Add("step." + step.Say);
             for (int learnt = 0; learnt <= 8; learnt++) foreach (var card in Lessons.Cards(Lessons.RealCube, random, learnt)) wanted.Add("card." + card.Say);
+            for (int lesson = 0; lesson < Lessons.All; lesson++) foreach (var part in Lessons.Parts(Lessons.Cards(lesson, random))) wanted.Add("part." + part.Name);
             wanted.Add("lesson." + Lessons.RealCube);
             wanted.Add(Lessons.Ending(Lessons.RealCube));
             for (int lesson = 0; lesson < Lessons.Count; lesson++)
@@ -357,6 +358,37 @@ namespace Cubewise.Tests
                     if (card.Kind == CardKind.Learn) Check.True(card.Turns.Count > 0 && card.Times >= 2, "an empty move");
                     if (card.Kind == CardKind.Alone) Check.True(card.Times >= 2, "alone only once");
                 }
+        }
+
+        /* a finished lesson opens at any part, so that its last go can be had again without all that's before it */
+        public static void AFinishedLessonOpensAtAnyPart()
+        {
+            var random = new Random(6);
+            for (int lesson = 0; lesson < Lessons.All; lesson++)
+                for (int learnt = 0; learnt <= 8; learnt += 8)
+                {
+                    var cards = Lessons.Cards(lesson, random, learnt);
+                    var parts = Lessons.Parts(cards);
+                    Check.Same(0, parts[0].Card, $"lesson {lesson} starts at its start");
+                    Check.True(parts.Count >= 2 && parts.Count <= 6, $"lesson {lesson} has {parts.Count} parts to choose from");
+                    Check.Same(parts.Count, parts.Select(part => part.Name).Distinct().Count(), $"lesson {lesson} has two parts of one name");
+                    for (int index = 1; index < parts.Count; index++)
+                    {
+                        Check.True(parts[index].Card > parts[index - 1].Card, $"lesson {lesson}'s parts are out of order");
+                        Check.True(cards[parts[index].Card].Kind != CardKind.Tell, $"lesson {lesson}'s part {parts[index].Name} starts in the middle of what's told");
+                    }
+                    /* every go the child makes can be gone straight to */
+                    foreach (var kind in new[] { CardKind.Together, CardKind.Alone, CardKind.Mixed })
+                        for (int index = 0; index < cards.Count; index++)
+                            if (cards[index].Kind == kind) Check.True(parts.Any(part => part.Card == index), $"lesson {lesson} can't be opened at {kind}");
+                }
+            /* opened at its end and closed again isn't practice: the warm-up still comes */
+            var progress = new Progress();
+            progress.Finish(1, 100);
+            progress.Finish(1, 101, false);
+            Check.Same(1, progress.Due(101), "looked at, not practised");
+            progress.Finish(1, 101);
+            Check.Same(-1, progress.Due(101), "practised");
         }
 
         public static void ProgressOpensTheNextLessonAndAsksForWarmUps()

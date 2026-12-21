@@ -60,6 +60,35 @@ namespace Cubewise.Cube
            one; the last stage's doesn't, as the whole cube comes next. */
         public static string Ending(int lesson) => lesson == Whole ? "home.master" : StageOf(lesson) is Stage stage && stage != Stage.LastTwist ? "lesson.real" : "lesson.done";
 
+        /* The parts of a lesson, for whoever comes back to a finished one and wants only its last go, not all of it again:
+           each one's name (part.<name>) and the card it starts at. A card that only tells belongs to what came before
+           it, so no part starts in the middle of something being explained; the first part is the lesson from its start. */
+        public static List<(string Name, int Card)> Parts(List<Card> cards)
+        {
+            var parts = new List<(string Name, int Card)> { ("start", 0) };
+            for (int index = 1; index < cards.Count; index++)
+            {
+                string name = PartOf(cards[index].Kind);
+                if (name != null && name != parts[parts.Count - 1].Name) parts.Add((name, index));
+            }
+            return parts;
+        }
+
+        static string PartOf(CardKind kind)
+        {
+            switch (kind)
+            {
+                case CardKind.Watch: return "start";
+                case CardKind.Do: return "do";
+                case CardKind.Learn: return "move";
+                case CardKind.Spot: return "spot";
+                case CardKind.Together: return "together";
+                case CardKind.Alone: return "alone";
+                case CardKind.Mixed: return "mixed";
+                default: return null;
+            }
+        }
+
         public static Stage? StageOf(int lesson) => lesson >= 1 && lesson <= 8 ? (Stage?)(lesson - 1) : null;
 
         /* the cube a go at a lesson starts from */
@@ -382,12 +411,14 @@ namespace Cubewise.Cube
             return true;
         }
 
-        public void Finish(int lesson, int today)
+        /* practised: whether a go alone was part of it. A finished lesson can be opened at any part (Lessons.Parts), and one
+           opened at its last card and closed again is no practice: its warm-up still comes when it was due. */
+        public void Finish(int lesson, int today, bool practised = true)
         {
             var record = lessons[lesson];
             record.card = record.won = 0;
-            if (!record.done) { record.done = true; record.strength = 0; }
-            record.day = today;
+            if (!record.done) { record.done = true; record.strength = 0; record.day = today; }
+            else if (practised) record.day = today;
         }
 
         /* the finished lesson longest overdue for a warm-up, or -1: what isn't used is forgotten, and a little later each time */

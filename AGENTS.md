@@ -39,6 +39,11 @@ corner that went in twisted and one that came back up get different lines (`Teac
 
 Finished lessons come back as warm-ups after 1, 3, 7, 16 and 35 days (`Progress.Due`).
 
+A lesson finished before asks where to start (Maxim, 21 Dec 2026): from the start, the move, the questions, together,
+alone or the mixed-up cube (`Lessons.Parts`), so its last go can be had again without everything before it. A lesson
+not finished yet has no such choice: it goes on where it was left. Opened at its end and closed again, it isn't
+practised, and its warm-up still comes when it was due (`Progress.Finish`).
+
 The last lesson is the whole cube alone, five times over at least three days: only two a day count, and the last two have no
 Undo (`Progress.WholeGoes`). Two in one sitting doesn't mean knowing it next week.
 
