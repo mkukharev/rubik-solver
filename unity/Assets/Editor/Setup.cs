@@ -234,6 +234,9 @@ namespace Cubewise.EditorTools
             var project = new UnityEditor.iOS.Xcode.PBXProject();
             project.ReadFromFile(projectPath);
             project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "Photos.framework", false);
+            /* the shop (Shop.swift) */
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false);
+            project.SetBuildProperty(project.GetUnityFrameworkTargetGuid(), "SWIFT_VERSION", "5.0");
             /* the phone asks in its owner's language */
             foreach (var file in Directory.GetFiles(Kept + "/Text", "*.txt"))
             {
@@ -246,6 +249,13 @@ namespace Cubewise.EditorTools
                 project.AddFileToBuild(project.GetUnityMainTargetGuid(), project.AddFolderReference($"{language}.lproj", $"{language}.lproj"));
             }
             project.WriteToFile(projectPath);
+            /* Run from Xcode, the app sells from a file and not from Apple's shop: the two purchases at made-up prices
+               (store/Daisy Cube.storekit), and Xcode's Debug menu shows what was bought and can take it back. A build for
+               the shop isn't run from Xcode, so this never reaches a family. */
+            string scheme = path + "/Unity-iPhone.xcodeproj/xcshareddata/xcschemes/Unity-iPhone.xcscheme", shop = Path.GetFullPath("../store/Daisy Cube.storekit");
+            if (File.Exists(scheme) && File.Exists(shop) && !File.ReadAllText(scheme).Contains("StoreKitConfigurationFileReference"))
+                File.WriteAllText(scheme, File.ReadAllText(scheme).Replace("   </LaunchAction>",
+                    $"      <StoreKitConfigurationFileReference identifier = \"{shop}\">\n      </StoreKitConfigurationFileReference>\n   </LaunchAction>"));
         }
 #endif
 
@@ -343,6 +353,28 @@ namespace Cubewise.EditorTools
                 string file = path + "/src/main/AndroidManifest.xml", text = File.ReadAllText(file);
                 if (text.Contains("TTS_SERVICE")) return;
                 File.WriteAllText(file, text.Replace("</manifest>", "  <queries><intent><action android:name=\"android.intent.action.TTS_SERVICE\" /></intent></queries>\n</manifest>"));
+            }
+        }
+
+        /* Google Play's shop (Shop.java): the library that talks to the Play app on the phone, and nothing else. It brings
+           a newer Kotlin than Unity's own pieces were made with; the Kotlin list (bom) puts every part of it at one age. */
+        sealed class Billing : UnityEditor.Android.IPostGenerateGradleAndroidProject
+        {
+            public int callbackOrder => 2;
+            public void OnPostGenerateGradleAndroidProject(string path)
+            {
+                Add(path + "/build.gradle", "implementation 'com.android.billingclient:billing:9.2.1'");
+                foreach (var file in new[] { path + "/build.gradle", path + "/../launcher/build.gradle" })
+                    Add(file, "implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')");
+            }
+
+            /* Unity keeps the last build's files: each line goes in once */
+            static void Add(string file, string line)
+            {
+                string text = File.ReadAllText(file);
+                if (text.Contains(line)) return;
+                int at = text.IndexOf("dependencies {", System.StringComparison.Ordinal) + "dependencies {".Length;
+                File.WriteAllText(file, text.Insert(at, "\n    " + line));
             }
         }
 

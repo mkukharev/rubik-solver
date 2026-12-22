@@ -85,6 +85,12 @@ open for everyone, paid or not.
   lines of text are named with `two` after their first word (`lesson.two.3`, `Course.Key`).
 - `unity/Assets/Scripts/App`: the Unity side. `CubeView` draws and is touched; `CubePage` is what every page with a cube
   shares; `LessonPage`, `RealPage`, `PlayPage`, `HomePage`, `GrownPage`, `LookPage`, `DonePage` (the certificate), `WhoPage`.
+- `Shop` sells each course's lessons (`nz.co.redium.daisycube.three`, `.two`), straight from Apple's shop
+  (`Plugins/iOS/Shop.swift`, StoreKit 2) and Google Play (`Plugins/Android/Shop.java`, Play Billing), with no
+  package in between that could send anything elsewhere; the shop checks its own purchases on the phone. What the
+  account bought opens again by itself at every start, and "I bought it before" asks the shop again. Run from Xcode,
+  the app sells from `store/Daisy Cube.storekit` at made-up prices (tried: buying, cancelling, Ask to Buy, finding a
+  purchase again with nothing saved). A development build whose shop sells nothing still opens a course for free.
 - `Save` keeps progress, one file a child. `Family` is who plays on the device: up to six children, each a number and
   a colour of the cube, never a name. Another child is added in the grown-ups' settings; what was paid for opens that
   course's lessons for all of them. A save from before there were courses is read as the 3x3's.

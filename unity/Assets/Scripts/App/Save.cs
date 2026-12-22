@@ -163,22 +163,4 @@ namespace Cubewise
             Write();
         }
     }
-
-    /* One purchase a course, each opening that course's lessons. TODO: no store is connected yet. Each needs a product in
-       App Store Connect (and later Google Play) and Unity's purchasing package; until then a development build opens a
-       course for free, and a release build says the shop can't be reached. */
-    public static class Shop
-    {
-        public static string Price(Course course) => Debug.isDebugBuild ? "(test)" : "";
-
-        public static void Buy(Course course, Action<bool> finished) => finished(Debug.isDebugBuild && Open(course));
-        public static void Restore(Course course, Action<bool> finished) => finished(Save.Progress.Of(course).unlocked);
-
-        static bool Open(Course course)
-        {
-            Save.Progress.Of(course).unlocked = true;
-            Save.Write();
-            return true;
-        }
-    }
 }

@@ -1,0 +1,140 @@
+using System;
+using System.Collections;
+using System.Linq;
+using System.Runtime.InteropServices;
+using Cubewise.Cube;
+using UnityEngine;
+
+namespace Cubewise
+{
+    /* One purchase a course, each opening that course's lessons for good, for every child on the device: Apple's shop on
+       an iPhone (Shop.swift), Google Play on Android (Shop.java). What the shop's account has bought is found again at
+       every start, so a new phone or the app put on again opens by itself. The shop checks its own purchases on the
+       phone: nothing goes anywhere of ours. A development build whose shop has nothing to sell (a simulator, a phone with
+       no test account) opens a course for free, and says "(test)" on the key. */
+    public static class Shop
+    {
+        public enum Answer { Bought, NotBought, Failed, Waiting, Nothing }
+
+        /* as the shops know them: App Store Connect and Google Play have products with these names */
+        static readonly string[] names = { "three", "two" };
+        public static string Id(Course course) => "nz.co.redium.daisycube." + names[course.Number];
+
+        /* the shop's numbers (Shop.swift, Shop.java): how the last purchase or restore came out */
+        const int Asking = 1, Done = 2, Declined = 3, Pending = 5;
+        static bool busy;
+        static int seen = -1;
+        static float looked;
+
+#if UNITY_IOS && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern void CubewiseShopAsk(string ids);
+        [DllImport("__Internal")] static extern string CubewiseShopPrice(string id);
+        [DllImport("__Internal")] [return: MarshalAs(UnmanagedType.U1)] static extern bool CubewiseShopOwned(string id);
+        [DllImport("__Internal")] static extern void CubewiseShopBuy(string id);
+        [DllImport("__Internal")] static extern void CubewiseShopRestore();
+        [DllImport("__Internal")] static extern int CubewiseShopState();
+        [DllImport("__Internal")] static extern int CubewiseShopChanged();
+
+        static void Ask(string ids) => CubewiseShopAsk(ids);
+        static string PriceOf(string id) => CubewiseShopPrice(id) ?? "";
+        static bool Owned(string id) => CubewiseShopOwned(id);
+        static void Purchase(string id) => CubewiseShopBuy(id);
+        static void Find() => CubewiseShopRestore();
+        static int State => CubewiseShopState();
+        static int Changed => CubewiseShopChanged();
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        static AndroidJavaClass java;
+        static AndroidJavaClass Java => java ?? (java = new AndroidJavaClass("cubewise.Shop"));
+        static AndroidJavaObject Activity()
+        {
+            using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer")) return player.GetStatic<AndroidJavaObject>("currentActivity");
+        }
+
+        static void Ask(string ids) { using (var activity = Activity()) Java.CallStatic("ask", activity, ids); }
+        static string PriceOf(string id) => Java.CallStatic<string>("price", id) ?? "";
+        static bool Owned(string id) => Java.CallStatic<bool>("owned", id);
+        static void Purchase(string id) { using (var activity = Activity()) Java.CallStatic("buy", activity, id); }
+        static void Find() => Java.CallStatic("restore");
+        static int State => Java.CallStatic<int>("state");
+        static int Changed => Java.CallStatic<int>("changed");
+#else
+        static void Ask(string ids) { }
+        static string PriceOf(string id) => "";
+        static bool Owned(string id) => false;
+        static void Purchase(string id) { }
+        static void Find() { }
+        static int State => 4;
+        static int Changed => 0;
+#endif
+
+        /* at the start: the prices, and what was bought before. The app playing itself leaves the shop alone. */
+        public static void Start()
+        {
+            if (App.Auto) return;
+            try { Ask(string.Join(",", Course.All.Select(Id))); }
+            catch (Exception error) { Debug.LogWarning("[Cubewise] the shop can't be asked: " + error.Message); }
+        }
+
+        /* now and then while the app is open: a purchase approved later, or made on another device, opens by itself */
+        public static void Look()
+        {
+            if (App.Auto || Time.unscaledTime < looked + 1) return;
+            looked = Time.unscaledTime;
+            int changed = Changed;
+            if (changed == seen) return;
+            seen = changed;
+            OpenOwned();
+        }
+
+        static void OpenOwned()
+        {
+            foreach (var course in Course.All) if (Owned(Id(course))) Open(course);
+        }
+
+        static void Open(Course course)
+        {
+            if (Save.Progress.Of(course).unlocked) return;
+            Save.Progress.Of(course).unlocked = true;
+            Save.Write();
+        }
+
+        /* the shop has nothing to sell, in a build made for trying the app */
+        static bool Pretend(Course course) => Debug.isDebugBuild && PriceOf(Id(course)).Length == 0;
+
+        /* in the grown-up's own money, as the shop writes it; nothing until the shop has said */
+        public static string Price(Course course) => Pretend(course) ? "(test)" : PriceOf(Id(course));
+
+        public static void Buy(Course course, Action<Answer> finished)
+        {
+            if (busy) return;
+            if (Pretend(course)) { Open(course); finished(Answer.Bought); return; }
+            busy = true;
+            Purchase(Id(course));
+            App.Instance.StartCoroutine(Wait(course, Answer.Failed, finished));
+        }
+
+        /* "I bought it before": the shop looks again for what its account bought, and may ask the grown-up to sign in */
+        public static void Restore(Course course, Action<Answer> finished)
+        {
+            if (busy) return;
+            if (Pretend(course)) { finished(Save.Progress.Of(course).unlocked ? Answer.Bought : Answer.Nothing); return; }
+            busy = true;
+            Find();
+            App.Instance.StartCoroutine(Wait(course, Answer.Nothing, finished));
+        }
+
+        /* the shop's own sheet stays up as long as the grown-up takes */
+        static IEnumerator Wait(Course course, Answer none, Action<Answer> finished)
+        {
+            while (State == Asking) yield return null;
+            busy = false;
+            int state = State;
+            OpenOwned();
+            if (Save.Progress.Of(course).unlocked) finished(Answer.Bought);
+            else if (state == Done) finished(none);
+            else if (state == Declined) finished(Answer.NotBought);
+            else if (state == Pending) finished(Answer.Waiting);
+            else finished(Answer.Failed);
+        }
+    }
+}

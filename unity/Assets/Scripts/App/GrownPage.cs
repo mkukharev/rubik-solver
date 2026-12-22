@@ -92,7 +92,13 @@ namespace Cubewise
                 Ui.Button(body, Words.Say("ok"), App.Home, true).GetComponent<RectTransform>().Strip(600, 140);
                 return;
             }
-            Action<bool> finished = worked => Offer(worked ? Words.Say(course.Key("unlock.thanks")) : Words.Say("unlock.none"));
+            /* the page may have been left while the shop's sheet was up */
+            Action<Shop.Answer> finished = answer =>
+            {
+                if (this == null) return;
+                Offer(Words.Say(answer == Shop.Answer.Bought ? course.Key("unlock.thanks") : answer == Shop.Answer.NotBought ? course.Key("unlock.text")
+                    : answer == Shop.Answer.Waiting ? "unlock.waiting" : answer == Shop.Answer.Nothing ? "unlock.nothing" : "unlock.none"));
+            };
             Ui.Button(body, Words.Say("unlock.buy", Shop.Price(course)).Trim(), () => Shop.Buy(course, finished), true).GetComponent<RectTransform>().Strip(600, 140);
             Ui.Button(body, Words.Say("unlock.restore"), () => Shop.Restore(course, finished)).GetComponent<RectTransform>().Strip(760, 130);
         }

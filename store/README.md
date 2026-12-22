@@ -75,9 +75,12 @@ To be checked against the form as it is on the day; these follow from what the a
 - **Sign-in for review**: none needed. Notes for the reviewer: the grown-ups' page is behind a sum; each cube's
   lessons are opened by its own in-app purchase, chosen with the cube on the home page; "Keep a picture" on the
   certificate is the only thing that asks a permission (to add to Photos).
-- **In-app purchases**: two, both non-consumable, one a cube: "All the 3×3 lessons" (lessons 4 to 10) and "All the
-  2×2 lessons" (lessons 3 to 6). Each needs its own name, description and price in each language, and a picture of
-  the page that sells it (the grown-ups' page, `unlock.title` and `unlock.two.title`).
+- **In-app purchases**: two, both non-consumable, one a cube, with these product IDs (the app asks for exactly these,
+  `Shop.Id`): `nz.co.redium.daisycube.three`, "All the 3×3 lessons" (lessons 4 to 10), and
+  `nz.co.redium.daisycube.two`, "All the 2×2 lessons" (lessons 3 to 6). Family Sharing on: one purchase for the
+  family's children, as on the device. Each needs its own name, description and price in each language, and a picture
+  of the page that sells it (the grown-ups' page, `unlock.title` and `unlock.two.title`). The first ones have to be
+  submitted together with a version of the app. "I bought it before" is the restore Apple asks for.
 
 ## Proposed answers: Google Play
 
@@ -87,15 +90,19 @@ To be checked against the form as it is on the day; these follow from what the a
 - **Ads**: no.
 - **Content rating questionnaire**: every question "No". Expect "Everyone" / PEGI 3.
 - **Data safety**: no data collected, no data shared. (A purchase is handled by Google, not by the app.)
+- **In-app products**: the same two, with the same IDs, as one-time products. Play lets them be made only once a
+  bundle that uses billing has been uploaded (to internal testing is enough).
 - **App access**: all of it is reachable with no sign-in; the 3×3's lessons 4 to 10 and the 2×2's 3 to 6 need a
   purchase each.
 - **Government, financial, health, news**: none of these.
 
 ## Not ready, and what only you can do
 
-- **The purchases aren't built.** The texts say one purchase a cube opens the rest of its lessons; today a test
-  build opens them for free and a release build can't sell them. Each needs a product in App Store Connect and in
-  Play Console, and the app needs Unity's purchasing package.
+- **The purchases are built but not tried with the real shops.** The app asks Apple's shop (`Shop.swift`, StoreKit 2)
+  and Google Play (`Shop.java`, Play Billing) itself, with no package in between that could send anything elsewhere.
+  Run from Xcode, it sells from `Daisy Cube.storekit` at made-up prices, which is how it was tried. Against the real
+  shops it needs the products above, a Sandbox tester on the iPhone and a license tester on Android. A test build
+  whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
 - **No release build exists.** The pictures were taken from a development build (they show nothing that a release
   build wouldn't). Android has no signing key or bundle yet.
 - **The Android test build asks for internet access.** Unity adds that to development builds for its own debugger.
@@ -112,3 +119,23 @@ To be checked against the form as it is on the day; these follow from what the a
 - **Trade marks**: the name was searched for in both shops, not in the trade mark registers. The icon and banner show
   a cube in the classic six colours: someone who knows trade marks should see them.
 - **The developer accounts**, the tax and banking forms, and pressing "submit" are yours.
+
+## By hand, in order
+
+1. Decide the two prices, and Apple's Kids age band (6 to 8 or 9 to 11; it can't be changed after release).
+2. Apple: the developer membership in Redium Limited's name (needs a D-U-N-S number). Business: accept the Paid Apps
+   Agreement, add the bank account, fill in the tax form (W-8BEN-E: a New Zealand corporation, no US staff or
+   assets). Until this is done, purchases can't be tried even in Sandbox.
+3. Apple: register the bundle ID `nz.co.redium.daisycube`; make the app (Daisy Cube, English first); make the two
+   non-consumable purchases above with Family Sharing on, each with its price, texts in every language, a picture of
+   the page that sells it and a note for the reviewer; make a Sandbox tester and sign in with it on the test iPhone.
+4. Apple: the forms (privacy "Data Not Collected", age rating, Education and Kids, free, the countries); upload a
+   build; TestFlight; submit the version with both purchases.
+5. Google: an organisation developer account (the same D-U-N-S number; an organisation needs no 12-tester closed
+   test), a payments profile with bank and tax, the app `nz.co.redium.daisycube` with Play App Signing, the upload key
+   kept safe, the first bundle in internal testing, then the two products with the same IDs and prices, and license
+   testers.
+6. Google: the forms (Data safety: nothing collected or shared; Target audience: children, so the Families policy;
+   content rating; no ads).
+7. Both: redium.co.nz live with the app's pages, support@redium.co.nz open, the terms read; a native speaker for each
+   language; a trade mark check of the name and the icon.

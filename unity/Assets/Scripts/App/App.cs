@@ -100,6 +100,7 @@ namespace Cubewise
             column.anchorMin = new Vector2(0.5f, 0); column.anchorMax = new Vector2(0.5f, 1);
             column.sizeDelta = new Vector2(1080, 0);
             Fit();
+            Shop.Start();
             if (Auto || Tour) { Log(); StartCoroutine(Watch()); }
             /* A development build with a file called show in its folder, holding a page's name (home, look, real, done,
                play, or lesson and its number), opens straight at that page: how the shops' pictures are taken. A number
@@ -242,6 +243,7 @@ namespace Cubewise
         void Update()
         {
             if (Screen.safeArea != lastSafe) Fit();
+            Shop.Look();
             /* the light behind drifts, slowly enough not to be watched */
             for (int index = 0; index < glows.Length && !Motion.Calm; index++)
                 glows[index].anchoredPosition = glowHomes[index] + new Vector2(Mathf.Sin(Time.time * 0.11f + index * 2.1f), Mathf.Cos(Time.time * 0.07f + index * 1.3f)) * 90;
