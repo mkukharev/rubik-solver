@@ -1,5 +1,5 @@
 #!/bin/sh
-# Takes the shops' pictures of the app on a simulator (the build must be made: scripts/ios.sh), six pages in each
+# Takes the shops' pictures of the app on a simulator (the build must be made: scripts/ios.sh), seven pages in each
 # language, into store/shots/<language>/<name>-<n>.png:
 #   scripts/shots.sh <simulator's id> tablet -            as the simulator's own screen
 #   scripts/shots.sh <simulator's id> phone 1320x2868     as another screen's shape, cut out of the picture
@@ -40,7 +40,8 @@ for language in "$@"; do
   shot "$language" 3 "lesson 3" 3 1 "{'theme': 1}"
   shot "$language" 4 real 4 0 "{'theme': 1, 'painted': '.' * 18 + 'ROGWGYB..' + '.' * 27}"
   shot "$language" 5 done 11 0 "{'theme': 1, 'solved': 5, 'solvedDay': $today, 'best': 148}"
-  shot "$language" 6 look 4 0 "{'theme': 2, 'shapes': True}"
+  shot "$language" 6 "two home" 4 0 "{'theme': 1, 'courses': [{}, {'unlocked': True, 'lessons': [{'done': lesson < 4, 'day': $today} for lesson in range(7)]}]}"
+  shot "$language" 7 look 4 0 "{'theme': 2, 'shapes': True}"
   echo "$language done"
 done
 xcrun simctl terminate "$sim" $id 2>/dev/null || true

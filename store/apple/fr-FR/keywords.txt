@@ -1,1 +1,1 @@
-cube,magique,casse-tête,résoudre,apprendre,enfant,enfants,3x3,leçons,tuto,speedcube,logique,puzzle
+cube,magique,casse-tête,résoudre,apprendre,enfants,3x3,2x2,leçons,tuto,speedcube,logique,puzzle

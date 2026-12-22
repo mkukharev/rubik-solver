@@ -163,7 +163,7 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
 - `CUBEWISE_TEAM=<team id> scripts/iphone.sh <phone's id>`: puts a test build on a paired iPhone, over the air too,
   signed with what the Mac already has.
 - `scripts/unity.sh All | BuildSimulator | BuildIphone | BuildAndroid`: one Unity command.
-- `scripts/shots.sh <simulator's id> phone 1320x2868` and `... tablet -`: takes the shops' pictures of the app, six
+- `scripts/shots.sh <simulator's id> phone 1320x2868` and `... tablet -`: takes the shops' pictures of the app, seven
   pages in each language, on an iPad simulator. `python3 store/check.py` checks the shops' texts against what they
   allow and writes them out for uploading; `python3 store/make.py` puts each picture on a page with its caption.
 - `scripts/language.sh <simulator's id> de [two]`: shows every page and plays every lesson in that language (the

@@ -8,16 +8,16 @@ Impara a risolvere il cubo 3x3
 Cubo Margheritina: cubo magico
 
 # promo
-Dieci brevi lezioni, dal primo giro al cubo intero risolto senza aiuto. Ogni passo spiega il perché. Niente pubblicità né account, e nessun dato esce dal dispositivo.
+Brevi lezioni, dal primo giro al cubo risolto senza aiuto: il 3x3 e anche il 2x2. Ogni passo spiega il perché. Niente pubblicità né account: nulla esce dal dispositivo.
 
 # short
-Dieci brevi lezioni per risolvere il cubo da soli. Niente pubblicità né account.
+Brevi lezioni per risolvere da soli il 3x3 e 2x2. Niente pubblicità né account.
 
 # keywords
-cubo magico,rompicapo,bambini,imparare,lezioni,tutorial,soluzione,speedcube,puzzle,logica,giochi
+cubo magico,rompicapo,bambini,imparare,lezioni,tutorial,soluzione,speedcube,puzzle,logica,giochi,2x2
 
 # description
-Cubo Margheritina insegna ai bambini dai 7 ai 10 anni a risolvere il cubo 3x3 da soli. Non copiando le mosse di un’app che lo risolve al posto loro, ma capendolo, un piccolo passo alla volta, finché ci riescono senza nessuna app.
+Cubo Margheritina insegna ai bambini dai 7 ai 10 anni a risolvere il cubo 3x3, e anche il 2x2, da soli. Non copiando le mosse di un’app che lo risolve al posto loro, ma capendolo, un piccolo passo alla volta, finché ci riescono senza nessuna app.
 
 DIECI BREVI LEZIONI
 Si comincia da una margherita: un centro giallo con quattro petali bianchi. Poi vengono la croce bianca, gli angoli, la fila di mezzo e infine il lato giallo, in cima. Ogni lezione segue la stessa strada: prima si guarda, poi si impara la mossa, si capisce quando usarla, la si fa insieme e alla fine senza aiuto.
@@ -28,8 +28,11 @@ Un bambino che esegue soltanto gli ordini si blocca appena l’app si chiude. Pe
 UN DITO MOSTRA OGNI GIRO
 Niente lettere da decifrare per cominciare. Un dito preme dove si preme e scorre dove si scorre. Le lettere arrivano più avanti, quando servono.
 
+ANCHE IL 2x2
+Altre sei lezioni insegnano il 2x2, che è fatto solo di angoli. Si risolve con le mosse delle lezioni del 3x3, così ogni cubo rende più facile l’altro. Senza centri a fare da guida, sono i pezzi a indicarsi a vicenda dove vanno.
+
 AIUTO CON UN CUBO VERO
-Il cubo che il bambino ha in mano non ne vuole sapere? In «Risolvere il mio cubo» basta toccare i suoi colori, e l’app lo risolve insieme a lui, una tappa alla volta. Questa parte è gratis.
+Un cubo tutto mescolato? In «Risolvere il mio cubo» basta toccare i suoi colori, e l’app indica la via breve per rimetterlo a posto, un giro alla volta: circa venti giri per un 3x3. Questa parte è gratis.
 
 E POI SI RIPASSA
 Le lezioni finite ritornano come brevi ripassi nelle settimane successive, perché risolvere il cubo due volte in un pomeriggio non vuol dire saperlo fare il mese dopo. L’ultima lezione è tutto il cubo senza aiuto, cinque volte, in almeno tre giorni. Poi ci sono un diploma e un cronometro da battere.
@@ -42,7 +45,7 @@ PENSATO PER I BAMBINI
 • Undici lingue.
 
 QUANTO COSTA
-Le prime tre lezioni e l’aiuto con un cubo vero sono gratis. Un solo acquisto, fatto da un adulto, apre le altre sette lezioni per sempre, a tutti i bambini del dispositivo. Non c’è nessun abbonamento.
+Le prime tre lezioni del 3x3, le prime due del 2x2 e l’aiuto con un cubo vero sono gratis. Un acquisto per ogni cubo, fatto da un adulto, apre per sempre il resto delle sue lezioni, a tutti i bambini del dispositivo. Non c’è nessun abbonamento.
 
 In casa non c’è ancora un cubo? Si può imparare tutto sul cubo dello schermo.
 
@@ -55,4 +58,5 @@ Un dito mostra ogni giro
 Ogni passo spiega il perché
 Il cubo vero non riesce? Tocca i suoi colori
 Poi lo risolvono da soli
+Anche il 2x2, tutto angoli
 Il loro cubo, il loro stile

@@ -8,16 +8,16 @@ Aprenda a resolver o cubo
 Cubo Margarida: cubo mágico
 
 # promo
-Dez lições curtas levam a criança do primeiro giro ao cubo inteiro resolvido sem ajuda. Cada passo explica o porquê. Sem anúncios, sem contas, e nada sai do dispositivo.
+Lições curtas levam a criança do primeiro giro ao cubo resolvido sem ajuda: 3x3 e 2x2. Cada passo explica o porquê. Sem anúncios nem contas, nada sai do dispositivo.
 
 # short
-Dez lições curtas para resolver o cubo sem ajuda. Sem anúncios nem contas.
+Lições curtas para resolver o 3x3 e o 2x2 sem ajuda. Sem anúncios nem contas.
 
 # keywords
-cubo mágico,3x3,montar,aprender,crianças,infantil,quebra-cabeça,lições,tutorial,lógica,speedcube
+cubo mágico,3x3,2x2,montar,aprender,crianças,infantil,quebra-cabeça,lições,tutorial,lógica,speedcube
 
 # description
-O Cubo Margarida ensina crianças de 7 a 10 anos a resolver o cubo 3x3 sozinhas. Não copiando um app que resolve por elas, e sim entendendo, um passinho de cada vez, até conseguirem sem app nenhum.
+O Cubo Margarida ensina crianças de 7 a 10 anos a resolver o cubo 3x3, e o 2x2 também, sozinhas. Não copiando um app que resolve por elas, e sim entendendo, um passinho de cada vez, até conseguirem sem app nenhum.
 
 DEZ LIÇÕES CURTAS
 Tudo começa com uma margarida: um centro amarelo com quatro pétalas brancas. Depois vêm a cruz branca, os cantos, a camada do meio e o topo amarelo. Toda lição segue o mesmo caminho: ver um exemplo, aprender a jogada, reconhecer a hora de usar, fazer junto e, por fim, fazer sem ajuda.
@@ -28,8 +28,11 @@ Criança que só segue ordens trava assim que o app é fechado. Por isso cada in
 UM DEDO MOSTRA CADA GIRO
 Não há letras para decifrar antes. Um dedo toca onde é para tocar e desliza para onde é para deslizar. As letras vêm depois, quando passam a ser úteis.
 
+O 2x2 TAMBÉM
+Mais seis lições ensinam o 2x2, que é só de cantos. Ele se resolve com as jogadas que as lições do 3x3 ensinam, então um cubo deixa o outro mais fácil. Sem centros para servir de guia, uma peça mostra o lugar da outra.
+
 AJUDA COM UM CUBO DE VERDADE
-A criança travou no cubo que tem nas mãos? É só tocar nas cores dele na tela, e “Resolver meu cubo” acompanha etapa por etapa. Esta parte é grátis.
+Um cubo todo embaralhado? É só tocar nas cores dele na tela, e “Resolver meu cubo” mostra o caminho curto de volta, um giro de cada vez: uns vinte giros para um 3x3. Esta parte é grátis.
 
 O QUE FOI APRENDIDO VOLTA
 As lições terminadas voltam como aquecimentos curtos ao longo das semanas seguintes, porque resolver duas vezes numa tarde não é saber no mês que vem. A última lição é o cubo inteiro sem ajuda, cinco vezes, ao longo de pelo menos três dias. Depois vêm um diploma e um relógio para vencer.
@@ -42,7 +45,7 @@ FEITO PARA CRIANÇAS
 • Onze idiomas.
 
 QUANTO CUSTA
-As três primeiras lições e a ajuda com um cubo de verdade são grátis. Uma única compra, feita por um adulto, abre as outras sete lições para sempre, para todas as crianças do dispositivo. Não há assinatura.
+As três primeiras lições do 3x3, as duas primeiras do 2x2 e a ajuda com um cubo de verdade são grátis. Uma compra para cada cubo, feita por um adulto, abre o resto das lições dele para sempre, para todas as crianças do dispositivo. Não há assinatura.
 
 Ainda não tem cubo em casa? Dá para aprender tudo no cubo da tela.
 
@@ -55,4 +58,5 @@ Um dedo mostra cada giro
 Cada passo explica o porquê
 Travou no cubo de verdade? Toque nas cores
 Depois, resolvem o cubo sem ajuda
+O 2x2 também, só de cantos
 Seu cubo, do seu jeito

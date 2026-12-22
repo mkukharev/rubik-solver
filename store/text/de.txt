@@ -8,16 +8,16 @@ Zauberwürfel lösen lernen
 Blümchenwürfel: Zauberwürfel
 
 # promo
-Zehn kurze Lektionen führen Ihr Kind vom ersten Dreh bis zum allein gelösten Würfel. Jeder Schritt erklärt, warum. Keine Werbung, kein Konto, nichts verlässt das Gerät.
+Kurze Lektionen führen Ihr Kind vom ersten Dreh bis zum allein gelösten 3x3 und 2x2. Jeder Schritt erklärt, warum. Keine Werbung, kein Konto, nichts verlässt das Gerät.
 
 # short
-10 kurze Lektionen, bis Ihr Kind den Würfel allein löst. Ohne Werbung und Konto.
+Kurze Lektionen, bis Ihr Kind 3x3 und 2x2 allein löst. Ohne Werbung und Konto.
 
 # keywords
-zauberwürfel,würfel,lösen,lernen,kinder,3x3,anleitung,speedcube,cube,knobeln,logik,denkspiel,rätsel
+zauberwürfel,würfel,lösen,lernen,kinder,3x3,2x2,anleitung,speedcube,knobeln,logik,denkspiel,rätsel
 
 # description
-Blümchenwürfel bringt Kindern von 7 bis 10 Jahren bei, den 3x3-Zauberwürfel selbst zu lösen. Nicht durch Abschauen bei einem Löser, sondern durch Verstehen: einen kleinen Schritt nach dem anderen, bis es ganz ohne App klappt.
+Blümchenwürfel bringt Kindern von 7 bis 10 Jahren bei, den 3x3-Zauberwürfel selbst zu lösen, und den 2x2 auch. Nicht durch Abschauen bei einem Löser, sondern durch Verstehen: einen kleinen Schritt nach dem anderen, bis es ganz ohne App klappt.
 
 ZEHN KURZE LEKTIONEN
 Am Anfang steht ein Gänseblümchen: eine gelbe Mitte mit vier weißen Blütenblättern. Dann folgen das weiße Kreuz, die Ecken, die mittlere Reihe und die gelbe Seite oben. Jede Lektion läuft gleich ab: einmal zuschauen, den Trick lernen, erkennen, wann er gebraucht wird, es gemeinsam machen und dann allein.
@@ -28,8 +28,11 @@ Ein Kind, das nur Anweisungen befolgt, kommt nicht weiter, sobald die App geschl
 EIN FINGER ZEIGT JEDE DREHUNG
 Niemand muss zuerst Buchstaben entziffern. Ein Finger drückt dort, wo gedrückt wird, und wischt dorthin, wohin gewischt wird. Die Buchstaben kommen später, wenn sie nützlich sind.
 
+AUCH DER 2x2
+Sechs weitere Lektionen gehören dem 2x2, der nur aus Ecken besteht. Gelöst wird er mit den Tricks aus den 3x3-Lektionen, so macht jeder Würfel den anderen leichter. Ohne Mitten als Anhaltspunkt zeigen sich die Teile gegenseitig, wohin sie gehören.
+
 HILFE AM ECHTEN WÜRFEL
-Ihr Kind kommt mit dem Würfel in seinen Händen nicht weiter? Unter „Meinen Würfel lösen“ tippt es dessen Farben ein, und die App geht ihn mit ihm durch, Schritt für Schritt. Das ist kostenlos.
+Ein Würfel ganz durcheinander? Unter „Meinen Würfel lösen“ werden seine Farben eingetippt, und die App zeigt den kurzen Weg zurück, eine Drehung nach der anderen: bei einem 3x3 etwa zwanzig Drehungen. Das ist kostenlos.
 
 WAS GELERNT IST, KOMMT WIEDER
 Geschaffte Lektionen kehren in den Wochen danach als kurzes Aufwärmen zurück. Denn wer den Würfel an einem Nachmittag zweimal löst, kann es im nächsten Monat noch lange nicht. Die letzte Lektion ist der ganze Würfel allein, fünfmal, an mindestens drei Tagen. Danach gibt es eine Urkunde und eine Uhr, gegen die man antreten kann.
@@ -42,7 +45,7 @@ FÜR KINDER GEMACHT
 • Elf Sprachen.
 
 WAS ES KOSTET
-Die ersten drei Lektionen und die Hilfe am echten Würfel sind kostenlos. Ein einmaliger Kauf durch einen Erwachsenen öffnet die anderen sieben Lektionen für immer, für alle Kinder auf dem Gerät. Ein Abo gibt es nicht.
+Die ersten drei 3x3-Lektionen, die ersten beiden 2x2-Lektionen und die Hilfe am echten Würfel sind kostenlos. Je Würfel öffnet ein einmaliger Kauf durch einen Erwachsenen dessen übrige Lektionen für immer, für alle Kinder auf dem Gerät. Ein Abo gibt es nicht.
 
 Noch kein Würfel im Haus? Alles lässt sich am Würfel auf dem Bildschirm lernen.
 
@@ -55,4 +58,5 @@ Ein Finger zeigt jede Drehung
 Jeder Schritt erklärt, warum
 Am echten Würfel ratlos? Farben eintippen
 Dann lösen sie ihn allein
+Auch der 2x2, nur aus Ecken
 Ihr Würfel, ihr Stil

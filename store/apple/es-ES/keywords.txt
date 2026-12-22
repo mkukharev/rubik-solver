@@ -1,1 +1,1 @@
-cubo mágico,3x3,armar,aprender,niños,rompecabezas,puzzle,lecciones,tutorial,lógica,speedcube,ingenio
+cubo mágico,3x3,2x2,armar,aprender,niños,rompecabezas,lecciones,tutorial,lógica,speedcube,ingenio

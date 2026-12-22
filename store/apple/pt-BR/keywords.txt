@@ -1,1 +1,1 @@
-cubo mágico,3x3,montar,aprender,crianças,infantil,quebra-cabeça,lições,tutorial,lógica,speedcube
+cubo mágico,3x3,2x2,montar,aprender,crianças,infantil,quebra-cabeça,lições,tutorial,lógica,speedcube

@@ -8,16 +8,16 @@ Apprendre à résoudre le cube
 Cube Marguerite : le cube 3x3
 
 # promo
-Dix courtes leçons mènent votre enfant du premier tour au cube entier, résolu sans aide. Chaque étape dit pourquoi. Ni publicité, ni compte : rien ne quitte l'appareil.
+De courtes leçons mènent votre enfant du premier tour au cube résolu sans aide : 3x3 et 2x2. Chaque étape dit pourquoi. Ni pub, ni compte : rien ne quitte l'appareil.
 
 # short
-Dix courtes leçons pour savoir résoudre le cube sans aide. Sans pub ni compte.
+De courtes leçons pour résoudre le 3x3 et le 2x2 sans aide. Sans pub ni compte.
 
 # keywords
-cube,magique,casse-tête,résoudre,apprendre,enfant,enfants,3x3,leçons,tuto,speedcube,logique,puzzle
+cube,magique,casse-tête,résoudre,apprendre,enfants,3x3,2x2,leçons,tuto,speedcube,logique,puzzle
 
 # description
-Cube Marguerite apprend aux enfants de 7 à 10 ans à résoudre le cube 3x3 par eux-mêmes. Pas en recopiant un solveur : en comprenant, un petit pas après l'autre, jusqu'à pouvoir se passer complètement de l'appli.
+Cube Marguerite apprend aux enfants de 7 à 10 ans à résoudre le cube 3x3, et le 2x2 aussi, par eux-mêmes. Pas en recopiant un solveur : en comprenant, un petit pas après l'autre, jusqu'à pouvoir se passer complètement de l'appli.
 
 DIX COURTES LEÇONS
 Tout commence par une marguerite : un milieu jaune et quatre pétales blancs. Viennent ensuite la croix blanche, les coins, l'étage du milieu et le dessus jaune. Chaque leçon suit le même chemin : regarder une fois, apprendre la formule, repérer quand s'en servir, la faire ensemble, puis sans aide.
@@ -28,8 +28,11 @@ Un enfant qui ne fait que suivre des ordres est perdu dès que l'appli est ferm�
 UN DOIGT MONTRE CHAQUE TOUR
 Aucune lettre à déchiffrer pour commencer. Un doigt appuie là où il faut appuyer et glisse dans le sens où il faut glisser. Les lettres viennent plus tard, quand elles servent à quelque chose.
 
+LE 2x2 AUSSI
+Six autres leçons enseignent le 2x2, qui n'a que des coins. Il se résout avec les formules des leçons du 3x3, si bien que chaque cube rend l'autre plus facile. Sans milieux pour se repérer, les pièces se montrent entre elles où elles vont.
+
 DE L'AIDE AVEC UN VRAI CUBE
-Votre enfant est bloqué sur le cube qu'il a dans les mains ? Avec « Résoudre mon cube », il en reproduit les couleurs du bout du doigt, et l'appli l'accompagne, étape par étape. Cette partie est gratuite.
+Un cube tout mélangé ? Avec « Résoudre mon cube », on en reproduit les couleurs du bout du doigt, et l'appli donne le chemin court pour le remettre en ordre, un tour à la fois : une vingtaine de tours pour un 3x3. Cette partie est gratuite.
 
 CE QUI EST APPRIS REVIENT
 Les leçons terminées reviennent en courts échauffements au fil des semaines suivantes, car réussir deux fois dans l'après-midi, ce n'est pas encore savoir le faire le mois d'après. La dernière leçon, c'est le cube entier sans aide, cinq fois, sur au moins trois jours. Viennent alors un diplôme, et un chrono à battre.
@@ -42,7 +45,7 @@ PENSÉ POUR LES ENFANTS
 • Onze langues.
 
 LE PRIX
-Les trois premières leçons et l'aide avec un vrai cube sont gratuites. Un seul achat, fait par un adulte, ouvre les sept autres leçons pour toujours, pour tous les enfants de l'appareil. Il n'y a pas d'abonnement.
+Les trois premières leçons du 3x3, les deux premières du 2x2 et l'aide avec un vrai cube sont gratuites. Un achat par cube, fait par un adulte, ouvre le reste de ses leçons pour toujours, pour tous les enfants de l'appareil. Il n'y a pas d'abonnement.
 
 Pas encore de cube ? Tout peut s'apprendre sur le cube à l'écran.
 
@@ -55,4 +58,5 @@ Un doigt montre chaque tour
 Chaque étape dit pourquoi
 Un vrai cube qui coince ? Entrez ses couleurs
 Puis ils le résolvent sans aide
+Le 2x2 aussi, rien que des coins
 Leur cube, leur style

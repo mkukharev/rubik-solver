@@ -16,7 +16,7 @@ from check import apple, google, read
 
 Ink, Faint, NightInk = (0x11, 0x29, 0x3B), (0x52, 0x69, 0x7A), (0xEE, 0xF4, 0xF6)
 sizes = {("apple", "phone"): (1320, 2868), ("apple", "tablet"): (2064, 2752), ("google", "phone"): (1080, 1920), ("google", "tablet"): (1600, 2560)}
-night = {6}                                               # the pictures taken in the app's night colours
+night = {7}                                               # the pictures taken in the app's night colours
 
 def font(language, size, heavy=True):
     """The app's own font, or that language's Noto Sans, at a weight."""
@@ -109,7 +109,7 @@ def make(language):
     for (shop, kind), size in sizes.items():
         folder = here / "pictures" / shop / (apple if shop == "apple" else google)[language]
         folder.mkdir(parents=True, exist_ok=True)
-        # the six captions of a set are written the same size: that of the longest
+        # the captions of a set are written the same size: that of the longest
         letters = min(written(None, caption, language, caption_box(size), Ink, round(size[0] * 0.085)) for caption in captions)
         for number, caption in enumerate(captions, 1):
             page(here / "shots" / language / f"{kind}-{number}.png", caption, language, size, number in night, letters).save(folder / f"{kind}-{number}.jpg", quality=92)
@@ -130,5 +130,5 @@ if __name__ == "__main__":
     (here / "pictures").mkdir(exist_ok=True)
     Image.open(root / "art/icon/icon.png").convert("RGB").resize((512, 512), Image.LANCZOS).save(here / "pictures/google-icon.png")
     for language in sys.argv[1:] or sorted(apple):
-        if not (here / "text" / f"{language}.txt").exists() or not (here / "shots" / language / "tablet-6.png").exists(): print(language, "has no text or pictures yet"); continue
+        if not (here / "text" / f"{language}.txt").exists() or not (here / "shots" / language / "tablet-7.png").exists(): print(language, "has no text or pictures yet"); continue
         make(language); print(language, "made")

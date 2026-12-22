@@ -1,1 +1,1 @@
-cube,puzzle,solve,learn,kids,children,3x3,lessons,tutorial,speedcube,magic cube,twisty,logic,brain
+cube,puzzle,solve,learn,kids,children,3x3,2x2,lessons,tutorial,speedcube,magic cube,logic,brain

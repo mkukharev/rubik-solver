@@ -353,7 +353,8 @@ namespace Cubewise.Cube
                     for (int again = 0; !Ready(option.State); again++) option.Add(again == 0 ? "twist.move" : "twist.again", TwistMove, piece);
                     var next = new[] { 1, 3, 2 }.Where(quarters => !Ready(option.State.After(new Turn('U', quarters)))).ToArray();
                     if (next.Length == 0) break;
-                    option.Add("twist.next", Turn.Times('U', next[0]), Corner(option.State.After(new Turn('U', next[0]))));
+                    /* a 2x2 has one row below, not two */
+                    option.Add(Course.Of(state.Puzzle).Own("twist.next"), Turn.Times('U', next[0]), Corner(option.State.After(new Turn('U', next[0]))));
                 }
                 options.Add(option.Top("twist.last", now => now.IsSolved, null));
             }

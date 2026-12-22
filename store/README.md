@@ -9,7 +9,7 @@ shop; nothing here needed a picture generator.
 | --- | --- | --- |
 | The texts, one file a language | `text/<language>.txt` | by hand (English), then translated: drafts, unread by a native speaker |
 | The same texts as the upload tools want them (fastlane's layout) | `apple/<locale>/*.txt`, `google/<locale>/*.txt` | `python3 store/check.py`, which also checks every length |
-| The app's own pictures, six in each language, as a phone and as a tablet | `shots/<language>/` | `scripts/shots.sh` on a simulator |
+| The app's own pictures, seven in each language, as a phone and as a tablet | `shots/<language>/` | `scripts/shots.sh` on a simulator |
 | The shops' pictures: each of those on a page with its caption | `pictures/apple/<locale>/`, `pictures/google/<locale>/` | `python3 store/make.py` |
 | Google's icon (512) and, in each language, its banner (1024 x 500) | `pictures/google-icon.png`, `pictures/google/<locale>/banner.png` | `store/make.py`, from `art` |
 | A sheet of each language's pictures, to look them over | `pictures/sheets/<language>.jpg` | `store/make.py` |
@@ -40,14 +40,15 @@ changed: `scripts/ios.sh`, `scripts/shots.sh <simulator> phone 1320x2868`, `scri
 
 ## The pictures
 
-Six, in this order, the same in every language:
+Seven, in this order, the same in every language:
 
 1. The home page: the path of lessons.
 2. A lesson asking the child to do as the finger does.
 3. A card that explains: how a corner's colours say where it lives.
 4. "Solve my cube": a real cube's colours being tapped in.
 5. The certificate.
-6. "My look", in the night colours.
+6. The 2×2's home page, with the switch between the two cubes.
+7. "My look", in the night colours.
 
 | Shop | Size | Why this size |
 | --- | --- | --- |
@@ -71,11 +72,12 @@ To be checked against the form as it is on the day; these follow from what the a
 - **App privacy ("nutrition label")**: "Data Not Collected".
 - **Uses encryption**: no (the app makes no network connection).
 - **Advertising identifier**: not used.
-- **Sign-in for review**: none needed. Notes for the reviewer: the grown-ups' page is behind a sum; the purchase is
-  the one in-app purchase; "Keep a picture" on the certificate is the only thing that asks a permission (to add to
-  Photos).
-- **In-app purchase**: one, non-consumable, "All the lessons" (lessons 4 to 10). It needs its own name, description
-  and price in each language, and a picture of the page that sells it, when it exists.
+- **Sign-in for review**: none needed. Notes for the reviewer: the grown-ups' page is behind a sum; each cube's
+  lessons are opened by its own in-app purchase, chosen with the cube on the home page; "Keep a picture" on the
+  certificate is the only thing that asks a permission (to add to Photos).
+- **In-app purchases**: two, both non-consumable, one a cube: "All the 3×3 lessons" (lessons 4 to 10) and "All the
+  2×2 lessons" (lessons 3 to 6). Each needs its own name, description and price in each language, and a picture of
+  the page that sells it (the grown-ups' page, `unlock.title` and `unlock.two.title`).
 
 ## Proposed answers: Google Play
 
@@ -85,14 +87,15 @@ To be checked against the form as it is on the day; these follow from what the a
 - **Ads**: no.
 - **Content rating questionnaire**: every question "No". Expect "Everyone" / PEGI 3.
 - **Data safety**: no data collected, no data shared. (A purchase is handled by Google, not by the app.)
-- **App access**: all of it is reachable with no sign-in; lessons 4 to 10 need the purchase.
+- **App access**: all of it is reachable with no sign-in; the 3×3's lessons 4 to 10 and the 2×2's 3 to 6 need a
+  purchase each.
 - **Government, financial, health, news**: none of these.
 
 ## Not ready, and what only you can do
 
-- **The purchase isn't built.** The texts say one purchase opens seven lessons; today a test build opens them for
-  free and a release build can't sell them. It needs a product in App Store Connect and in Play Console, and Unity's
-  purchasing package.
+- **The purchases aren't built.** The texts say one purchase a cube opens the rest of its lessons; today a test
+  build opens them for free and a release build can't sell them. Each needs a product in App Store Connect and in
+  Play Console, and the app needs Unity's purchasing package.
 - **No release build exists.** The pictures were taken from a development build (they show nothing that a release
   build wouldn't). Android has no signing key or bundle yet.
 - **The Android test build asks for internet access.** Unity adds that to development builds for its own debugger.

@@ -191,6 +191,14 @@ matter more than any line in the app, since they are read before it is opened. W
 - Keywords in every language are guesses at what parents there type. Nobody has checked them against what is
   searched for.
 
+The 2×2 came into the shops' texts on 22 Dec 2026: the promo, the short text, the keywords (`2x2` in each, and 二阶魔方,
+二階方塊), a paragraph of its own, the price (one purchase a cube) and a sixth caption of seven, under the new picture
+of the 2×2's home page. "Solve my cube" is now described as the short way. To fit, "ten" left the promo and short
+text everywhere and Japanese's subtitle; the Chinese say 一节节短短的课 / 一堂堂短短的課, the least sure of these.
+3x3 and 2x2 stand alone as nouns in the German promo and short text. German dropped the keyword `cube`, French
+`enfant` (keeping `enfants`), Spanish `puzzle`; Italian and Portuguese keywords are at 100 of 100 letters and
+Japanese's too. Italian still has no `3x3` keyword.
+
 ## Where a finished lesson starts (21 Dec 2026)
 
 `lesson.parts` and the six or seven keys under it (`part.*`) were written in all ten languages with each one's words
