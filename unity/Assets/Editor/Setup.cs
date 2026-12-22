@@ -21,7 +21,7 @@ namespace Cubewise.EditorTools
         /* what the phone shows before the app can draw: the colour at the top of every page, by day and by night */
         const string PaperHex = "fbf8f1", NightHex = "0e1524";
         /* what the phones and the shops know the app by; the name a child sees is app.name in each language's text */
-        public const string Identifier = "com.redium.daisycube";
+        public const string Identifier = "nz.co.redium.daisycube";
         /* a line of a language's text file, by its name */
         static string Line(string file, string name) =>
             File.ReadAllLines(file).Where(line => line.StartsWith(name + " = ")).Select(line => line.Substring(name.Length + 3).Trim()).FirstOrDefault();

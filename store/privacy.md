@@ -1,6 +1,6 @@
 # Privacy policy
 
-*Daisy Cube, by Redium Limited. Last changed 21 December 2026.*
+*Daisy Cube, by Redium Limited. Last changed 22 December 2026.*
 
 Daisy Cube is an app that teaches children to solve a puzzle cube. It collects nothing about anybody.
 
@@ -26,7 +26,7 @@ When a line is read aloud, the device's own voice reads it, on the device. Nothi
 
 ## Purchases
 
-The app is free, with one purchase that a grown-up makes through the App Store or Google Play. The shop handles the
+The app is free, with one purchase for each cube that a grown-up makes through the App Store or Google Play. The shop handles the
 payment under its own privacy policy. The app only learns from the shop whether the purchase was made; it receives no
 name, no card and no address.
 
@@ -41,4 +41,4 @@ If this policy changes, the new one will be published at this address with its d
 
 ## Contact
 
-Redium Limited — [address to write to] — [email address for privacy questions]
+Redium Limited, New Zealand: support@redium.co.nz

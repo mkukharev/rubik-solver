@@ -5,7 +5,7 @@ A phone app (Unity) that teaches children of 7 to 10 to solve a Rubik's cube.
 It is called Daisy Cube (Maxim, 21 Dec 2026), after the first thing a child makes on the cube, which is also on the
 icon. Each language has a name of its own, not a translation (`app.name`: Blümchenwürfel, Cubo Florecita, Кубик-ромашка,
 お花キューブ and so on), and the phone shows that name under the icon. The phones and shops know it as
-`com.redium.daisycube` (`Setup.Identifier`). It was "Cubewise" while it was being made, which others turned out to
+`nz.co.redium.daisycube` (`Setup.Identifier`). It was "Cubewise" while it was being made, which others turned out to
 use: that word is still in the code (the namespace, the `[Cubewise]` lines of the log, the fonts' names), where no
 child sees it.
 

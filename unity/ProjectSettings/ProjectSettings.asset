@@ -170,8 +170,8 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.redium.daisycube
-    iPhone: com.redium.daisycube
+    Android: nz.co.redium.daisycube
+    iPhone: nz.co.redium.daisycube
   buildNumber:
     Standalone: 0
     VisionOS: 0

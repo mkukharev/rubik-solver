@@ -7,7 +7,7 @@
 #   scripts/language.sh <simulator's id> de two
 set -eu
 cd "$(dirname "$0")/.."
-id=com.redium.daisycube
+id=nz.co.redium.daisycube
 course=0; lessons=11
 if [ "${3:-}" = two ]; then course=1; lessons=7; fi
 folder="$(xcrun simctl get_app_container "$1" $id data)/Documents"

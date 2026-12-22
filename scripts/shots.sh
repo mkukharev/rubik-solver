@@ -7,7 +7,7 @@
 # store/make.py then puts each on a page with its caption, in the sizes the shops ask for.
 set -eu
 cd "$(dirname "$0")/.."
-id=com.redium.daisycube
+id=nz.co.redium.daisycube
 sim="$1"; name="$2"; shape="$3"; shift 3
 [ $# -gt 0 ] || set -- en de es fr it pt ru ja ko zh-Hans zh-Hant
 xcrun simctl install "$sim" build/derived/Build/Products/Debug-iphonesimulator/*.app

@@ -9,6 +9,10 @@ here = pathlib.Path(__file__).parent
 # description; and the long description both take
 most = {"name": 30, "subtitle": 30, "title": 30, "promo": 170, "short": 80, "keywords": 100, "description": 4000, "notes": 4000}
 apple = {"en": "en-US", "de": "de-DE", "es": "es-ES", "fr": "fr-FR", "it": "it", "pt": "pt-BR", "ru": "ru", "ja": "ja", "ko": "ko", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}
+# the app's pages on Redium's site (22 Dec 2026), the same in every language; Google takes its addresses and the
+# support email in the Play Console, not from these folders
+addresses = {"privacy_url": "https://redium.co.nz/daisycube/privacy/", "support_url": "https://redium.co.nz/daisycube/support/",
+             "marketing_url": "https://redium.co.nz/daisycube/"}
 google = {"en": "en-US", "de": "de-DE", "es": "es-ES", "fr": "fr-FR", "it": "it-IT", "pt": "pt-BR", "ru": "ru-RU", "ja": "ja-JP", "ko": "ko-KR", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW"}
 
 def read(language):
@@ -37,6 +41,7 @@ def write(language, parts):
                           (here / "google" / google[language], {"title": "title", "short_description": "short", "full_description": "description"})):
         folder.mkdir(parents=True, exist_ok=True)
         for file, name in files.items(): (folder / f"{file}.txt").write_text(parts[name] + "\n")
+    for file, address in addresses.items(): (here / "apple" / apple[language] / f"{file}.txt").write_text(address + "\n")
 
 if __name__ == "__main__":
     failed = False

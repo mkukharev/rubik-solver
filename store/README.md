@@ -101,10 +101,12 @@ To be checked against the form as it is on the day; these follow from what the a
 - **The Android test build asks for internet access.** Unity adds that to development builds for its own debugger.
   A release build must be checked to have no such permission, or "works with no internet" and "collects nothing"
   will be doubted by Google's own scan.
-- **The privacy policy needs a web address**, and both shops need a support address (a web page or an email). The
-  policy has two gaps at its end for the company's address and an email.
-- **The company's name** in the policy is "Redium Limited", taken from the signing team: confirm it is the one to
-  publish under.
+- **The app's pages aren't live yet.** Redium's new site has them at fixed addresses (22 Dec 2026), but it isn't
+  deployed: open each before submitting. Privacy: https://redium.co.nz/daisycube/privacy/ (`privacy.md`, the same
+  words). Support: https://redium.co.nz/daisycube/support/. About the app: https://redium.co.nz/daisycube/. Terms:
+  https://redium.co.nz/daisycube/terms/, a draft nobody has reviewed: until it is, Apple's standard licence is the
+  one to use. The support email for both shops is support@redium.co.nz; check the mailbox exists. The policy names
+  the company and the country only, no postal address: if a shop asks for one, that's a choice to make then.
 - **A native speaker should read each language's text** before it goes up: these are the first words a parent in
   that country sees. The translators' doubts are in `reports/Translation notes.md`.
 - **Trade marks**: the name was searched for in both shops, not in the trade mark registers. The icon and banner show

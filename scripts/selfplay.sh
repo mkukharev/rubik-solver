@@ -8,7 +8,7 @@
 #   scripts/selfplay.sh <simulator's id> 0 7 & scripts/selfplay.sh <another's> 8 10 & wait
 set -eu
 cd "$(dirname "$0")/.."
-id=com.redium.daisycube
+id=nz.co.redium.daisycube
 simulator="$1"; shift
 course=0; lessons=11
 if [ "${1:-}" = two ]; then course=1; lessons=7; shift; fi
