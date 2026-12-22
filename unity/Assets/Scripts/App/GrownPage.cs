@@ -143,7 +143,7 @@ namespace Cubewise
             window.gameObject.AddComponent<UnityEngine.UI.Image>().color = Color.clear;
             var content = Ui.Node(window, "content");
             content.anchorMin = new Vector2(0, 1); content.anchorMax = Vector2.one; content.pivot = new Vector2(0.5f, 1);
-            var scroll = window.gameObject.AddComponent<UnityEngine.UI.ScrollRect>();
+            var scroll = window.gameObject.AddComponent<Scroller>();
             scroll.content = content; scroll.viewport = window; scroll.horizontal = false; scroll.scrollSensitivity = 40;
             float down = 20;
             foreach (var name in new[] { "time", "cube", "help", "mess", "days", "wrong", "read", "share" })

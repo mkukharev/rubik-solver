@@ -183,7 +183,7 @@ namespace Cubewise
             var content = Ui.Node(window, "content");
             content.anchorMin = new Vector2(0, 1); content.anchorMax = Vector2.one; content.pivot = new Vector2(0.5f, 1);
             content.sizeDelta = new Vector2(0, course.Total * apart + 60);
-            var scroll = window.gameObject.AddComponent<ScrollRect>();
+            var scroll = window.gameObject.AddComponent<Scroller>();
             scroll.content = content; scroll.viewport = window; scroll.horizontal = false; scroll.scrollSensitivity = 40;
             scroll.decelerationRate = 0.96f;
             Vector2 At(int lesson) => new Vector2(Mathf.Sin(lesson * 1.05f + 0.4f) * 230, -first - lesson * apart);
@@ -253,7 +253,7 @@ namespace Cubewise
                 float part = Mathf.Repeat(Time.time * 0.6f, 1);
                 ring.rectTransform.localScale = Vector3.one * (0.95f + 0.45f * part);
                 ring.color = Ui.Pink.Faded(0.5f * (1 - part) * Mathf.Clamp01(part * 8));
-                yield return null;
+                do yield return null; while (!Motion.Seen);
             }
         }
     }
