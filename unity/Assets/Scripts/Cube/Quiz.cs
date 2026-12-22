@@ -21,7 +21,7 @@ namespace Cubewise.Cube
     }
 
     /* Knowing a move isn't enough to solve a cube alone: a child has to see which one it's time for. These ask just that. */
-    public static class Quiz
+    public static partial class Quiz
     {
         static readonly string[] yesNo = { "yes", "no" };
         static readonly Place frontRight = new Place(1, 1, 1), topFront = new Place(0, 1, 1);
@@ -31,8 +31,8 @@ namespace Cubewise.Cube
         {
             while (true)
             {
-                var state = CubeState.Mixed(random);
-                while (Teacher.Current(state) < stage)
+                var state = Course.Of(stage).Puzzle.Mixed(random);
+                while (Teacher.Current(state) != stage && !Teacher.Done(state, stage))
                     foreach (var step in Teacher.Plan(state, Teacher.Current(state))) state = state.After(step.Turns);
                 if (!state.IsSolved && Teacher.Current(state) == stage) return state.Canonical();
             }
@@ -49,26 +49,28 @@ namespace Cubewise.Cube
         }
 
         /* the stickers seen without turning the cube: top, front and right */
-        static bool InView(int sticker) => sticker < 27;
-        static int[] Stickers(params Place[] places) => places.SelectMany(CubeState.At).ToArray();
+        static bool InView(CubeState state, int sticker) => sticker < 3 * state.Puzzle.Face;
+        static int[] Stickers(CubeState state, params Place[] places) => places.SelectMany(state.Puzzle.At).ToArray();
         static CubeState TurnedTop(CubeState state, Random random) => state.After(new Turn('y', random.Next(4))).After(new Turn('U', random.Next(4)));
 
-        static readonly string[] aboutOne = { "petal", "above", "way", "match", "placed", "space" };
+        static readonly string[] aboutOne = { "petal", "above", "way", "match", "placed", "space", "two.down", "two.above" };
 
         /* a question about one piece names it first in glow */
         static Question Choose(string say, string why, CubeState state, string[] choices, int answer, params Place[] glow) => new Question
         {
-            Say = say, Why = why, State = state, Choices = choices, Answer = answer, Glow = Stickers(glow),
-            This = aboutOne.Contains(say) ? Stickers(glow[0]) : Array.Empty<int>()
+            Say = say, Why = why, State = state, Choices = choices, Answer = answer, Glow = Stickers(state, glow),
+            This = aboutOne.Contains(say) ? Stickers(state, glow[0]) : Array.Empty<int>()
         };
 
-        /* a lesson's question; number goes 0, 1, 2... so that the kinds take turns. Lesson 0 is meeting the cube, 1 to 8
-           are the stages, 9 is the whole cube; the real cube's lesson asks about the stages learnt so far. */
-        public static Question Ask(int lesson, int number, Random random, int learnt = 8)
+        /* a lesson's question; number goes 0, 1, 2... so that the kinds take turns. Lesson 0 is meeting the cube, then
+           the stages, then the whole cube; the real cube's lesson asks about the stages learnt so far. */
+        public static Question Ask(Course course, int lesson, int number, Random random, int learnt = int.MaxValue)
         {
+            learnt = Math.Min(learnt, course.Stages.Length);
+            if (lesson == course.Whole) return Order(course, course.Stages.Length, random);
+            if (lesson == course.RealCube) return Order(course, learnt, random);
+            if (course != Course.Three) return TwoAsk(lesson, number, random);
             if (lesson == 0) return Meet(number, random);
-            if (lesson == Lessons.Whole) return Order(8, random);
-            if (lesson == Lessons.RealCube) return Order(learnt, random);
             bool wantYes = random.Next(2) == 0;
             switch ((Stage)(lesson - 1))
             {
@@ -95,7 +97,7 @@ namespace Cubewise.Cube
 
         static Question Meet(int number, Random random)
         {
-            var state = CubeState.Mixed(random);
+            var state = Puzzle.Three.Mixed(random);
             if (number % 4 == 3)
             {
                 var colours = new[] { state.Centre(Side.Front), state[Side.Front, 0, 0], state[Side.Front, 0, 1], state[Side.Front, 1, 0], state[Side.Front, 2, 2], Colour.Blue, Colour.White }
@@ -105,7 +107,7 @@ namespace Cubewise.Cube
             }
             int stickers = new[] { 3, 2, 1 }[number % 4];
             string name = new[] { "", "centre", "edge", "corner" }[stickers];
-            var right = Enumerable.Range(0, CubeState.Count).Where(index => CubeState.PlaceOf(index).Stickers == stickers).ToArray();
+            var right = Enumerable.Range(0, Puzzle.Three.Count).Where(index => Puzzle.Three.PlaceOf(index).Stickers == stickers).ToArray();
             return new Question { Say = "tap." + name, Why = "tap." + name, State = state, Taps = new HashSet<int>(right), Glow = right };
         }
 
@@ -115,10 +117,10 @@ namespace Cubewise.Cube
             {
                 /* white edges that aren't petals, with at least one whose white is in view */
                 bool Waiting(CubeState now, Place place) => place.Stickers == 2 && now.PieceAt(place).Contains(Colour.White) &&
-                    !(place.Y == 1 && now[CubeState.Index(place, new Place(0, 1, 0))] == Colour.White);
-                var state = Until(() => At(Stage.Daisy, random), now => CubeState.Pieces.Any(place => Waiting(now, place) &&
-                    CubeState.At(place).Any(index => InView(index) && now[index] == Colour.White)));
-                var right = Stickers(CubeState.Pieces.Where(place => Waiting(state, place)).ToArray());
+                    !(place.Y == 1 && now[now.Puzzle.Index(place, new Place(0, 1, 0))] == Colour.White);
+                var state = Until(() => At(Stage.Daisy, random), now => now.Puzzle.Pieces.Any(place => Waiting(now, place) &&
+                    now.Puzzle.At(place).Any(index => InView(now, index) && now[index] == Colour.White)));
+                var right = Stickers(state, state.Puzzle.Pieces.Where(place => Waiting(state, place)).ToArray());
                 return new Question { Say = "tap.petal", Why = "tap.petal", State = state, Taps = new HashSet<int>(right), Glow = right };
             }
             var lift = Until(() => TurnedTop(At(Stage.Daisy, random), random), now =>
@@ -131,9 +133,9 @@ namespace Cubewise.Cube
             if (number % 2 == 0)
             {
                 bool White(CubeState now, Place place) => place.Stickers == 3 && place.Y == 1 && now.PieceAt(place).Contains(Colour.White);
-                var state = Until(() => TurnedTop(At(Stage.WhiteCorners, random), random), now => CubeState.Pieces.Any(place => White(now, place) &&
-                    CubeState.At(place).Any(index => InView(index) && now[index] == Colour.White)));
-                var right = Stickers(CubeState.Pieces.Where(place => White(state, place)).ToArray());
+                var state = Until(() => TurnedTop(At(Stage.WhiteCorners, random), random), now => now.Puzzle.Pieces.Any(place => White(now, place) &&
+                    now.Puzzle.At(place).Any(index => InView(now, index) && now[index] == Colour.White)));
+                var right = Stickers(state, state.Puzzle.Pieces.Where(place => White(state, place)).ToArray());
                 return new Question { Say = "tap.white", Why = "tap.white", State = state, Taps = new HashSet<int>(right), Glow = right };
             }
             var above = Until(() => TurnedTop(At(Stage.WhiteCorners, random), random), now => now.PieceAt(frontRight).Contains(Colour.White) &&
@@ -190,18 +192,20 @@ namespace Cubewise.Cube
                 places.Where((place, index) => matched[index]).ToArray());
         }
 
-        static Question Twist(bool again, Random random)
+        /* the cube's last stage, or the 2x2's */
+        static Question Twist(bool again, Random random, Stage stage = Stage.LastTwist)
         {
             /* a cube on the way, between two twists */
             while (true)
             {
-                var state = At(Stage.LastTwist, random);
+                var state = At(stage, random);
+                int top = state.Puzzle.Index(frontRight, new Place(0, 1, 0));
                 var found = new List<CubeState>();
-                foreach (var step in Teacher.Plan(state, Stage.LastTwist))
+                foreach (var step in Teacher.Plan(state, stage))
                 {
                     state = state.After(step.Turns);
                     if (step.Say != "twist.move" && step.Say != "twist.again") continue;
-                    if ((state[Side.Up, 2, 2] != Colour.Yellow) == again && !Enumerable.Range(0, 4).All(top => state.After(new Turn('U', top))[Side.Up, 2, 2] == Colour.Yellow))
+                    if ((state[top] != Colour.Yellow) == again && !Enumerable.Range(0, 4).All(turned => state.After(new Turn('U', turned))[top] == Colour.Yellow))
                         found.Add(state);
                 }
                 if (found.Count > 0) return Choose("twist", again ? "twist.again" : "twist.top", found[random.Next(found.Count)],
@@ -209,12 +213,13 @@ namespace Cubewise.Cube
             }
         }
 
-        static Question Order(int stages, Random random)
+        /* which of the stages learnt this cube is at; each one's lesson is a choice */
+        static Question Order(Course course, int stages, Random random)
         {
-            var stage = (Stage)random.Next(stages);
-            var state = At(stage, random);
-            var choices = Enumerable.Range(0, stages).Where(other => other != (int)stage).OrderBy(_ => random.Next()).Take(2).Append((int)stage).OrderBy(other => other).ToArray();
-            return Choose("next", "next." + stage.ToString().ToLowerInvariant(), state, choices.Select(other => "lesson." + (other + 1)).ToArray(), Array.IndexOf(choices, (int)stage));
+            int stage = random.Next(stages);
+            var state = At(course.Stages[stage], random);
+            var choices = Enumerable.Range(0, stages).Where(other => other != stage).OrderBy(_ => random.Next()).Take(2).Append(stage).OrderBy(other => other).ToArray();
+            return Choose("next", "next." + course.Stages[stage].ToString().ToLowerInvariant(), state, choices.Select(other => course.Key("lesson", other + 1)).ToArray(), Array.IndexOf(choices, stage));
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using Cubewise.Cube;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -102,12 +103,14 @@ namespace Cubewise
             if (Auto || Tour) { Log(); StartCoroutine(Watch()); }
             /* A development build with a file called show in its folder, holding a page's name (home, look, real, done,
                play, or lesson and its number), opens straight at that page: how the shops' pictures are taken. A number
-               after "lesson 3" is how many pink keys the page then presses itself, to show what comes after them. */
+               after "lesson 3" is how many pink keys the page then presses itself, to show what comes after them. "two"
+               first ("two lesson 3") is the 2x2's. */
             string show = Path.Combine(Application.persistentDataPath, "show");
             string[] straight = Debug.isDebugBuild && !Auto && !Tour && File.Exists(show) ? File.ReadAllText(show).Trim().Split(' ') : null;
+            if (straight != null && straight[0] == "two") { Save.Take(Course.Two); straight = straight.Skip(1).DefaultIfEmpty("home").ToArray(); }
             /* with no loading page, an iPhone's start screen still has to be told the app has drawn (First.mm) */
             if (Auto || Tour || straight != null) StartCoroutine(Drawn());
-            if (Auto) Lesson(Mathf.Max(0, Array.FindIndex(Save.Progress.lessons, record => !record.done)));
+            if (Auto) Lesson(Mathf.Max(0, Array.FindIndex(Save.Learning.lessons, record => !record.done)));
             else if (Tour) StartCoroutine(Round());
             else if (straight != null)
                 switch (straight[0])
@@ -116,7 +119,7 @@ namespace Cubewise
                     case "real": Real(); break;
                     case "done": Done(); break;
                     case "play": Play(); break;
-                    case "lesson" when straight.Length > 1 && int.TryParse(straight[1], out int lesson) && lesson >= 0 && lesson < Lessons.All:
+                    case "lesson" when straight.Length > 1 && int.TryParse(straight[1], out int lesson) && lesson >= 0 && lesson < Save.Course.Total:
                         if (straight.Length > 2) int.TryParse(straight[2], out Presses);
                         Lesson(lesson);
                         break;
@@ -208,7 +211,7 @@ namespace Cubewise
         IEnumerator Round()
         {
             Action Part(int part) => () => Open<GrownPage>(opened => opened.Part = part, null);
-            foreach (var show in new Action[] { Home, Look, Part(1), Part(2), Part(3), Part(4), Part(5), () => Grown(false), () => Lesson(3), () => Lesson(Lessons.RealCube), Real, () => Play(), () => Play(true), Done, Who })
+            foreach (var show in new Action[] { Home, Look, Part(1), Part(2), Part(3), Part(4), Part(5), () => Grown(false), () => Lesson(3), () => Lesson(Save.Course.RealCube), Real, () => Play(), () => Play(true), Done, Who })
             {
                 show();
                 yield return new WaitForSeconds(1.3f);

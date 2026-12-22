@@ -300,7 +300,13 @@ namespace Cubewise
                     else if (!lost) { if (astray >= 5) news = goal; astray = 0; }
                 }
                 if (coach.Finished) break;
-                if (coach.Stage > stage) { stage = coach.Stage; news = Words.Say("stage.done", Words.Say("lesson." + (int)stage)); Sound.Play(Sound.Kind.Right); }
+                /* a stage done: its lesson is named, which is the one before the next stage's */
+                if (coach.Course.Index(coach.Stage) > coach.Course.Index(stage))
+                {
+                    stage = coach.Stage;
+                    news = Words.Say("stage.done", Words.Say(coach.Course.Key("lesson", coach.Course.Index(stage))));
+                    Sound.Play(Sound.Kind.Right);
+                }
                 /* help goes on to the end of the step it was asked for */
                 if (helping && !always && step != null && coach.Next() is Hint next && next.Step != null && next.Step != step) helping = false;
             }

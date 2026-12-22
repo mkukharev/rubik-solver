@@ -20,7 +20,10 @@ namespace Cubewise
                 var rect = key.GetComponent<RectTransform>();
                 rect.Pin(0.5f, 1, 460, 400, (index % 2 - 0.5f) * 500, -230 - index / 2 * 440);
                 Badge(key.Face.transform, player, 190).Pin(0.5f, 1, 190, 190, 0, -44);
-                string far = progress.DoneCount == Lessons.Count ? Words.Say("home.master") : progress.DoneCount == 0 ? Words.Say("who.new") : Words.Say("home.done", progress.DoneCount);
+                /* how far they are with the course they're on */
+                var learning = progress.Now;
+                string far = learning.Finished ? Words.Say(progress.Course.Key("home.master")) : learning.DoneCount == 0 ? Words.Say("who.new")
+                    : Words.Say("home.done", learning.DoneCount, progress.Course.Count);
                 var label = Ui.Label(key.Face.transform, far, 40, true, TextAlignmentOptions.Center, Ui.Ink);
                 label.rectTransform.Fill(24, 26, 24, 250);
                 label.enableAutoSizing = true; label.fontSizeMin = 28; label.fontSizeMax = 40;

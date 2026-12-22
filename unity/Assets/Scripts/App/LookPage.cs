@@ -1,5 +1,6 @@
 using System;
 using TMPro;
+using Cubewise.Cube;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +21,8 @@ namespace Cubewise
             ((RectTransform)cube.transform).Pin(0.5f, 1, 900, 400, 0, -124);
             cube.Spinning = true;
             cube.View = 25.5f;
+            /* the cube they're learning */
+            cube.Show(Save.Course.Puzzle.Solved);
             cube.GetComponent<RawImage>().raycastTarget = false;
             body = Ui.Node(Root, "body");
             Rows();

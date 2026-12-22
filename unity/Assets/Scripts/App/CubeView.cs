@@ -24,7 +24,9 @@ namespace Cubewise
         public event Action<int> Tapped;
         public event Action Stuck;
 
-        public CubeState State { get; private set; } = CubeState.Solved;
+        public CubeState State { get; private set; } = Puzzle.Three.Solved;
+        /* the cube its pieces were made for */
+        Puzzle built;
         public bool Busy { get; private set; }
         /* looking from the left instead, to see the left side */
         public bool FromLeft;
@@ -57,7 +59,9 @@ namespace Cubewise
         RawImage picture;
         RenderTexture texture;
         readonly Dictionary<Place, Transform> pieces = new Dictionary<Place, Transform>();
-        readonly Renderer[] stickers = new Renderer[CubeState.Count];
+        Renderer[] stickers = new Renderer[0];
+        Material sticker;
+        Transform ground;
         Colour?[] paint;
         HashSet<int> shown;
         int[] glow = Array.Empty<int>();
@@ -85,26 +89,12 @@ namespace Cubewise
             rig.position = new Vector3(1000, 100 * (count++ % 50), 0);
             cube = new GameObject("cube").transform;
             cube.SetParent(rig, false);
-            var sticker = Resources.Load<Material>("Materials/Sticker");
+            sticker = Resources.Load<Material>("Materials/Sticker");
             /* this cube's own plastic, as it may be black or white */
             plastic = new Material(Resources.Load<Material>("Materials/Plastic"));
-            foreach (var place in CubeState.Pieces)
-            {
-                var piece = Shape("piece", cube, CubeMeshes.Body, plastic);
-                piece.localPosition = CubeMeshes.ToUnity(place);
-                pieces[place] = piece;
-                foreach (int index in CubeState.At(place))
-                {
-                    var normal = CubeMeshes.ToUnity(CubeState.NormalOf(index));
-                    var face = Shape("sticker", piece, CubeMeshes.Sticker, sticker);
-                    face.localPosition = normal * 0.486f;
-                    face.localRotation = Quaternion.FromToRotation(Vector3.up, normal);
-                    stickers[index] = face.GetComponent<Renderer>();
-                }
-            }
-            var ground = Shape("shadow", rig, CubeMeshes.Ground, Resources.Load<Material>("Materials/Shadow"));
-            ground.localPosition = new Vector3(0, -1.62f, 0);
+            ground = Shape("shadow", rig, CubeMeshes.Ground, Resources.Load<Material>("Materials/Shadow"));
             shadow = ground.GetComponent<Renderer>().material;
+            Build(State.Puzzle);
             arrow = new GameObject("arrow").transform;
             arrow.SetParent(rig, false);
             arrowEdge = new Mesh { name = "arrow edge" }; arrowFace = new Mesh { name = "arrow" };
@@ -131,6 +121,35 @@ namespace Cubewise
             eye.enabled = false;
             eye.GetUniversalAdditionalCameraData().renderPostProcessing = false;
             Dress();
+        }
+
+        /* the pieces of a cube of this kind, and their stickers; any there were before go */
+        void Build(Puzzle puzzle)
+        {
+            if (built == puzzle) return;
+            foreach (var renderer in stickers) if (renderer) Destroy(renderer.material);
+            foreach (var piece in pieces.Values) Destroy(piece.gameObject);
+            pieces.Clear();
+            built = puzzle;
+            stickers = new Renderer[puzzle.Count];
+            float size = CubeMeshes.Piece(puzzle);
+            foreach (var place in puzzle.Pieces)
+            {
+                var piece = Shape("piece", cube, CubeMeshes.Body, plastic);
+                piece.localPosition = CubeMeshes.ToUnity(place, puzzle);
+                piece.localScale = Vector3.one * size;
+                pieces[place] = piece;
+                foreach (int index in puzzle.At(place))
+                {
+                    var normal = CubeMeshes.ToUnity(puzzle.NormalOf(index));
+                    var face = Shape("sticker", piece, CubeMeshes.Sticker, sticker);
+                    face.localPosition = normal * 0.486f;
+                    face.localRotation = Quaternion.FromToRotation(Vector3.up, normal);
+                    stickers[index] = face.GetComponent<Renderer>();
+                }
+            }
+            /* the shadow lies just under it */
+            ground.localPosition = new Vector3(0, -CubeMeshes.Half(puzzle) - 0.12f, 0);
         }
 
         /* one of the things that show a finger's way, each with its own paint, drawn in this order over the cube */
@@ -177,12 +196,18 @@ namespace Cubewise
         public void Show(CubeState state)
         {
             StopTurning();
+            Build(state.Puzzle);
             State = state; paint = null;
             Paint();
         }
 
         /* a cube still being painted: nothing where there's no colour yet */
-        public void Show(Colour?[] colours) { paint = colours; Paint(); }
+        public void Show(Puzzle puzzle, Colour?[] colours)
+        {
+            if (State.Puzzle != puzzle) { StopTurning(); Build(puzzle); State = puzzle.Solved; }
+            paint = colours;
+            Paint();
+        }
 
         /* colours only these, the rest grey; null for all */
         public void Only(IEnumerable<int> some) { shown = some == null ? null : new HashSet<int>(some); Paint(); }
@@ -194,12 +219,12 @@ namespace Cubewise
 
         void Paint()
         {
-            lit = new HashSet<int>(look != null && paint == null ? CubeState.At(State.Find(look)) : glow);
+            lit = new HashSet<int>(look != null && paint == null ? State.Puzzle.At(State.Find(look)) : glow);
             for (int index = 0; index < stickers.Length; index++)
             {
                 var colour = paint != null ? paint[index] : State[index];
                 var shade = colour == null || (shown != null && !shown.Contains(index)) ? blank : Palette[(int)colour];
-                if (dimming && lit.Count > 0 && !lit.Contains(index) && !(look != null && index % 9 == 4)) shade = Color.Lerp(shade, dark, 0.66f);
+                if (dimming && lit.Count > 0 && !lit.Contains(index) && !(look != null && State.Puzzle.IsMiddle(index))) shade = Color.Lerp(shade, dark, 0.66f);
                 stickers[index].material.SetColor("_BaseColor", shade);
                 stickers[index].material.SetFloat("_Glow", 0);
                 /* with signs on, each colour has its own, for whoever can't tell them apart by colour alone */
@@ -234,11 +259,14 @@ namespace Cubewise
                 slideFrom = middle - right * (1.5f * way); slideTo = middle + right * (1.5f * way); slideUp = Vector3.up;
                 return true;
             }
-            var slide = turn.Slide(FromLeft);
+            var puzzle = State.Puzzle;
+            var slide = turn.Slide(puzzle, FromLeft);
             if (slide == null) return false;
-            slideUp = CubeMeshes.ToUnity(CubeState.NormalOf(slide.Value.from));
-            slideFrom = CubeMeshes.ToUnity(CubeState.PlaceOf(slide.Value.from)) + slideUp * 0.6f;
-            slideTo = CubeMeshes.ToUnity(CubeState.PlaceOf(slide.Value.to)) + slideUp * 0.6f;
+            /* just above the stickers' faces */
+            float above = CubeMeshes.Piece(puzzle) / 2 + 0.1f;
+            slideUp = CubeMeshes.ToUnity(puzzle.NormalOf(slide.Value.from));
+            slideFrom = CubeMeshes.ToUnity(puzzle.PlaceOf(slide.Value.from), puzzle) + slideUp * above;
+            slideTo = CubeMeshes.ToUnity(puzzle.PlaceOf(slide.Value.to), puzzle) + slideUp * above;
             return true;
         }
 
@@ -304,8 +332,8 @@ namespace Cubewise
         {
             var viewer = Eye(FromLeft ? -RestYaw : RestYaw, RestPitch);
             float shift = Mathf.SmoothStep(-9, 9, Mathf.Repeat(Time.time * 0.8f, 1));
-            CubeMeshes.Arrow(arrowEdge, arrowTurn.Value, viewer, 0.07f, shift);
-            CubeMeshes.Arrow(arrowFace, arrowTurn.Value, viewer, 0, shift);
+            CubeMeshes.Arrow(arrowEdge, State.Puzzle, arrowTurn.Value, viewer, 0.07f, shift);
+            CubeMeshes.Arrow(arrowFace, State.Puzzle, arrowTurn.Value, viewer, 0, shift);
         }
 
         /* --- turning */
@@ -315,7 +343,7 @@ namespace Cubewise
         {
             if (turning != null) StopCoroutine(turning);
             turning = null; Busy = false;
-            foreach (var piece in pieces) { piece.Value.localPosition = CubeMeshes.ToUnity(piece.Key); piece.Value.localRotation = Quaternion.identity; }
+            foreach (var piece in pieces) { piece.Value.localPosition = CubeMeshes.ToUnity(piece.Key, built); piece.Value.localRotation = Quaternion.identity; }
         }
 
         public Coroutine Play(Turn turn, float seconds = 0.28f)
@@ -351,7 +379,7 @@ namespace Cubewise
                 /* off at once, a little too far, and back: a side that clicks home */
                 float left = 1 - time / seconds;
                 var turned = Quaternion.AngleAxis(angle * (1 - 1.9f * left * left * left + 0.9f * left * left), axis);
-                foreach (var piece in moving) { piece.Value.localPosition = turned * CubeMeshes.ToUnity(piece.Key); piece.Value.localRotation = turned; }
+                foreach (var piece in moving) { piece.Value.localPosition = turned * CubeMeshes.ToUnity(piece.Key, built); piece.Value.localRotation = turned; }
                 yield return null;
             }
             StopTurning();
@@ -564,8 +592,9 @@ namespace Cubewise
            arrow floating beside it, means the sticker nearest to it */
         int Under(Vector2 point)
         {
-            int exact = Under(point, 1.5f);
-            return exact >= 0 ? exact : Under(point, 1.85f);
+            float half = CubeMeshes.Half(State.Puzzle);
+            int exact = Under(point, half);
+            return exact >= 0 ? exact : Under(point, half * 1.85f / 1.5f);
         }
 
         int Under(Vector2 point, float reach)
@@ -574,19 +603,22 @@ namespace Cubewise
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(area, point, picture.canvas.worldCamera, out var local)) return -1;
             var ray = eye.ViewportPointToRay(Rect.PointToNormalized(area.rect, local));
             var from = ray.origin - rig.position;
-            float best = float.MaxValue;
+            var puzzle = State.Puzzle;
+            float best = float.MaxValue, half = CubeMeshes.Half(puzzle), piece = CubeMeshes.Piece(puzzle);
             int found = -1;
+            /* which row a point across a side is in, counted as places are: -1, 0, 1, or on a 2x2 -1, 1 */
+            float Row(float across) => puzzle.Middles ? Mathf.Clamp(Mathf.Round(across / piece), -1, 1) : across < 0 ? -1 : 1;
             for (int axis = 0; axis < 3; axis++)
             {
                 if (Mathf.Abs(ray.direction[axis]) < 0.0001f) continue;
-                float side = ray.direction[axis] > 0 ? -1 : 1, far = (side * 1.5f - from[axis]) / ray.direction[axis];
+                float side = ray.direction[axis] > 0 ? -1 : 1, far = (side * half - from[axis]) / ray.direction[axis];
                 var hit = from + ray.direction * far;
                 int one = (axis + 1) % 3, other = (axis + 2) % 3;
                 if (far < 0 || far > best || Mathf.Abs(hit[one]) > reach || Mathf.Abs(hit[other]) > reach) continue;
                 var place = Vector3.zero; var normal = Vector3.zero;
                 place[axis] = normal[axis] = side;
-                place[one] = Mathf.Clamp(Mathf.Round(hit[one]), -1, 1); place[other] = Mathf.Clamp(Mathf.Round(hit[other]), -1, 1);
-                best = far; found = CubeState.Index(FromUnity(place), FromUnity(normal));
+                place[one] = Row(hit[one]); place[other] = Row(hit[other]);
+                best = far; found = puzzle.Index(FromUnity(place), FromUnity(normal));
             }
             return found;
         }
@@ -596,8 +628,8 @@ namespace Cubewise
         /* which layer a swipe over the touched sticker pulls, and which way */
         void Swipe(Vector2 swipe)
         {
-            Place place = CubeState.PlaceOf(touched), normal = CubeState.NormalOf(touched);
-            var here = rig.position + CubeMeshes.ToUnity(place);
+            Place place = State.Puzzle.PlaceOf(touched), normal = State.Puzzle.NormalOf(touched);
+            var here = rig.position + CubeMeshes.ToUnity(place, State.Puzzle);
             float best = 0;
             Place pull = default;
             foreach (var way in new[] { new Place(1, 0, 0), new Place(0, 1, 0), new Place(0, 0, 1) })

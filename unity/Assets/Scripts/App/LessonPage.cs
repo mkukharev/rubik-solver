@@ -14,16 +14,19 @@ namespace Cubewise
         public int Lesson;
         public bool WarmUp;
         readonly System.Random random = new System.Random();
-        Progress.Record record;
+        Course course;
+        Learning.Record record;
         List<Card> cards;
         Coroutine running;
 
         public override void Build()
         {
-            record = Save.Progress.lessons[Lesson];
-            BuildCube(Words.Say("lesson." + Lesson), App.Home);
+            course = Save.Course;
+            record = Save.Learning.lessons[Lesson];
+            BuildCube(Words.Say(course.Key("lesson", Lesson)), App.Home);
+            Cube.Show(course.Puzzle.Solved);
             if (WarmUp) { StartCoroutine(Warming()); return; }
-            cards = Lessons.Cards(Lesson, random, Save.Progress.Learnt);
+            cards = Lessons.Cards(course, Lesson, random, Save.Learning.Learnt);
             if (record.card >= cards.Count) record.card = 0;
             var earlier = Ui.Round(Root, Shapes.ArrowRound, Earlier);
             earlier.Icon.Mirror();
@@ -53,7 +56,7 @@ namespace Cubewise
             record.card--; record.won = 0;
             Save.Write();
             StopAllCoroutines();
-            Cube.Show(CubeState.Solved);
+            Cube.Show(course.Puzzle.Solved);
             running = StartCoroutine(Run());
         }
 
@@ -65,7 +68,7 @@ namespace Cubewise
                 Pips(record.card, cards.Count);
                 Cube.Arrow(null); Cube.Glow(null); Cube.FromLeft = false; Cube.Finger = true;
                 Level();
-                Title.text = Words.Say("lesson." + Lesson);
+                Title.text = Words.Say(course.Key("lesson", Lesson));
                 Chips(null, 0);
                 practised |= card.Kind == CardKind.Alone;
                 if (App.Auto) Debug.Log($"[Cubewise] lesson {Lesson} card {record.card} {card.Kind} {card.Say}");
@@ -78,7 +81,7 @@ namespace Cubewise
                     case CardKind.Together: yield return Together(card); break;
                     case CardKind.Mixed: yield return Mixed(card); break;
                     case CardKind.Do: yield return Do(card); break;
-                    case CardKind.Alone when Lesson == Lessons.Whole && !record.done: yield return AloneWhole(card); break;
+                    case CardKind.Alone when Lesson == course.Whole && !record.done: yield return AloneWhole(card); break;
                     default: yield return Alone(card); break;
                 }
                 if (goBack > 0) { record.card -= goBack; goBack = 0; } else record.card++;
@@ -86,20 +89,20 @@ namespace Cubewise
                 Save.Write();
             }
             bool first = !record.done;
-            Save.Progress.Finish(Lesson, Save.Today, practised);
+            Save.Learning.Finish(Lesson, Save.Today, practised);
             Save.Write();
             Pips(cards.Count, cards.Count);
             Cube.Glow(null);
-            Cube.Show(CubeState.Solved);
-            Say(Words.Say(Lessons.Ending(Lesson)));
+            Cube.Show(course.Puzzle.Solved);
+            Say(Words.Say(Lessons.Ending(course, Lesson)));
             Confetti(true);
-            bool more = Lesson + 1 < Lessons.Count;
-            if (App.Auto) { Debug.Log($"[Cubewise] lesson {Lesson} finished"); if (more || Lesson == Lessons.Whole) App.Lesson(Lesson + 1); else App.Home(); yield break; }
+            bool more = Lesson + 1 < course.Count;
+            if (App.Auto) { Debug.Log($"[Cubewise] lesson {Lesson} finished"); if (more || Lesson == course.Whole) App.Lesson(Lesson + 1); else App.Home(); yield break; }
             yield return Wait(more ? new[] { new Choice(Words.Say("close")), new Choice(Words.Say("next"), true) } : new[] { new Choice(Words.Say("close"), true) });
             /* the whole cube learnt: there's a certificate for that, and what to do next */
-            if (Lesson == Lessons.Whole) App.Done();
+            if (Lesson == course.Whole) App.Done();
             else if (Pressed == 0) App.Home();
-            else if (Save.Progress.Paid(Lesson + 1)) App.Lesson(Lesson + 1);
+            else if (Save.Learning.Paid(Lesson + 1)) App.Lesson(Lesson + 1);
             else App.Grown(true);
         }
 
@@ -150,13 +153,13 @@ namespace Cubewise
            child the same: nobody is asked whether they have a cube of their own. */
         IEnumerator Mixed(Card card)
         {
-            var mixed = CubeState.Mixed(random);
+            var mixed = course.Puzzle.Mixed(random);
             Cube.Glow(null);
             Cube.Show(mixed);
             Say(Words.Say("card." + card.Say));
             yield return Wait(new Choice(Words.Say("next")), new Choice(Words.Say("mixed.go"), true));
             if (Pressed == 0) yield break;
-            yield return Go(new Coach(mixed, null, Lessons.StageOf(Lesson)), false, Words.Say("alone.goal." + Lesson));
+            yield return Go(new Coach(mixed, null, course.StageOf(Lesson)), false, Words.Say(course.Key("alone.goal", Lesson)));
             Say(Helped ? Words.Say("mixed.helped") : Words.Say("mixed.won"));
             Confetti();
             yield return Wait(Next);
@@ -216,7 +219,7 @@ namespace Cubewise
 
         IEnumerator Watch(Card card)
         {
-            var stage = Lessons.StageOf(Lesson).Value;
+            var stage = course.StageOf(Lesson).Value;
             Cube.Show(card.State);
             Say(Words.Say("card." + card.Say));
             yield return Wait(Next);
@@ -250,7 +253,7 @@ namespace Cubewise
         IEnumerator Learn(Card card)
         {
             Cube.FromLeft = card.Turns.All(turn => turn.Letter != 'R') && card.Turns.Any(turn => turn.Letter == 'L');
-            Cube.Show(CubeState.Solved);
+            Cube.Show(card.State);
             Say(Words.Say("card." + card.Say));
             Chips(card.Turns, -1);
             yield return Wait(new Choice(Words.Say("start"), true));
@@ -258,7 +261,7 @@ namespace Cubewise
             {
                 bool arrows = round == 0, letters = round < 2, shown = false;
                 string line = Words.Say(arrows ? "learn.show" : letters ? "learn.letters" : "learn.heart");
-                Cube.Show(CubeState.Solved);
+                Cube.Show(card.State);
                 Say(line);
                 Buttons();
                 Forget();
@@ -295,10 +298,11 @@ namespace Cubewise
         {
             for (int right = 0, number = 0; right < card.Times; number++)
             {
-                var question = Quiz.Ask(Lesson, number, random, Save.Progress.Learnt);
+                var question = Quiz.Ask(course, Lesson, number, random, Save.Learning.Learnt);
+                var colours = question.Colours.Select(Words.Name).ToArray();
                 Cube.Show(question.State);
                 Cube.Glow(question.This, false);
-                Say(Words.Say("ask." + question.Say));
+                Say(Words.Say("ask." + question.Say, colours));
                 bool good;
                 if (question.Choices.Length > 0)
                 {
@@ -319,19 +323,19 @@ namespace Cubewise
                 Sound.Play(good ? Sound.Kind.Right : Sound.Kind.Wrong);
                 Cube.Glow(question.Glow);
                 string colour = ColorUtility.ToHtmlStringRGB(good ? Ui.GoodInk : Ui.PinkInk);
-                Say($"<color=#{colour}><b>{Words.Say(good ? "quiz.right" : "quiz.wrong")}</b></color> {Words.Say("why." + question.Why)}");
+                Say($"<color=#{colour}><b>{Words.Say(good ? "quiz.right" : "quiz.wrong")}</b></color> {Words.Say("why." + question.Why, colours)}");
                 Title.text = $"{right} / {card.Times}";
                 yield return Wait(Next);
             }
-            Title.text = Words.Say("lesson." + Lesson);
+            Title.text = Words.Say(course.Key("lesson", Lesson));
         }
 
         IEnumerator Together(Card card)
         {
-            Cube.Show(Lessons.Start(Lesson, 0, random));
+            Cube.Show(Lessons.Start(course, Lesson, 0, random));
             Say(Words.Say("card." + card.Say));
             yield return Wait(new Choice(Words.Say("start"), true));
-            yield return Go(new Coach(Cube.State, Lessons.StageOf(Lesson)), true, Words.Say("card." + card.Say));
+            yield return Go(new Coach(Cube.State, course.StageOf(Lesson)), true, Words.Say("card." + card.Say));
             Say(Words.Say("together.done"));
             Confetti();
             yield return Wait(Next);
@@ -339,29 +343,29 @@ namespace Cubewise
 
         IEnumerator Alone(Card card)
         {
-            Cube.Show(Lessons.Start(Lesson, 0, random));
+            Cube.Show(Lessons.Start(course, Lesson, 0, random));
             Say(Words.Say("card." + card.Say));
             yield return Wait(new Choice(Words.Say("start"), true));
             /* the whole cube, done before, is only done once more */
-            int times = Lesson == Lessons.Whole ? 1 : card.Times;
+            int times = Lesson == course.Whole ? 1 : card.Times;
             while (record.won < times)
             {
-                var start = Lessons.Start(Lesson, record.won, random);
-                yield return Go(new Coach(start, Lessons.StageOf(Lesson)), false, Words.Say("alone.goal." + Lesson));
+                var start = Lessons.Start(course, Lesson, record.won, random);
+                yield return Go(new Coach(start, course.StageOf(Lesson)), false, Words.Say(course.Key("alone.goal", Lesson)));
                 if (!Helped) { record.won++; Save.Write(); Confetti(); } else Sound.Play(Sound.Kind.Right);
                 Say(Helped ? Words.Say("alone.helped") : Words.Say("alone.won", record.won, times));
                 yield return Wait(Next);
             }
         }
 
-        /* the whole cube for the first time: see Progress.WholeGoes */
+        /* the whole cube for the first time: see Learning.WholeGoes */
         IEnumerator AloneWhole(Card card)
         {
-            var progress = Save.Progress;
-            string goal = Words.Say("alone.goal." + Lesson);
+            var progress = Save.Learning;
+            string goal = Words.Say(course.Key("alone.goal", Lesson));
             while (!progress.WholeLearnt)
             {
-                var start = CubeState.Mixed(random);
+                var start = course.Puzzle.Mixed(random);
                 Cube.Show(start);
                 bool counts = progress.WholeCounts(Save.Today), undo = !counts || progress.WholeWithUndo;
                 if (counts)
@@ -393,8 +397,8 @@ namespace Cubewise
 
         IEnumerator Warming()
         {
-            yield return Go(new Coach(Lessons.Start(Lesson, 1, random), Lessons.StageOf(Lesson)), false, Words.Say("alone.goal." + Lesson));
-            Save.Progress.WarmedUp(Lesson, !Helped, Save.Today);
+            yield return Go(new Coach(Lessons.Start(course, Lesson, 1, random), course.StageOf(Lesson)), false, Words.Say(course.Key("alone.goal", Lesson)));
+            Save.Learning.WarmedUp(Lesson, !Helped, Save.Today);
             Save.Write();
             Say(Words.Say(Helped ? "warmup.helped" : "warmup.done"));
             Confetti();

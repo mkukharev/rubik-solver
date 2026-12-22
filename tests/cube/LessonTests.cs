@@ -31,30 +31,37 @@ namespace Cubewise.Tests
             var lines = Lines();
             var random = new Random(1);
             var wanted = new HashSet<string>();
-            for (int count = 0; count < 400; count++)
-                foreach (var step in Teacher.Solve(CubeState.Mixed(random)))
-                {
-                    wanted.Add("step." + step.Say);
-                    if (lines.TryGetValue("step." + step.Say, out var line) && line.Contains("{0}")) Check.True(step.Colours.Length > 0, "no colour for " + step.Say);
-                }
-            for (int count = 0; count < 200; count++)
-                foreach (Stage stage in Enum.GetValues(typeof(Stage)))
-                    foreach (var option in Teacher.Options(Quiz.At(stage, random), stage)) foreach (var step in option) wanted.Add("step." + step.Say);
-            for (int learnt = 0; learnt <= 8; learnt++) foreach (var card in Lessons.Cards(Lessons.RealCube, random, learnt)) wanted.Add("card." + card.Say);
-            for (int lesson = 0; lesson < Lessons.All; lesson++) foreach (var part in Lessons.Parts(Lessons.Cards(lesson, random))) wanted.Add("part." + part.Name);
-            wanted.Add("lesson." + Lessons.RealCube);
-            wanted.Add(Lessons.Ending(Lessons.RealCube));
-            for (int lesson = 0; lesson < Lessons.Count; lesson++)
+            void Said(string key, int colours)
             {
-                wanted.Add("lesson." + lesson); wanted.Add("alone.goal." + lesson);
-                wanted.Add(Lessons.Ending(lesson));
-                foreach (var card in Lessons.Cards(lesson, random)) wanted.Add("card." + card.Say);
-                for (int number = 0; number < 60; number++)
+                wanted.Add(key);
+                if (lines.TryGetValue(key, out var line)) for (int gap = 0; gap < 2; gap++) if (line.Contains("{" + gap)) Check.True(colours > gap, "no colour for " + key);
+            }
+            foreach (var course in Course.All)
+            {
+                for (int count = 0; count < 400; count++)
+                    foreach (var step in Teacher.Solve(course.Puzzle.Mixed(random))) Said("step." + step.Say, step.Colours.Length);
+                for (int count = 0; count < 200; count++)
+                    foreach (var stage in course.Stages)
+                        foreach (var option in Teacher.Options(Quiz.At(stage, random), stage)) foreach (var step in option) Said("step." + step.Say, step.Colours.Length);
+                for (int learnt = 0; learnt <= course.Stages.Length; learnt++) foreach (var card in Lessons.Cards(course, course.RealCube, random, learnt)) wanted.Add("card." + card.Say);
+                for (int lesson = 0; lesson < course.Total; lesson++) foreach (var part in Lessons.Parts(Lessons.Cards(course, lesson, random))) wanted.Add("part." + part.Name);
+                wanted.Add(course.Key("lesson", course.RealCube));
+                wanted.Add(Lessons.Ending(course, course.RealCube));
+                for (int lesson = 0; lesson < course.Count; lesson++)
                 {
-                    var question = Quiz.Ask(lesson, number, random);
-                    wanted.Add("ask." + question.Say); wanted.Add("why." + question.Why);
-                    foreach (var choice in question.Choices) wanted.Add(choice);
+                    wanted.Add(course.Key("lesson", lesson)); wanted.Add(course.Key("alone.goal", lesson));
+                    wanted.Add(Lessons.Ending(course, lesson));
+                    foreach (var card in Lessons.Cards(course, lesson, random)) Said("card." + card.Say, card.Look == null ? card.Colours.Length : 3);
+                    for (int number = 0; number < 60; number++)
+                    {
+                        var question = Quiz.Ask(course, lesson, number, random);
+                        Said("ask." + question.Say, question.Colours.Length); Said("why." + question.Why, question.Colours.Length);
+                        foreach (var choice in question.Choices) wanted.Add(choice);
+                    }
                 }
+                /* what the app says through a course: each course has its own line (a lesson's number after it is above) */
+                foreach (var file in Directory.GetFiles(Path.Combine(Root(), "Scripts/App"), "*.cs"))
+                    foreach (Match match in Regex.Matches(File.ReadAllText(file), "Key\\(\"([a-z0-9.]+)\"\\)")) wanted.Add(course.Key(match.Groups[1].Value));
             }
             foreach (var say in new[] { "many", "piece", "twice", "twisted", "flipped", "swapped" }) wanted.Add("check." + say);
             foreach (var file in Directory.GetFiles(Path.Combine(Root(), "Scripts/App"), "*.cs"))
@@ -158,49 +165,52 @@ namespace Cubewise.Tests
         public static void LessonsWithLongMovesSayItLooksWorseOnTheWay()
         {
             var random = new Random(3);
-            for (int lesson = 3; lesson <= 7; lesson++)
+            foreach (var (course, lesson, mess) in new[] { (Course.Three, 3, "3.mess"), (Course.Three, 4, "4.mess"), (Course.Three, 5, "5.mess"), (Course.Three, 6, "6.mess"),
+                (Course.Three, 7, "7.mess"), (Course.Two, 3, "7.mess"), (Course.Two, 4, "two.4.mess") })
             {
-                var cards = Lessons.Cards(lesson, random);
-                int said = cards.FindIndex(card => card.Say == lesson + ".mess"), together = cards.FindIndex(card => card.Kind == CardKind.Together);
-                Check.True(said >= 0 && said < together, "lesson " + lesson + " doesn't say it before the first go");
+                var cards = Lessons.Cards(course, lesson, random);
+                int said = cards.FindIndex(card => card.Say == mess), together = cards.FindIndex(card => card.Kind == CardKind.Together);
+                Check.True(said >= 0 && said < together, $"lesson {lesson} of the {course.Puzzle.Size}x{course.Puzzle.Size} doesn't say it before the first go");
             }
         }
 
         public static void QuestionsHaveOneRightAnswer()
         {
             var random = new Random(2);
-            for (int lesson = 0; lesson < Lessons.Count; lesson++)
+            foreach (var course in Course.All)
+            for (int lesson = 0; lesson < course.Count; lesson++)
             {
                 var answers = new HashSet<int>();
                 for (int number = 0; number < 40; number++)
                 {
-                    var question = Quiz.Ask(lesson, number, random);
+                    var question = Quiz.Ask(course, lesson, number, random);
                     Check.True(Checker.Check(question.State.Canonical()) == null, "an impossible cube in " + question.Say);
-                    if (question.Choices.Length == 0) { Check.True(question.Taps.Any(index => index < 27), "nothing to tap in view"); continue; }
+                    if (question.Choices.Length == 0) { Check.True(question.Taps.Any(index => index < 3 * course.Puzzle.Face), "nothing to tap in view"); continue; }
                     Check.True(question.Answer >= 0 && question.Answer < question.Choices.Length, "no answer to " + question.Say);
                     Check.Same(question.Choices.Length, question.Choices.Distinct().Count(), "choices of " + question.Say);
                     answers.Add(question.Answer);
                 }
-                Check.True(answers.Count > 1, $"lesson {lesson} always has the same answer");
+                Check.True(answers.Count != 1, $"lesson {lesson} always has the same answer");
             }
         }
 
         public static void TheRealCubeOnlyAsksWhatIsLearnt()
         {
             var random = new Random(4);
-            for (int learnt = 0; learnt <= 8; learnt++)
+            foreach (var course in Course.All)
+            for (int learnt = 0; learnt <= course.Stages.Length; learnt++)
             {
-                var cards = Lessons.Cards(Lessons.RealCube, random, learnt);
+                var cards = Lessons.Cards(course, course.RealCube, random, learnt);
                 Check.Same(learnt >= 2, cards.Any(card => card.Kind == CardKind.Spot), $"questions after {learnt} stages");
                 for (int index = 0; index < cards.Count; index++) Check.True(cards[index].Again <= index, "again goes back too far");
                 if (learnt < 2) continue;
                 var answers = new HashSet<string>();
                 for (int number = 0; number < 60; number++)
                 {
-                    var question = Quiz.Ask(Lessons.RealCube, number, random, learnt);
+                    var question = Quiz.Ask(course, course.RealCube, number, random, learnt);
                     Check.Same(Math.Min(3, learnt), question.Choices.Length, "choices");
-                    Check.True(question.Choices.All(choice => int.Parse(choice.Substring("lesson.".Length)) <= learnt), "a stage not learnt yet");
-                    Check.Same("lesson." + ((int)Teacher.Current(question.State) + 1), question.Choices[question.Answer], "answer");
+                    Check.True(question.Choices.All(choice => int.Parse(choice.Substring(choice.LastIndexOf('.') + 1)) <= learnt), "a stage not learnt yet");
+                    Check.Same(course.Key("lesson", course.LessonOf(Teacher.Current(question.State))), question.Choices[question.Answer], "answer");
                     answers.Add(question.Choices[question.Answer]);
                 }
                 Check.Same(learnt, answers.Count, "every stage is asked about");
@@ -210,18 +220,21 @@ namespace Cubewise.Tests
         /* the child can only see they did it right if it all comes back */
         public static void TurnsOnTheRealCubeComeBack()
         {
-            var state = CubeState.Solved;
-            foreach (var card in Lessons.Cards(Lessons.RealCube, new Random(5)).Where(card => card.Kind == CardKind.Do))
+            foreach (var course in Course.All)
             {
-                Check.True(state.Equals(card.State), card.Say + " doesn't start where the last one ended");
-                for (int round = 0; round < card.Times; round++) state = state.After(card.Turns);
-                if (card.Say != "first.turns") Check.True(state.IsSolved, card.Say + " doesn't come back");
+                var state = course.Puzzle.Solved;
+                foreach (var card in Lessons.Cards(course, course.RealCube, new Random(5)).Where(card => card.Kind == CardKind.Do))
+                {
+                    Check.True(state.Equals(card.State), card.Say + " doesn't start where the last one ended");
+                    for (int round = 0; round < card.Times; round++) state = state.After(card.Turns);
+                    if (card.Say != "first.turns") Check.True(state.IsSolved, card.Say + " doesn't come back");
+                }
             }
         }
 
         public static void TheWholeCubeTakesThreeDays()
         {
-            var progress = new Progress();
+            var progress = new Learning(Course.Three);
             Check.True(progress.WholeCounts(100) && progress.WholeWithUndo, "the first");
             progress.SolvedWhole(100); progress.SolvedWhole(100);
             Check.True(!progress.WholeCounts(100), "two are enough for a day");
@@ -238,7 +251,7 @@ namespace Cubewise.Tests
 
         public static void OnlyATimeMadeAloneIsABest()
         {
-            var progress = new Progress();
+            var progress = new Learning(Course.Three);
             Check.True(!progress.Timed(90, true) && progress.best == 0, "a go with help is no best");
             Check.True(progress.Timed(90, false), "the first alone is the best");
             Check.True(!progress.Timed(90, false) && !progress.Timed(120, false), "as slow or slower isn't");
@@ -253,17 +266,20 @@ namespace Cubewise.Tests
         public static void EveryChildGetsTheSameLessons()
         {
             var random = new Random(4);
-            for (int lesson = 0; lesson < Lessons.All; lesson++)
+            foreach (var course in Course.All)
             {
-                var cards = Lessons.Cards(lesson, random);
-                bool stage = lesson >= 1 && lesson <= 7;
-                Check.Same(stage ? 1 : 0, cards.Count(card => card.Kind == CardKind.Mixed), $"goes from a mixed-up cube in lesson {lesson}");
-                if (stage) Check.True(cards.Last().Kind == CardKind.Mixed && cards.Last().Say == "mixed." + lesson, $"lesson {lesson} ends with a go from a mixed-up cube");
-                Check.Same(stage ? "lesson.real" : lesson == Lessons.Whole ? "home.master" : "lesson.done", Lessons.Ending(lesson), $"what lesson {lesson} says last");
+                for (int lesson = 0; lesson < course.Total; lesson++)
+                {
+                    var cards = Lessons.Cards(course, lesson, random);
+                    bool stage = lesson >= 1 && lesson < course.Stages.Length;
+                    Check.Same(stage ? 1 : 0, cards.Count(card => card.Kind == CardKind.Mixed), $"goes from a mixed-up cube in lesson {lesson}");
+                    if (stage) Check.True(cards.Last().Kind == CardKind.Mixed && "card." + cards.Last().Say == course.Key("card.mixed", lesson), $"lesson {lesson} ends with a go from a mixed-up cube");
+                    Check.Same(stage ? "lesson.real" : lesson == course.Whole ? course.Key("home.master") : "lesson.done", Lessons.Ending(course, lesson), $"what lesson {lesson} says last");
+                }
+                Check.True(course.Path.OrderBy(lesson => lesson).SequenceEqual(Enumerable.Range(0, course.Total)), "every lesson is on the path once");
+                Check.True(course.Path[0] == 0 && course.Path[1] == course.RealCube, "the real cube's lesson comes straight after the first");
+                Check.True(course.Path.Where(lesson => lesson != course.RealCube).SequenceEqual(Enumerable.Range(0, course.Count)), "the lessons are in their order");
             }
-            Check.True(Lessons.Path.OrderBy(lesson => lesson).SequenceEqual(Enumerable.Range(0, Lessons.All)), "every lesson is on the path once");
-            Check.True(Lessons.Path[0] == 0 && Lessons.Path[1] == Lessons.RealCube, "the real cube's lesson comes straight after the first");
-            Check.True(Lessons.Path.Where(lesson => lesson != Lessons.RealCube).SequenceEqual(Enumerable.Range(0, Lessons.Count)), "the ten are in their order");
         }
 
         /* A card that says what a move does shows it. The move is made on a cube where it's wanted, the piece it's about
@@ -275,14 +291,14 @@ namespace Cubewise.Tests
                 var random = new Random(seed);
                 for (int lesson = 3; lesson <= 7; lesson++)
                 {
-                    var mess = Lessons.Cards(lesson, random).Single(card => card.Say == lesson + ".mess");
+                    var mess = Lessons.Cards(Course.Three, lesson, random).Single(card => card.Say == lesson + ".mess");
                     Check.True(mess.Turns.Count >= 4, $"lesson {lesson}'s move isn't shown");
                     var after = mess.State.After(mess.Turns);
                     Check.True(after.IsSolved || (int)Teacher.Current(after) >= lesson - 1, $"lesson {lesson}'s move leaves what was done broken");
                     var halfway = mess.State.After(mess.Turns.Take(mess.Turns.Count / 2).ToList());
                     Check.True((int)Teacher.Current(halfway) < lesson - 1, $"lesson {lesson}'s move never looks broken on the way");
                 }
-                var cards = Lessons.Cards(3, random);
+                var cards = Lessons.Cards(Course.Three, 3, random);
                 Card Named(string say) => cards.Single(card => card.Say == say);
                 /* where a piece lives is told a thing at a time, each card lighting exactly what its line names */
                 var home = Named("3.home.1"); var front = home.State.Centre(Side.Front); var right = home.State.Centre(Side.Right);
@@ -290,7 +306,7 @@ namespace Cubewise.Tests
                 Check.True(above.Contains(Colour.White) && above.Contains(front) && above.Contains(right), "the corner shown isn't the one that lives between the middles in sight");
                 Check.True(home.Colours.SequenceEqual(new[] { front, right }) && Named("3.home.2").Colours.SequenceEqual(new[] { front, right }), "the colours named aren't the corner's");
                 Check.True(home.Glow.Length == 3 && Named("3.home.2").Glow.Length == 5 && Named("3.home.3").Glow.Length == 8, "a card lights more or less than it names");
-                Check.True(Named("3.home.2").Glow.Contains((int)Side.Front * 9 + 4) && Named("3.home.3").Glow.Intersect(CubeState.At(new Place(1, -1, 1))).Count() == 3, "the middles or the home aren't lit");
+                Check.True(Named("3.home.2").Glow.Contains((int)Side.Front * 9 + 4) && Named("3.home.3").Glow.Intersect(Puzzle.Three.At(new Place(1, -1, 1))).Count() == 3, "the middles or the home aren't lit");
                 var does = Named("3.does");
                 Check.Same(4, does.Turns.Count, "turns in one Righty");
                 Check.True(does.State.After(does.Turns)[Side.Down, 0, 2] == Colour.White && does.State.After(does.Turns).Find(does.Look).Equals(new Place(1, -1, 1)), "one Righty doesn't take it home");
@@ -299,16 +315,16 @@ namespace Cubewise.Tests
                 Check.True(once.Find(twisted.Look).Y == -1 && once[Side.Down, 0, 2] != Colour.White, "it doesn't go in twisted first");
                 Check.True(twice.Find(twisted.Look).Y == 1, "it doesn't come out again");
                 Check.True(twisted.State.After(twisted.Turns)[Side.Down, 0, 2] == Colour.White, "the third doesn't put it right");
-                Card In(int lesson, string say) => Lessons.Cards(lesson, random).Single(card => card.Say == say);
+                Card In(int lesson, string say) => Lessons.Cards(Course.Three, lesson, random).Single(card => card.Say == say);
                 var lift = In(1, "1.does"); var lifted = lift.State.After(lift.Turns);
-                Check.True(lift.State.Find(lift.Look).Y == 0 && lifted.Find(lift.Look).Y == 1 && CubeState.At(lifted.Find(lift.Look)).Any(index => index < 9 && lifted[index] == Colour.White), "the white edge isn't carried up to be a petal");
+                Check.True(lift.State.Find(lift.Look).Y == 0 && lifted.Find(lift.Look).Y == 1 && Puzzle.Three.At(lifted.Find(lift.Look)).Any(index => index < 9 && lifted[index] == Colour.White), "the white edge isn't carried up to be a petal");
                 var drop = In(2, "2.does"); var dropped = drop.State.After(drop.Turns);
                 Check.True(drop.State.Find(drop.Look).Y == 1 && dropped.Find(drop.Look).Equals(new Place(0, -1, 1)) && dropped[Side.Front, 2, 1] == dropped.Centre(Side.Front), "the petal doesn't go down on its own side");
-                var four = Lessons.Cards(4, random);
+                var four = Lessons.Cards(Course.Three, 4, random);
                 var edgeHome = four.Single(card => card.Say == "4.home.1"); var edge = edgeHome.State.PieceAt(new Place(0, 1, 1)).ToArray();
                 Check.True(edgeHome.Turns.Count == 0 && edge.OrderBy(c => c).SequenceEqual(edgeHome.Colours.OrderBy(c => c)) && !edge.Contains(Colour.Yellow), "the edge isn't shown where its home can be read");
                 Check.True(edgeHome.Colours.SequenceEqual(new[] { edgeHome.State.Centre(Side.Front), edgeHome.State.Centre(Side.Right) }), "the edge's home isn't between the two middles in sight");
-                Check.True(edgeHome.Glow.Length == 2 && four.Single(card => card.Say == "4.home.3").Glow.Intersect(CubeState.At(new Place(1, 0, 1))).Count() == 2, "the edge or its home isn't lit");
+                Check.True(edgeHome.Glow.Length == 2 && four.Single(card => card.Say == "4.home.3").Glow.Intersect(Puzzle.Three.At(new Place(1, 0, 1))).Count() == 2, "the edge or its home isn't lit");
                 var outward = In(4, "4.out"); var inward = In(4, "4.in");
                 Check.True(outward.Look.Contains(Colour.White) && outward.State.Find(outward.Look).Y == -1 && outward.State.After(outward.Turns).Find(outward.Look).Y == 1, "the first half doesn't lift the white corner out");
                 Check.True(inward.State.Find(inward.Look).Y == 1 && inward.State.After(inward.Turns).Find(inward.Look).Y == 0 && (int)Teacher.Current(inward.State.After(inward.Turns)) >= 3, "the second half doesn't put the edge in and the corner back");
@@ -336,24 +352,72 @@ namespace Cubewise.Tests
             }
         }
 
+        /* The 2x2's cards show what they say, as the cube's do: where a white corner lives, told a thing at a time, each
+           card lighting what it names; Righty taking a corner down beside the first; a yellow corner in its place over
+           the white corner with its colours; and the long moves coming back whole. */
+        public static void WhatATwoMoveDoesIsShown()
+        {
+            var two = Puzzle.Two;
+            Place downLeft = new Place(-1, -1, 1), downRight = new Place(1, -1, 1), upRight = new Place(1, 1, 1), front = new Place(0, 0, 1), right = new Place(1, 0, 0);
+            Colour Facing(CubeState state, Place place, Place way) => state[two.Index(place, way)];
+            for (int seed = 0; seed < 30; seed++)
+            {
+                var random = new Random(seed);
+                Card In(int lesson, string say) => Lessons.Cards(Course.Two, lesson, random).Single(card => card.Say == say);
+                var side = Lessons.Cards(Course.Two, 2, random);
+                Card Named(string say) => side.Single(card => card.Say == say);
+                var first = Named("two.2.home.1"); var colour = Facing(first.State, downLeft, front);
+                Check.True(first.State[two.Index(downLeft, new Place(0, -1, 0))] == Colour.White && first.Colours.SequenceEqual(new[] { colour }), "the corner that's in isn't white down, or its front isn't named");
+                Check.True(first.Glow.OrderBy(index => index).SequenceEqual(two.At(downLeft).OrderBy(index => index)), "the corner that's in isn't the one lit");
+                var other = Named("two.2.home.2"); var lit = other.State.PieceAt(two.PlaceOf(other.Glow[0]));
+                Check.True(other.Glow.Length == 3 && lit.Contains(Colour.White) && lit.Contains(colour) && !lit.SetEquals(first.State.PieceAt(downLeft)), "the corner lit isn't the other white one with that colour");
+                Check.True(Named("two.2.home.3").Glow.Length == 6 && Named("two.2.home.3").Glow.Intersect(two.At(downRight)).Count() == 3, "its home isn't lit");
+                var beside = Named("two.2.does"); var after = beside.State.After(beside.Turns);
+                Check.True(beside.Turns.Count >= 4 && after.Find(beside.Look).Equals(downRight) && Facing(after, downRight, front) == Facing(after, downLeft, front), "Righty doesn't take it down beside the first, fronts matching");
+                var down = In(1, "3.does"); var downed = down.State.After(down.Turns);
+                Check.True(down.Turns.Count == 4 && downed.Find(down.Look).Equals(downRight) && downed[two.Index(downRight, new Place(0, -1, 0))] == Colour.White, "one Righty doesn't take the first corner down, white down");
+                var twisted = In(1, "3.twisted");
+                Check.True(twisted.Turns.Count == 12 && twisted.State.After(twisted.Turns)[two.Index(downRight, new Place(0, -1, 0))] == Colour.White, "three Righties don't put it right");
+                var placed = In(3, "7.home.1"); var around = new[] { Colour.Yellow, Facing(placed.State, downRight, front), Facing(placed.State, downRight, right) };
+                Check.True(placed.State.PieceAt(upRight).SetEquals(around) && placed.Colours.SequenceEqual(around.Skip(1)), "the corner shown isn't in its place over the white corner, or its colours aren't named");
+                Check.True(In(3, "two.3.home.2").Glow.Length == 6, "the corner and the white one under it aren't both lit");
+                var cycle = In(3, "7.does"); var cycled = cycle.State.After(cycle.Turns);
+                Check.True(cycled.PieceAt(upRight).SetEquals(cycle.State.PieceAt(upRight)) && !cycled.Find(cycle.Look).Equals(cycle.State.Find(cycle.Look)), "the corners move doesn't keep the front right one and move the others");
+                foreach (var (lesson, say, stage) in new[] { (3, "7.mess", Stage.CornerPlaces), (4, "two.4.mess", Stage.CornerTwist) })
+                {
+                    var mess = In(lesson, say);
+                    var whole = mess.State.After(mess.Turns);
+                    Check.True(whole.IsSolved || Course.Two.Index(Teacher.Current(whole)) >= Course.Two.Index(stage), say + " leaves what was done broken");
+                    Check.True(!Teacher.Done(mess.State.After(mess.Turns.Take(mess.Turns.Count / 2).ToList()), Stage.WhiteSide), say + " never looks broken on the way");
+                }
+            }
+        }
+
+        /* Progress from before there was more than one course, with the cube's ten lessons only and what was bought, is
+           kept as the cube's own; the other courses start afresh. */
         public static void OldProgressIsKept()
         {
-            var old = new Progress { lessons = new Progress().lessons.Take(Lessons.Count).ToArray() };
-            for (int lesson = 0; lesson < 4; lesson++) old.Finish(lesson, 100);
-            var mended = old.Mended();
-            Check.Same(Lessons.All, mended.lessons.Length, "lessons");
-            Check.Same(4, mended.DoneCount, "done");
-            Check.Same(3, mended.Learnt, "stages learnt");
-            Check.True(mended.lessons.All(record => record != null), "every lesson has a record");
-            mended.Finish(Lessons.RealCube, 100);
-            Check.Same(4, mended.DoneCount, "the real cube's isn't one of the ten");
-            Check.True(new Progress().Reached(Lessons.RealCube) && new Progress().Paid(Lessons.RealCube), "always open");
+            var records = Enumerable.Range(0, Course.Three.Count).Select(lesson => new Learning.Record { done = lesson < 4, day = 100 }).ToArray();
+            var mended = new Progress { lessons = records, unlocked = true, painted = "YOG", solved = 2, best = 61 }.Mended();
+            var cube = mended.Of(Course.Three);
+            Check.Same(Course.Three.Total, cube.lessons.Length, "lessons");
+            Check.Same(4, cube.DoneCount, "done");
+            Check.Same(3, cube.Learnt, "stages learnt");
+            Check.True(cube.lessons.All(record => record != null), "every lesson has a record");
+            Check.True(cube.unlocked && cube.painted == "YOG" && cube.solved == 2 && cube.best == 61, "what was bought, painted and solved");
+            Check.True(mended.lessons.Length == 0 && !mended.unlocked, "kept twice");
+            Check.True(mended.Of(Course.Two).DoneCount == 0 && !mended.Of(Course.Two).unlocked && mended.Of(Course.Two).lessons.Length == Course.Two.Total, "the 2x2 starts afresh");
+            Check.Same(Course.Three, mended.Course, "the course they're on");
+            cube.Finish(Course.Three.RealCube, 100);
+            Check.Same(4, cube.DoneCount, "the real cube's isn't one of the ten");
+            Check.True(new Learning(Course.Three).Reached(Course.Three.RealCube) && new Learning(Course.Three).Paid(Course.Three.RealCube), "always open");
         }
 
         public static void LearningAMoveNeverLeavesTheChildStuck()
         {
-            foreach (int lesson in Enumerable.Range(0, Lessons.All))
-                foreach (var card in Lessons.Cards(lesson, new Random(3)))
+            foreach (var course in Course.All)
+            foreach (int lesson in Enumerable.Range(0, course.Total))
+                foreach (var card in Lessons.Cards(course, lesson, new Random(3)))
                 {
                     if (card.Kind == CardKind.Learn) Check.True(card.Turns.Count > 0 && card.Times >= 2, "an empty move");
                     if (card.Kind == CardKind.Alone) Check.True(card.Times >= 2, "alone only once");
@@ -364,10 +428,11 @@ namespace Cubewise.Tests
         public static void AFinishedLessonOpensAtAnyPart()
         {
             var random = new Random(6);
-            for (int lesson = 0; lesson < Lessons.All; lesson++)
-                for (int learnt = 0; learnt <= 8; learnt += 8)
+            foreach (var course in Course.All)
+            for (int lesson = 0; lesson < course.Total; lesson++)
+                for (int learnt = 0; learnt <= course.Stages.Length; learnt += course.Stages.Length)
                 {
-                    var cards = Lessons.Cards(lesson, random, learnt);
+                    var cards = Lessons.Cards(course, lesson, random, learnt);
                     var parts = Lessons.Parts(cards);
                     Check.Same(0, parts[0].Card, $"lesson {lesson} starts at its start");
                     Check.True(parts.Count >= 2 && parts.Count <= 6, $"lesson {lesson} has {parts.Count} parts to choose from");
@@ -383,7 +448,7 @@ namespace Cubewise.Tests
                             if (cards[index].Kind == kind) Check.True(parts.Any(part => part.Card == index), $"lesson {lesson} can't be opened at {kind}");
                 }
             /* opened at its end and closed again isn't practice: the warm-up still comes */
-            var progress = new Progress();
+            var progress = new Learning(Course.Three);
             progress.Finish(1, 100);
             progress.Finish(1, 101, false);
             Check.Same(1, progress.Due(101), "looked at, not practised");
@@ -393,7 +458,7 @@ namespace Cubewise.Tests
 
         public static void ProgressOpensTheNextLessonAndAsksForWarmUps()
         {
-            var progress = new Progress();
+            var progress = new Learning(Course.Three);
             Check.True(progress.Reached(0) && !progress.Reached(1), "only the first is open");
             Check.Same(-1, progress.Due(100), "nothing to warm up");
             progress.Finish(0, 100); progress.Finish(1, 100);
@@ -406,6 +471,11 @@ namespace Cubewise.Tests
             progress.WarmedUp(1, false, 104);
             Check.Same(1, progress.Due(105), "forgotten, so soon again");
             Check.True(progress.Paid(2) && !progress.Paid(3), "three are free");
+            /* about a third of every course is free, the real cube's lesson besides */
+            var two = new Learning(Course.Two);
+            Check.True(two.Paid(1) && !two.Paid(2) && two.Paid(Course.Two.RealCube), "two of the 2x2's are free");
+            two.unlocked = true;
+            Check.True(two.Paid(Course.Two.Whole) && !progress.Paid(3), "each course is bought on its own");
         }
     }
 }

@@ -31,10 +31,11 @@ namespace Cubewise
         IEnumerator Run()
         {
             var random = new System.Random();
-            var progress = Save.Progress;
+            var course = Save.Course;
+            var progress = Save.Learning;
             while (true)
             {
-                Cube.Show(CubeState.Solved);
+                Cube.Show(course.Puzzle.Solved);
                 Forget();
                 if (Timed)
                 {
@@ -60,9 +61,9 @@ namespace Cubewise
                     state = state.After(turn);
                     yield return Cube.Play(turn, 0.09f);
                 }
-                state = CubeState.Mixed(random);
+                state = course.Puzzle.Mixed(random);
                 began = -1; running = Timed;
-                yield return Go(new Coach(state, null), false, Words.Say(Timed ? "time.go" : "alone.goal.9"));
+                yield return Go(new Coach(state, null), false, Words.Say(Timed ? "time.go" : course.Key("alone.goal", course.Whole)));
                 running = false;
                 if (Timed)
                 {
@@ -72,7 +73,7 @@ namespace Cubewise
                     if (best) Save.Write();
                     Say(Helped ? Words.Say("time.helped", Clock(seconds)) : best ? Words.Say("time.best", Clock(seconds)) : Words.Say("time.done", Clock(seconds), Clock(progress.best)));
                 }
-                else Say(Words.Say(Helped ? "together.done" : "home.master"));
+                else Say(Helped ? Words.Say("together.done") : Words.Say(course.Key("home.master")));
                 Confetti(!Helped);
                 yield return Wait(new Choice(Words.Say("play.again"), true));
             }

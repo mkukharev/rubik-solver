@@ -199,6 +199,46 @@ to stay short: a reader who finds a better word should keep it to two or three. 
 `part.spot` (Japanese says "quiz", Korean and Chinese "answer questions", the others "questions"), and `part.do`
 ("on my cube"), which is only in the lesson for a real cube.
 
+## The short way in "Solve my cube" (22 Dec 2026)
+
+"Solve my cube" now gives a short way of about twenty turns, so its lines changed: `paint.good` says "the short
+way", `solve.turn` and `solve.twice` are said at every turn (a half turn is "this turn twice"), and `solve.end` asks
+at the end whether the cube is solved. `solve.same` is gone. All four were written in the ten languages with the
+words each already uses for a turn; Korean and both Chinese say "the quickest way" where the others say "the short
+way". They are drafts like the rest.
+
+## The 2×2 (22 Dec 2026)
+
+The 2×2's own lines (the last part of each file, 74 of them) were written in all ten languages the day they were
+written in English, with each file's words for Righty, a corner, a move and the corners move. Lines that say just
+what a 3×3 line says copy that file's line. `home.done` now says "{0} of {1}", the second number being that course's
+lessons. Every language says "2×2" and "3×3" with the × sign; a 2×2 alone, as a noun ("den 2×2 lösen", "Мой первый
+настоящий 2×2", はじめての マイ2×2), is what cubers say and should be checked as something a child would say.
+
+New in every language: a word for a white corner that is "in" (German "drin", French "en place", Spanish "puesta",
+Portuguese "encaixado", Korean 들어갔어요), kept apart from "in its place" for a yellow corner that may still be
+twisted; "the white side" as a side, not a face; "bottom left" and "bottom right". `card.two.meet.colours` ("the
+pieces tell each other instead") is the loosest line everywhere and the first to read. Then, per language:
+
+- German: `card.two.2.home.3` says "Ihre Seiten mit {0}" for want of an -en form of the colours; `card.two.2.how` is
+  long; "über dem Platz vorne rechts" for "above the front right".
+- French: a corner's colours are adjectives throughout ("Touche un coin {0}", "Il est {0}"), as `card.3.home.1` has
+  them, since "du orange" can't be written; check `ask.two.tap` and `why.two.above.*`. "côté blanc" where cubers say
+  "face".
+- Spanish: `card.two.2.how` and `step.two.side.above` are comma-heavy; "lados {0:plural}" for the two corners' faces.
+- Portuguese: `step.two.start.under` avoids "virado", the twist's word; `paint.two.hold` ("e não mude mais") may be
+  abrupt; `step.two.place.none` ("Não importa como o topo gire").
+- Italian: "has {0}" is "ha un quadretto {0}" (no article before a gap, and "un angolo verde" reads as all green);
+  `card.two.2.home.3` says the sides will be "uguali", when the point is that they're on one side.
+- Russian: `why.two.above.no` («Ни один из его цветов не {0}») and `step.two.side.hold` word round the genitive and
+  instrumental the file doesn't have; «деталь» for a piece, which was only in `check.*`.
+- Japanese: `lesson.two.6` はじめての マイ2×2 (how does the voice read it?); `card.two.meet.hello` avoids たて/よこ,
+  since よこ is a piece's side colour here; 見分ける in `why.two.both` is new.
+- Korean: `card.two.2.how` says only 오른쪽 위 for "above the bottom right"; "the other white corner" is 또 하나의.
+- Chinese: "sits on the white corner with the same two colours" is long in both (`card.two.3.how`,
+  `step.two.place.top`); simplified 挨在一起 and traditional 靠在一起 for "side by side"; traditional
+  `card.two.first.hold` says "not yet mixed up when bought", and uses 相同 where the file elsewhere says 一樣.
+
 ## Seen on a screen
 
 All ten were walked through every page and every lesson on an iPhone simulator (`scripts/language.sh`), with nothing

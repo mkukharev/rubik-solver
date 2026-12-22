@@ -4,8 +4,9 @@ using System.Linq;
 
 namespace Cubewise.Cube
 {
-    /* The method's eight stages, in the order they're taught and done. Yellow stays on top throughout. */
-    public enum Stage { Daisy, WhiteCross, WhiteCorners, MiddleEdges, YellowCross, YellowEdges, YellowCorners, LastTwist }
+    /* The stages of every course's method (Course.Stages has each one's, in order). Yellow stays on top throughout. The
+       cube's eight come first, then the 2x2's four. */
+    public enum Stage { Daisy, WhiteCross, WhiteCorners, MiddleEdges, YellowCross, YellowEdges, YellowCorners, LastTwist, FirstCorner, WhiteSide, CornerPlaces, CornerTwist }
 
     /* One thing to do, said in one line: Say names the line (step.<Say> in the text file), Colours fill its gaps, Look is
        the piece it's about (by its colours, so it's found again wherever it goes; null if none), Turns are quarter turns. */
@@ -19,7 +20,7 @@ namespace Cubewise.Cube
     }
 
     /* Solves the way a child is taught to, never the shortest way: the same few moves every time, each with its reason. */
-    public static class Teacher
+    public static partial class Teacher
     {
         public const string Righty = "R U R' U'", Lefty = "L' U' L U", CrossMove = "F R U R' U' F'", EdgeMove = "R U R' U R U2 R' U",
             CornerMove = "U R U' L' U R' U' L", TwistMove = "R' D' R D";
@@ -67,15 +68,17 @@ namespace Cubewise.Cube
                 case Stage.YellowCross: return Done(state, Stage.MiddleEdges) && AllHolds(state, front => front[Side.Up, 2, 1] == Colour.Yellow);
                 case Stage.YellowEdges: return Done(state, Stage.YellowCross) && AllHolds(state, front => front[Side.Front, 0, 1] == front.Centre(Side.Front));
                 case Stage.YellowCorners: return Done(state, Stage.YellowEdges) && AllHolds(state, YellowCornerPlaced);
-                default: return state.IsSolved;
+                case Stage.LastTwist: case Stage.CornerTwist: return state.IsSolved;
+                default: return TwoDone(state, stage);
             }
         }
 
         /* the stage a cube is at: the first not done (the last, if it's solved) */
         public static Stage Current(CubeState state)
         {
-            for (var stage = Stage.LastTwist; stage > Stage.Daisy; stage--) if (Done(state, stage - 1)) return stage;
-            return Stage.Daisy;
+            var stages = Course.Of(state.Puzzle).Stages;
+            for (int stage = stages.Length - 1; stage > 0; stage--) if (Done(state, stages[stage - 1])) return stages[stage];
+            return stages[0];
         }
 
         /* Every sensible next thing to do in a stage, the cheapest first: each deals with one piece, or does one move, from
@@ -93,7 +96,8 @@ namespace Cubewise.Cube
                 case Stage.YellowCross: YellowCross(state, options); break;
                 case Stage.YellowEdges: YellowEdges(state, options); break;
                 case Stage.YellowCorners: YellowCorners(state, options); break;
-                default: LastTwist(state, options); break;
+                case Stage.LastTwist: case Stage.CornerTwist: LastTwist(state, stage, options); break;
+                default: TwoOptions(state, stage, options); break;
             }
             return options.OrderBy(option => option.Cost).Select(option => option.Steps).ToList();
         }
@@ -218,7 +222,7 @@ namespace Cubewise.Cube
 
         static void WhiteCorners(CubeState state, List<Option> options)
         {
-            bool waiting = CubeState.Pieces.Any(place => place.Stickers == 3 && place.Y == 1 && state.PieceAt(place).Contains(Colour.White));
+            bool waiting = state.Puzzle.Pieces.Any(place => place.Stickers == 3 && place.Y == 1 && state.PieceAt(place).Contains(Colour.White));
             for (int hold = 0; hold < 4; hold++)
             {
                 var held = state.After(new Turn('y', hold));
@@ -330,14 +334,18 @@ namespace Cubewise.Cube
             }
         }
 
-        static void LastTwist(CubeState state, List<Option> options)
+        /* the top of the corner front right, on any cube */
+        static Colour TopFrontRight(CubeState state) => state[state.Puzzle.Index(new Place(1, 1, 1), new Place(0, 1, 0))];
+
+        /* the cube's last stage, and the 2x2's: the same move, the same way */
+        static void LastTwist(CubeState state, Stage stage, List<Option> options)
         {
-            bool Ready(CubeState now) => now[Side.Up, 2, 2] == Colour.Yellow;
+            bool Ready(CubeState now) => TopFrontRight(now) == Colour.Yellow;
             for (int hold = 0; hold < 4; hold++)
             {
                 if (Ready(state.After(new Turn('y', hold)))) continue;
                 Colour[] Corner(CubeState now) => now.PieceAt(new Place(1, 1, 1)).ToArray();
-                var option = new Option(state, Stage.LastTwist);
+                var option = new Option(state, stage);
                 option.Add("twist.hold", Turn.Times('y', hold), Corner(state.After(new Turn('y', hold))));
                 for (int corner = 0; corner < 4; corner++)
                 {

@@ -9,7 +9,7 @@ namespace Cubewise
 {
     /* Who plays on this device: up to six children, each with their own progress. A child is a number, which is also a
        colour of the cube for their badge: nobody types a name, so there's none to keep. What a grown-up paid for belongs
-       to the device, and opens the lessons for all of them. */
+       to the device, and opens that course's lessons for all of them. */
     [Serializable]
     public sealed class Family
     {
@@ -17,13 +17,21 @@ namespace Cubewise
         public List<int> players = new List<int> { 0 };
         /* the one playing */
         public int now;
+        /* the courses bought, by number (Course.Number) */
+        public List<int> paid = new List<int>();
+        /* from before there was more than one course: the cube's was bought */
         public bool unlocked;
+
+        public bool Paid(Course course) => paid.Contains(course.Number);
 
         public Family Mended()
         {
             players = (players ?? new List<int>()).Where(player => player >= 0 && player < Most).Distinct().ToList();
             if (players.Count == 0) players.Add(0);
             if (!players.Contains(now)) now = players[0];
+            paid = (paid ?? new List<int>()).Where(course => course >= 0 && course < Course.All.Length).Distinct().ToList();
+            if (unlocked && !paid.Contains(0)) paid.Add(0);
+            unlocked = false;
             return this;
         }
     }
@@ -39,6 +47,9 @@ namespace Cubewise
         static Family family;
         public static Progress Progress => progress ?? (progress = Read(Player));
         public static Family Family => family ?? (family = ReadFamily());
+        /* the course the child is on, and what they've done of it */
+        public static Course Course => Progress.Course;
+        public static Learning Learning => Progress.Now;
         public static int Player => Family.now;
         public static int Today => (int)(DateTime.Now.Date - new DateTime(2026, 1, 1)).TotalDays + skipped;
         /* a lesson that takes days, played by the app itself */
@@ -64,8 +75,8 @@ namespace Cubewise
             try { if (File.Exists(PathOf(player))) read = (JsonUtility.FromJson<Progress>(File.ReadAllText(PathOf(player))) ?? new Progress()).Mended(); }
             catch (Exception error) { Debug.LogWarning("[Cubewise] progress can't be read: " + error.Message); }
             /* paid for by one, open for all; and one who paid before there was a family brings it along */
-            if (read.unlocked && !Family.unlocked) { Family.unlocked = true; Keep(FamilyPath, JsonUtility.ToJson(Family)); }
-            read.unlocked |= Family.unlocked;
+            Bought(read);
+            foreach (var course in Course.All) read.Of(course).unlocked |= Family.Paid(course);
             return read;
         }
 
@@ -83,10 +94,26 @@ namespace Cubewise
             catch (Exception error) { Debug.LogWarning("[Cubewise] can't be saved: " + error.Message); }
         }
 
+        /* what a child's progress says was bought, the family keeps */
+        static void Bought(Progress progress)
+        {
+            var bought = Course.All.Where(course => progress.Of(course).unlocked && !Family.Paid(course)).ToArray();
+            if (bought.Length == 0) return;
+            foreach (var course in bought) Family.paid.Add(course.Number);
+            Keep(FamilyPath, JsonUtility.ToJson(Family));
+        }
+
         public static void Write()
         {
-            if (Progress.unlocked && !Family.unlocked) { Family.unlocked = true; Keep(FamilyPath, JsonUtility.ToJson(Family)); }
+            Bought(Progress);
             Keep(PathOf(Player), JsonUtility.ToJson(Progress));
+        }
+
+        /* another course to learn: the child goes on with it where they left it */
+        public static void Take(Course course)
+        {
+            Progress.course = course.Number;
+            Write();
         }
 
         /* another child takes the phone */
@@ -130,25 +157,26 @@ namespace Cubewise
         public static void Forget()
         {
             var old = Progress;
-            progress = new Progress { unlocked = old.unlocked, quiet = old.quiet, shapes = old.shapes, theme = old.theme, look = old.look, sky = old.sky, gentle = old.gentle, still = old.still,
-                aloud = old.aloud, left = old.left };
+            progress = new Progress { quiet = old.quiet, shapes = old.shapes, theme = old.theme, look = old.look, sky = old.sky, gentle = old.gentle, still = old.still,
+                aloud = old.aloud, left = old.left, course = old.course };
+            foreach (var course in Course.All) progress.Of(course).unlocked = old.Of(course).unlocked;
             Write();
         }
     }
 
-    /* The one purchase. TODO: no store is connected yet. It needs a product in App Store Connect (and later Google Play)
-       and Unity's purchasing package; until then a development build opens everything for free, and a release build says
-       the shop can't be reached. */
+    /* One purchase a course, each opening that course's lessons. TODO: no store is connected yet. Each needs a product in
+       App Store Connect (and later Google Play) and Unity's purchasing package; until then a development build opens a
+       course for free, and a release build says the shop can't be reached. */
     public static class Shop
     {
-        public static string Price => Debug.isDebugBuild ? "(test)" : "";
+        public static string Price(Course course) => Debug.isDebugBuild ? "(test)" : "";
 
-        public static void Buy(Action<bool> finished) => finished(Debug.isDebugBuild && Open());
-        public static void Restore(Action<bool> finished) => finished(Save.Progress.unlocked);
+        public static void Buy(Course course, Action<bool> finished) => finished(Debug.isDebugBuild && Open(course));
+        public static void Restore(Course course, Action<bool> finished) => finished(Save.Progress.Of(course).unlocked);
 
-        static bool Open()
+        static bool Open(Course course)
         {
-            Save.Progress.unlocked = true;
+            Save.Progress.Of(course).unlocked = true;
             Save.Write();
             return true;
         }

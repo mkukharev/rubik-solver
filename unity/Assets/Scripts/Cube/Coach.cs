@@ -23,20 +23,16 @@ namespace Cubewise.Cube
        and it goes back turn by turn. Holding the cube another way never counts as a mistake. */
     public sealed class Coach
     {
-        /* the cube before a turn (as if green were in front), the turn, which colour has to be in front to make it, and the
-           step just before that says to hold it so, if there is one */
+        /* the cube before a turn (held the one chosen way), and as it's held to make the turn; the turn; and the step just
+           before that says to hold it so, if there is one */
         sealed class Mark
         {
-            public CubeState State;
+            public CubeState State, Held;
             public Step Step, Hold;
             public int Done;
             public Turn Turn;
-            public Colour Front;
         }
         sealed class Way { public readonly List<Mark> Marks = new List<Mark>(); public CubeState End; }
-
-        /* the sides in the order turning the whole cube (y) brings them to the front */
-        static readonly Colour[] fronts = { Colour.Green, Colour.Orange, Colour.Blue, Colour.Red };
 
         readonly Stage? only, until;
         readonly List<(Turn turn, CubeState before)> history = new List<(Turn, CubeState)>();
@@ -49,12 +45,14 @@ namespace Cubewise.Cube
         public bool CanUndo => history.Count > 0;
         public bool Lost => !Finished && Along() == null;
         public Stage Stage => only ?? anchorStage;
+        public readonly Course Course;
         public bool Finished => only.HasValue ? Teacher.Done(State, only.Value) : until.HasValue ? Teacher.Done(State, until.Value) : State.IsSolved;
 
         /* one stage only, or the whole cube if stage is null, as far as the end of until if that's given */
         public Coach(CubeState start, Stage? stage, Stage? until = null)
         {
             this.until = until;
+            Course = Course.Of(start.Puzzle);
             State = start;
             only = stage;
             Anchor();
@@ -78,11 +76,13 @@ namespace Cubewise.Cube
                         if (turn.WholeCube) hold = step;
                         else
                         {
-                            var front = state.Centre(Side.Front);
-                            way.Marks.Add(new Mark { State = state.Canonical(), Step = step, Hold = done == 0 ? hold : null, Done = done, Turn = turn, Front = front });
+                            way.Marks.Add(new Mark { State = state.Canonical(), Held = state, Step = step, Hold = done == 0 ? hold : null, Done = done, Turn = turn });
                             /* a half turn may be made either way round, so halfway the other way counts too */
                             if (done + 1 < step.Turns.Count && step.Turns[done + 1].Equals(turn) && (done == 0 || !step.Turns[done - 1].Equals(turn)))
-                                way.Marks.Add(new Mark { State = state.After(turn.Back).Canonical(), Step = step, Done = done + 1, Turn = turn.Back, Front = front });
+                            {
+                                var other = state.After(turn.Back);
+                                way.Marks.Add(new Mark { State = other.Canonical(), Held = other, Step = step, Done = done + 1, Turn = turn.Back });
+                            }
                         }
                         state = state.After(turn);
                     }
@@ -124,8 +124,8 @@ namespace Cubewise.Cube
             var now = State.Canonical();
             if (Finished || history.Count == 0 || ways.Any(way => way.End.Equals(now))) { Anchor(); return; }
             if (Along() != null) { astray = 0; return; }
-            bool stagesBefore = only.HasValue ? only.Value == Stage.Daisy || Teacher.Done(State, only.Value - 1)
-                : Teacher.Current(State) >= anchorStage;
+            bool stagesBefore = only.HasValue ? !(Course.Before(only.Value) is Stage before) || Teacher.Done(State, before)
+                : Course.Index(Teacher.Current(State)) >= Course.Index(anchorStage);
             /* solving the whole cube, a child who has gone on for long after losing the way starts again from here, however
                early that is: nobody turns back twenty turns */
             if (stagesBefore || (!only.HasValue && astray > FarAstray)) Anchor();
@@ -152,8 +152,10 @@ namespace Cubewise.Cube
                 if (history.Count == 0) throw new InvalidOperationException($"no way on from {State}");
                 return new Hint { GoBack = true, Turn = history[history.Count - 1].turn.Back };
             }
-            int quarters = Array.IndexOf(fronts, mark.Front) - Array.IndexOf(fronts, State.Centre(Side.Front));
-            if (quarters == 0) return new Hint { Step = mark.Step, Turn = mark.Turn, Done = mark.Done };
+            /* how far round the whole cube has to go to be held as the way goes on */
+            int quarters = 0;
+            while (quarters < 4 && !State.After(new Turn('y', quarters)).Equals(mark.Held)) quarters++;
+            if (quarters == 0 || quarters == 4) return new Hint { Step = mark.Step, Turn = mark.Turn, Done = mark.Done };
             var holding = Turn.Times('y', quarters);
             /* a hold may take two turns of the whole cube: with one of them made, one is left */
             return new Hint { Step = mark.Hold ?? mark.Step, Turn = holding[0], Done = mark.Hold != null ? Math.Max(0, mark.Hold.Turns.Count - holding.Count) : mark.Done };

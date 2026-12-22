@@ -10,22 +10,25 @@ using UnityEngine.UI;
 namespace Cubewise
 {
     /* The way in. The cube on top is the child's progress: grey at first, and each finished lesson gives it the colours of
-       the pieces they can now put right. Under it the lessons, one path from the first to the last, and at the bottom,
-       where a thumb is, the one thing to do next. */
+       the pieces they can now put right. Under it which cube they're learning, then the lessons, one path from the first
+       to the last, and at the bottom, where a thumb is, the one thing to do next. */
     public sealed class HomePage : Page
     {
         public override void Build()
         {
-            var progress = Save.Progress;
-            int next = Enumerable.Range(0, Lessons.Count).FirstOrDefault(lesson => !progress.lessons[lesson].done);
-            bool master = progress.DoneCount == Lessons.Count;
+            var course = Save.Course;
+            var progress = Save.Learning;
+            int next = Enumerable.Range(0, course.Count).FirstOrDefault(lesson => !progress.lessons[lesson].done);
+            bool master = progress.Finished;
 
             var cube = CubeView.Add(Root);
-            ((RectTransform)cube.transform).Pin(0.5f, 1, 900, 640, 0, -40);
+            ((RectTransform)cube.transform).Pin(0.5f, 1, 900, 560, 0, -40);
             cube.Spinning = true;
             cube.View = 25.5f;
-            cube.Only(Learnt(progress));
+            cube.Show(course.Puzzle.Solved);
+            cube.Only(Learnt(course, progress));
             cube.GetComponent<RawImage>().raycastTarget = false;
+            Courses(course);
 
             var name = Ui.Label(Root, Words.Say("app.name"), 68, true, TextAlignmentOptions.Left);
             name.rectTransform.Strip(18, 124, true, 56);
@@ -48,12 +51,12 @@ namespace Cubewise
                 who.Icon.color = Save.BadgeInk(Save.Player);
             }
 
-            string far = master ? Words.Say("home.master") : progress.DoneCount == 0 ? Words.Say("home.grey")
-                : next != Lessons.Whole || progress.solved == 0 ? Words.Say("home.done", progress.DoneCount)
-                : progress.WholeCounts(Save.Today) || progress.WholeLearnt ? Words.Say("home.whole", progress.solved, Progress.WholeGoes)
-                : Words.Say("home.tomorrow", progress.solved, Progress.WholeGoes);
+            string far = master ? Words.Say(course.Key("home.master")) : progress.DoneCount == 0 ? Words.Say("home.grey")
+                : next != course.Whole || progress.solved == 0 ? Words.Say("home.done", progress.DoneCount, course.Count)
+                : progress.WholeCounts(Save.Today) || progress.WholeLearnt ? Words.Say("home.whole", progress.solved, Learning.WholeGoes)
+                : Words.Say("home.tomorrow", progress.solved, Learning.WholeGoes);
             var done = Ui.Label(Root, far, 42, false, TextAlignmentOptions.Center, Ui.Faint);
-            done.rectTransform.Strip(612, 56);
+            done.rectTransform.Strip(704, 56);
 
             /* from the bottom up: the other two places to go, the next thing to do, and a warm-up if one is due */
             float up = 28;
@@ -78,12 +81,38 @@ namespace Cubewise
             int due = progress.Due(Save.Today);
             if (due >= 0)
             {
-                var warm = Ui.Button(Root, Words.Say("home.warmup", Words.Say("lesson." + due)), () => App.Lesson(due, true), false, Shapes.ArrowRound);
+                var warm = Ui.Button(Root, Words.Say("home.warmup", Words.Say(course.Key("lesson", due))), () => App.Lesson(due, true), false, Shapes.ArrowRound);
                 warm.GetComponent<RectTransform>().Strip(up, 124, false);
                 Motion.Arrive(warm.GetComponent<RectTransform>(), 0.18f);
                 up += 124 + 16;
             }
-            Path(690, up, next);
+            Path(course, 772, up, next);
+        }
+
+        /* Which cube: one key a course, on a bar of glass, the one being learnt white. None is pink: changing cube is
+           never the thing to do next. Each keeps its own progress, so changing loses nothing. */
+        void Courses(Course now)
+        {
+            var bar = Ui.Sheet(Root, "courses", 50, true).Pin(0.5f, 1, 200 * Course.All.Length + 16, 104, 0, -594);
+            for (int index = 0; index < Course.All.Length; index++)
+            {
+                var course = Course.All[index];
+                bool chosen = course == now;
+                var place = Ui.Node(bar, Words.Say(course.Key("course.name"))).Pin(0, 0.5f, 196, 84, 10 + index * 200, 0);
+                /* the one being learnt sits in a soft hollow of the glass */
+                if (chosen) Ui.Picture(place, "chosen", Shapes.Box(42), Ui.Ink.Faded(0.08f)).rectTransform.Fill(0, 0, 0, 0);
+                var hit = place.gameObject.AddComponent<Image>();
+                hit.color = Color.clear;
+                var key = place.gameObject.AddComponent<Pressable>();
+                key.Face = hit; key.Flat = true;
+                key.Pressed = () => { if (Save.Course == course) return; Feel.Play(Feel.Kind.Pick); Save.Take(course); App.Home(); };
+                var ink = chosen ? Ui.Ink : Ui.Faint;
+                Ui.Picture(place, "icon", Shapes.Cube, ink).rectTransform.Pin(0, 0.5f, 44, 44, 26);
+                var label = Ui.Label(place, Words.Say(course.Key("course.name")), 42, chosen, TextAlignmentOptions.Left, ink);
+                label.rectTransform.Fill(80, 0, 12, 0);
+                label.enableAutoSizing = true; label.fontSizeMin = 28; label.fontSizeMax = 42;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+            }
         }
 
         /* the two other places, side by side on one bar of glass */
@@ -113,17 +142,26 @@ namespace Cubewise
 
         static void Open(int lesson)
         {
-            if (Save.Progress.Paid(lesson)) App.Lesson(lesson);
+            if (Save.Learning.Paid(lesson)) App.Lesson(lesson);
             else App.Grown(true);
         }
 
         /* the stickers of what's learnt so far */
-        static IEnumerable<int> Learnt(Progress progress)
+        static IEnumerable<int> Learnt(Course course, Learning progress)
         {
             bool Done(int lesson) => progress.lessons[lesson].done;
-            return Enumerable.Range(0, CubeState.Count).Where(index =>
+            var puzzle = course.Puzzle;
+            /* the 2x2: one white corner, the white side, the yellow corners' sides, then the yellow top */
+            if (!puzzle.Middles)
+                return Enumerable.Range(0, puzzle.Count).Where(index =>
+                {
+                    var place = puzzle.PlaceOf(index);
+                    if (place.Y == -1) return Done(2) || Done(1) && place.Equals(new Place(-1, -1, 1));
+                    return index < puzzle.Face ? Done(4) : Done(3);
+                });
+            return Enumerable.Range(0, puzzle.Count).Where(index =>
             {
-                var place = CubeState.PlaceOf(index);
+                var place = puzzle.PlaceOf(index);
                 if (place.Stickers == 1) return Done(0);
                 if (place.Y == -1) return place.Stickers == 2 ? Done(2) || Done(1) && index / 9 == (int)Side.Down : Done(3);
                 if (place.Y == 0) return Done(4);
@@ -133,8 +171,9 @@ namespace Cubewise
         }
 
         /* The lessons as one winding path: done ones ticked, the next one pink, the rest waiting quietly. */
-        void Path(float top, float bottom, int next)
+        void Path(Course course, float top, float bottom, int next)
         {
+            var learning = Save.Learning;
             const float apart = 300, first = 110;
             var window = Ui.Node(Root, "lessons").Fill(0, bottom, 0, top);
             /* the path slips softly under what's above and below it */
@@ -143,19 +182,20 @@ namespace Cubewise
             grab.color = Color.clear;
             var content = Ui.Node(window, "content");
             content.anchorMin = new Vector2(0, 1); content.anchorMax = Vector2.one; content.pivot = new Vector2(0.5f, 1);
-            content.sizeDelta = new Vector2(0, Lessons.All * apart + 60);
+            content.sizeDelta = new Vector2(0, course.Total * apart + 60);
             var scroll = window.gameObject.AddComponent<ScrollRect>();
             scroll.content = content; scroll.viewport = window; scroll.horizontal = false; scroll.scrollSensitivity = 40;
             scroll.decelerationRate = 0.96f;
             Vector2 At(int lesson) => new Vector2(Mathf.Sin(lesson * 1.05f + 0.4f) * 230, -first - lesson * apart);
 
-            int nextPlace = Array.IndexOf(Lessons.Path, next);
-            for (int index = 0; index < Lessons.All; index++)
+            var path = course.Path;
+            int nextPlace = Array.IndexOf(path, next);
+            for (int index = 0; index < path.Length; index++)
             {
-                int lesson = Lessons.Path[index];
-                var record = Save.Progress.lessons[lesson];
-                bool reached = Save.Progress.Reached(lesson), paid = Save.Progress.Paid(lesson), open = reached && paid, now = lesson == next && !record.done;
-                if (index + 1 < Lessons.All)
+                int lesson = path[index];
+                var record = learning.lessons[lesson];
+                bool reached = learning.Reached(lesson), paid = learning.Paid(lesson), open = reached && paid, now = lesson == next && !record.done;
+                if (index + 1 < path.Length)
                     for (int dot = 0; dot < 2; dot++)
                     {
                         /* below the lesson's name, on the way to the next */
@@ -166,8 +206,8 @@ namespace Cubewise
                 if (now && !Motion.Calm) Halo(place);
                 var button = Ui.Button(place, "", () =>
                 {
-                    if (!Save.Progress.Paid(lesson)) App.Grown(true);
-                    else if (Save.Progress.Reached(lesson)) App.Lesson(lesson);
+                    if (!learning.Paid(lesson)) App.Grown(true);
+                    else if (learning.Reached(lesson)) App.Lesson(lesson);
                 }, now, null, 50, 76);
                 button.GetComponent<RectTransform>().Pin(0.5f, 1, 152, 164);
                 if (record.done) button.Tint(Ui.Good, Ui.GoodDark, Color.white);
@@ -177,15 +217,15 @@ namespace Cubewise
                 if (record.done) Ui.Picture(face, "tick", Shapes.Tick, ink).rectTransform.Pin(0.5f, 0.5f, 84, 84);
                 /* a lock is only on what a grown-up opens: a lesson not reached yet just waits, its number faint */
                 else if (!paid) Ui.Picture(face, "lock", Shapes.Lock, ink.Faded(0.8f)).rectTransform.Pin(0.5f, 0.5f, 64, 64);
-                else if (lesson == Lessons.RealCube) Ui.Picture(face, "star", Shapes.Star, ink).rectTransform.Pin(0.5f, 0.5f, 80, 80);
+                else if (lesson == course.RealCube) Ui.Picture(face, "star", Shapes.Star, ink).rectTransform.Pin(0.5f, 0.5f, 80, 80);
                 else Ui.Label(face, (lesson + 1).ToString(), 72, true, TextAlignmentOptions.Center, ink);
-                var title = Ui.Label(place, Words.Say("lesson." + lesson), 42, true, TextAlignmentOptions.Top, open ? Ui.Ink : Ui.Faint);
+                var title = Ui.Label(place, Words.Say(course.Key("lesson", lesson)), 42, true, TextAlignmentOptions.Top, open ? Ui.Ink : Ui.Faint);
                 title.rectTransform.Fill(0, 0, 0, 176);
                 title.textWrappingMode = TextWrappingModes.NoWrap;
                 /* a longer name in another language is written a little smaller, not over the edge */
                 title.enableAutoSizing = true; title.fontSizeMin = 30; title.fontSizeMax = 42;
                 /* beside the first lesson that's shut, so nobody meets the lock by surprise: no price, only who opens it */
-                if (lesson == Lessons.Free && !paid)
+                if (lesson == course.Free && !paid)
                 {
                     bool leftwards = At(index).x > 0;
                     var note = Ui.Label(place, Words.Say("home.shut"), 34, false, leftwards ? TextAlignmentOptions.Right : TextAlignmentOptions.Left, Ui.Faint);

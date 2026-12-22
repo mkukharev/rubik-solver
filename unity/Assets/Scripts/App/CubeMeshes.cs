@@ -5,10 +5,20 @@ using UnityEngine;
 namespace Cubewise
 {
     /* The cube's shapes, made here: the small cube with soft edges, its sticker, and the arrows that show a turn. The
-       cube's own space has z towards the child (Place); Unity's has it away, so z changes sign on the way. */
+       cube's own space has z towards the child (Place); Unity's has it away, so z changes sign on the way. A 3x3's
+       pieces are one wide; a 2x2's are bigger, as a real one's are, so the whole is nearly as big as a 3x3. */
     public static class CubeMeshes
     {
-        public static Vector3 ToUnity(Place place) => new Vector3(place.X, place.Y, -place.Z);
+        /* how wide a piece is */
+        public static float Piece(Puzzle puzzle) => puzzle.Middles ? 1 : 1.4f;
+        /* from the middle of the cube to the middle of a side's layer, and to the side's face */
+        public static float Layer(Puzzle puzzle) => puzzle.Middles ? 1 : Piece(puzzle) / 2;
+        public static float Half(Puzzle puzzle) => puzzle.Size * Piece(puzzle) / 2;
+
+        /* a 2x2's places are -1 and 1, half a piece from the middle */
+        public static Vector3 ToUnity(Place place, Puzzle puzzle) => new Vector3(place.X, place.Y, -place.Z) * Layer(puzzle);
+        /* a direction */
+        public static Vector3 ToUnity(Place way) => new Vector3(way.X, way.Y, -way.Z);
 
         static Mesh body, sticker, ground, card;
 
@@ -98,22 +108,25 @@ namespace Cubewise
            nearest the viewer. It lies over the very stickers a finger pushes to make that turn, and never as a ring on a
            side's own face: a finger following a ring there would push other rows. "Wider" makes the white edge behind
            it; "shift" is how many degrees along it has slid. */
-        public static void Arrow(Mesh mesh, Turn turn, Vector3 viewer, float wider, float shift)
+        public static void Arrow(Mesh mesh, Puzzle puzzle, Turn turn, Vector3 viewer, float wider, float shift)
         {
+            float size = Half(puzzle) / 1.5f, layer = Layer(puzzle);
             var axis = Axis(turn);
             float way = Spin(turn) > 0 ? 1 : -1;
             var points = new List<Vector3>(); var triangles = new List<int>();
             var towards = Vector3.ProjectOnPlane(viewer, axis).normalized;
-            float sweep = 128, head = 27, from = shift - sweep / 2;
+            /* a half turn's arrow goes a little further round and has two heads, both where they can be seen */
+            bool twice = turn.Quarters == 2;
+            float sweep = twice ? 150 : 128, head = 27, from = shift - sweep / 2;
             /* the edge lies just under the arrow */
             float under = wider > 0 ? 0.02f : 0;
             float thick = 0.2f + wider, wing = 0.48f + wider * 2, ends = wider * 32;
             Vector3 At(float angle, float off)
             {
                 var outward = Quaternion.AngleAxis(angle * way, axis) * towards;
-                float reach = (turn.WholeCube ? 1.95f : 1.66f) - under;
+                float reach = (turn.WholeCube ? 1.95f : 1.66f) * size - under;
                 reach /= Mathf.Pow(Mathf.Pow(Mathf.Abs(outward.x), 6) + Mathf.Pow(Mathf.Abs(outward.y), 6) + Mathf.Pow(Mathf.Abs(outward.z), 6), 1 / 6f);
-                return axis * (turn.WholeCube ? 0 : turn.Sign) + outward * reach + axis * off;
+                return axis * (turn.WholeCube ? 0 : turn.Sign * layer) + outward * reach + axis * off;
             }
             void Strip(float first, float last, int steps, System.Func<float, float> half)
             {
@@ -128,6 +141,7 @@ namespace Cubewise
             }
             Strip(from - ends, from + sweep - head, 44, _ => thick);
             Strip(from + sweep - head - ends, from + sweep + ends * 1.8f, 14, part => wing * (1 - part));
+            if (twice) Strip(from + sweep - 2 * head - 4 - ends, from + sweep - head - 4 + ends * 1.8f, 14, part => wing * (1 - part));
             mesh.Clear();
             mesh.SetVertices(points); mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();

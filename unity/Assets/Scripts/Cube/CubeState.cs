@@ -9,13 +9,14 @@ namespace Cubewise.Cube
     public enum Colour { Yellow, Orange, Green, White, Red, Blue }
     public enum Side { Up, Right, Front, Down, Left, Back }
 
-    /* A small cube's place, or a direction: x to the right, y up, z towards the child; each -1, 0 or 1. */
+    /* A small cube's place, or a direction: x to the right, y up, z towards the child; each -1, 0 or 1. A 2x2 has no
+       middle row, so its places are only -1 and 1. */
     public readonly struct Place : IEquatable<Place>
     {
         public readonly int X, Y, Z;
         public Place(int x, int y, int z) { X = x; Y = y; Z = z; }
         public int Axis(int axis) => axis == 0 ? X : axis == 1 ? Y : Z;
-        /* how many stickers a small cube here has: 1 a centre, 2 an edge, 3 a corner */
+        /* how many stickers a small cube here has: 1 a centre, 2 an edge, 3 a corner (on a 2x2, every one) */
         public int Stickers => Math.Abs(X) + Math.Abs(Y) + Math.Abs(Z);
         public bool Equals(Place other) => X == other.X && Y == other.Y && Z == other.Z;
         public override bool Equals(object other) => other is Place place && Equals(place);
@@ -63,7 +64,7 @@ namespace Cubewise.Cube
            the sticker to press and the sticker to slide to, at the two ends of one row. On the front where that can be,
            as it's the biggest; a turn of the front or the back is made on the top. Null for a turn of the whole cube,
            which no row makes. */
-        public (int from, int to)? Slide(bool fromLeft)
+        public (int from, int to)? Slide(Puzzle puzzle, bool fromLeft)
         {
             if (WholeCube) return null;
             var wanted = new Turn(Letter, Quarters == 3 ? 3 : 1);
@@ -71,9 +72,9 @@ namespace Cubewise.Cube
                 foreach (var pull in ways)
                 {
                     int from = -1, to = -1;
-                    for (int index = (int)side * 9; index < (int)side * 9 + 9; index++)
+                    for (int index = (int)side * puzzle.Face; index < (int)side * puzzle.Face + puzzle.Face; index++)
                     {
-                        Place place = CubeState.PlaceOf(index), normal = CubeState.NormalOf(index);
+                        Place place = puzzle.PlaceOf(index), normal = puzzle.NormalOf(index);
                         if (pull.X * normal.X + pull.Y * normal.Y + pull.Z * normal.Z != 0 || !wanted.Equals(Pushed(place, normal, pull))) continue;
                         int along = place.X * pull.X + place.Y * pull.Y + place.Z * pull.Z;
                         if (along < 0) from = index;
@@ -106,26 +107,30 @@ namespace Cubewise.Cube
         }
     }
 
-    /* The 54 stickers: nine a side, read left to right and top to bottom looking straight at the side (the top as
-       seen with the front nearest, the bottom likewise). Never changed once made. */
-    public sealed class CubeState : IEquatable<CubeState>
+    /* The shape of a cube of some size: where each of its stickers is, and where each turn takes it. Stickers are read
+       side after side, each left to right and top to bottom looking straight at it (the top as seen with the front
+       nearest, the bottom likewise). */
+    public sealed class Puzzle
     {
-        public const int Count = 54;
-        static readonly Place[] places = new Place[Count], normals = new Place[Count];
-        static readonly Dictionary<(Place, Place), int> indexes = new Dictionary<(Place, Place), int>();
-        static readonly Dictionary<char, int[]> sources = new Dictionary<char, int[]>();
-        public static readonly Place[] Pieces;
-        public static readonly CubeState Solved;
+        public static readonly Puzzle Three = new Puzzle(3), Two = new Puzzle(2);
 
-        readonly Colour[] stickers;
+        /* rows a side, stickers a side, stickers in all */
+        public readonly int Size, Face, Count;
+        readonly Place[] places, normals;
+        readonly Dictionary<(Place, Place), int> indexes = new Dictionary<(Place, Place), int>();
+        readonly Dictionary<char, int[]> sources = new Dictionary<char, int[]>();
+        public readonly Place[] Pieces;
+        public readonly CubeState Solved;
 
-        static CubeState()
+        Puzzle(int size)
         {
+            Size = size; Face = size * size; Count = 6 * Face;
+            places = new Place[Count]; normals = new Place[Count];
             for (int side = 0; side < 6; side++)
-                for (int row = 0; row < 3; row++)
-                    for (int column = 0; column < 3; column++)
+                for (int row = 0; row < size; row++)
+                    for (int column = 0; column < size; column++)
                     {
-                        int across = column - 1, down = row - 1;
+                        int across = From(column), down = From(row);
                         Place place, normal;
                         switch ((Side)side)
                         {
@@ -136,7 +141,7 @@ namespace Cubewise.Cube
                             case Side.Left: place = new Place(-1, -down, across); normal = new Place(-1, 0, 0); break;
                             default: place = new Place(-across, -down, -1); normal = new Place(0, 0, -1); break;
                         }
-                        int index = side * 9 + row * 3 + column;
+                        int index = Index((Side)side, row, column);
                         places[index] = place; normals[index] = normal;
                         indexes[(place, normal)] = index;
                     }
@@ -152,8 +157,11 @@ namespace Cubewise.Cube
                 sources[letter] = source;
             }
             Pieces = places.Distinct().ToArray();
-            Solved = new CubeState(Enumerable.Range(0, Count).Select(index => (Colour)(index / 9)).ToArray());
+            Solved = new CubeState(this, Enumerable.Range(0, Count).Select(index => (Colour)(index / Face)).ToArray());
         }
+
+        /* a row's or a column's place, counted from the middle: -1, 0, 1, or on a 2x2 -1, 1 */
+        int From(int row) => Size % 2 == 1 || row < Size / 2 ? row - Size / 2 : row - Size / 2 + 1;
 
         /* where a place goes in one clockwise quarter */
         static Place Quarter(Place place, Turn turn)
@@ -164,62 +172,113 @@ namespace Cubewise.Cube
             return new Place(sign * place.Y, -sign * place.X, place.Z);
         }
 
-        public CubeState(Colour[] stickers)
+        /* the cube a saved one is, by how many stickers it has */
+        public static Puzzle Of(int count) => count == Two.Count ? Two : count == Three.Count ? Three : throw new ArgumentException($"no cube has {count} stickers");
+
+        public int Index(Side side, int row, int column) => (int)side * Face + row * Size + column;
+        public int Index(Place place, Place normal) => indexes.TryGetValue((place, normal), out int index) ? index : -1;
+        public Place PlaceOf(int index) => places[index];
+        public Place NormalOf(int index) => normals[index];
+        /* the stickers of the small cube at a place */
+        public IEnumerable<int> At(Place place) => Enumerable.Range(0, Count).Where(index => places[index].Equals(place));
+        internal int[] Source(char letter) => sources[letter];
+
+        /* A 3x3's middles never move, and say what colour their side will be. A 2x2 has none. */
+        public bool Middles => Size % 2 == 1;
+        public int Middle(Side side) => Middles ? (int)side * Face + Face / 2 : throw new InvalidOperationException("a 2x2 has no middles");
+        public bool IsMiddle(int index) => Middles && index % Face == Face / 2;
+
+        /* mixed by this many random turns, held as always */
+        public CubeState Mixed(Random random, int turns = 30)
         {
-            if (stickers.Length != Count) throw new ArgumentException("a cube has 54 stickers");
+            var state = Solved;
+            char last = ' ';
+            for (int count = 0; count < turns; count++)
+            {
+                char letter;
+                do letter = "URFDLB"[random.Next(6)]; while (letter == last);
+                last = letter;
+                state = state.After(new Turn(letter, random.Next(1, 4)));
+            }
+            return state;
+        }
+    }
+
+    /* The stickers of a cube, in its puzzle's order. Never changed once made. */
+    public sealed class CubeState : IEquatable<CubeState>
+    {
+        public readonly Puzzle Puzzle;
+        readonly Colour[] stickers;
+
+        public CubeState(Puzzle puzzle, Colour[] stickers)
+        {
+            if (stickers.Length != puzzle.Count) throw new ArgumentException($"a {puzzle.Size}x{puzzle.Size} cube has {puzzle.Count} stickers");
+            Puzzle = puzzle;
             this.stickers = stickers;
         }
+        /* the puzzle it is, by how many stickers there are */
+        public CubeState(Colour[] stickers) : this(Puzzle.Of(stickers.Length), stickers) { }
 
-        public static int Index(Side side, int row, int column) => (int)side * 9 + row * 3 + column;
-        public static int Index(Place place, Place normal) => indexes.TryGetValue((place, normal), out int index) ? index : -1;
-        public static Place PlaceOf(int index) => places[index];
-        public static Place NormalOf(int index) => normals[index];
-        /* the stickers of the small cube at a place */
-        public static IEnumerable<int> At(Place place) => Enumerable.Range(0, Count).Where(index => places[index].Equals(place));
-
+        public int Count => stickers.Length;
         public Colour this[int index] => stickers[index];
-        public Colour this[Side side, int row, int column] => stickers[Index(side, row, column)];
-        public Colour Centre(Side side) => stickers[(int)side * 9 + 4];
+        public Colour this[Side side, int row, int column] => stickers[Puzzle.Index(side, row, column)];
+        /* a 3x3's middle; a 2x2 has none */
+        public Colour Centre(Side side) => stickers[Puzzle.Middle(side)];
         public Colour[] Copy() => (Colour[])stickers.Clone();
 
         public CubeState After(Turn turn)
         {
             var now = stickers;
-            var source = sources[turn.Letter];
+            var source = Puzzle.Source(turn.Letter);
             for (int quarter = 0; quarter < turn.Quarters; quarter++)
             {
-                var next = new Colour[Count];
-                for (int index = 0; index < Count; index++) next[index] = now[source[index]];
+                var next = new Colour[now.Length];
+                for (int index = 0; index < now.Length; index++) next[index] = now[source[index]];
                 now = next;
             }
-            return new CubeState(now);
+            return new CubeState(Puzzle, now);
         }
 
         public CubeState After(IEnumerable<Turn> turns) => turns.Aggregate(this, (state, turn) => state.After(turn));
         public CubeState After(string turns) => After(Turn.Read(turns));
 
-        public HashSet<Colour> PieceAt(Place place) => new HashSet<Colour>(At(place).Select(index => stickers[index]));
+        public HashSet<Colour> PieceAt(Place place) => new HashSet<Colour>(Puzzle.At(place).Select(index => stickers[index]));
 
         /* where the piece with just these colours is */
         public Place Find(params Colour[] colours)
         {
-            foreach (var place in Pieces)
+            foreach (var place in Puzzle.Pieces)
                 if (place.Stickers == colours.Length && PieceAt(place).SetEquals(colours)) return place;
             throw new ArgumentException("no such piece: " + string.Join(" ", colours));
         }
 
+        /* every side one colour, whichever way it's held */
         public bool IsSolved
         {
             get
             {
-                for (int index = 0; index < Count; index++) if (stickers[index] != stickers[index / 9 * 9 + 4]) return false;
+                int face = Puzzle.Face;
+                for (int index = 0; index < stickers.Length; index++) if (stickers[index] != stickers[index / face * face]) return false;
                 return true;
             }
         }
 
-        /* the same cube held with green in front, so that two holds of one cube compare equal (yellow stays on top) */
+        /* The same cube held one chosen way, so that two holds of one cube compare equal (yellow stays on top): a 3x3 with
+           green in front, and a 2x2, which has no middle to go by, as the first of its four holds in the order of their
+           letters. */
         public CubeState Canonical()
         {
+            if (!Puzzle.Middles)
+            {
+                var first = this;
+                var held = this;
+                for (int hold = 1; hold < 4; hold++)
+                {
+                    held = held.After(new Turn('y'));
+                    if (string.CompareOrdinal(held.ToString(), first.ToString()) < 0) first = held;
+                }
+                return first;
+            }
             var state = this;
             for (int hold = 0; hold < 4 && state.Centre(Side.Front) != Colour.Green; hold++) state = state.After(new Turn('y'));
             return state;
@@ -237,20 +296,5 @@ namespace Cubewise.Cube
             return text.ToString();
         }
         public static CubeState Read(string text) => new CubeState(text.Select(letter => (Colour)"YOGWRB".IndexOf(letter)).ToArray());
-
-        /* mixed by this many random turns, held as always */
-        public static CubeState Mixed(Random random, int turns = 30)
-        {
-            var state = Solved;
-            char last = ' ';
-            for (int count = 0; count < turns; count++)
-            {
-                char letter;
-                do letter = "URFDLB"[random.Next(6)]; while (letter == last);
-                last = letter;
-                state = state.After(new Turn(letter, random.Next(1, 4)));
-            }
-            return state;
-        }
     }
 }

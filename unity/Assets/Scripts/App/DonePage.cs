@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cubewise.Cube;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,7 +14,8 @@ namespace Cubewise
         public override void Build()
         {
             TopBar(Words.Say("done.title"), App.Home);
-            var progress = Save.Progress;
+            var course = Save.Course;
+            var progress = Save.Learning;
 
             var paper = Ui.Sheet(Root, "certificate", 64).Strip(170, 800);
             /* a gold line just inside the edge, as certificates have */
@@ -21,13 +23,14 @@ namespace Cubewise
             Ui.Picture(paper, "inside", Shapes.Box(46), Ui.Card).rectTransform.Fill(25, 25, 25, 25);
             for (int star = -1; star <= 1; star++)
                 Ui.Picture(paper, "star", Shapes.Star, Ui.Gold).rectTransform.Pin(0.5f, 1, star == 0 ? 96 : 72, star == 0 ? 96 : 72, star * 110, star == 0 ? -52 : -70);
-            var can = Ui.Label(paper, Words.Say("done.can"), 66, true);
+            var can = Ui.Label(paper, Words.Say(course.Key("done.can")), 66, true);
             can.rectTransform.Strip(160, 90);
             can.enableAutoSizing = true; can.fontSizeMin = 44; can.fontSizeMax = 66;
             var cube = CubeView.Add(paper);
             ((RectTransform)cube.transform).Pin(0.5f, 1, 760, 380, 0, -236);
             cube.Spinning = true;
             cube.View = 25.5f;
+            cube.Show(course.Puzzle.Solved);
             cube.GetComponent<RawImage>().raycastTarget = false;
             Ui.Label(paper, Words.Say("done.alone"), 52, true, TextAlignmentOptions.Center, Ui.Faint).rectTransform.Strip(112, 70, false);
             /* since the day of the last whole cube that counted */
@@ -53,8 +56,20 @@ namespace Cubewise
             time.GetComponent<RectTransform>().Strip(down, 108);
             time.Label.alignment = TextAlignmentOptions.Left;
             down += 124;
-            foreach (var (line, sign) in new[] { (Words.Say("next.teach"), Shapes.Tick), (Words.Say("next.two"), Shapes.Cube), (Words.Say("next.club"), Shapes.Star) })
+            /* the other cube is a lesson away: that one's a key, and goes straight there */
+            var other = course == Course.Three ? Course.Two : Course.Three;
+            foreach (var (line, sign) in new[] { (Words.Say("next.teach"), Shapes.Tick), (Words.Say(course == Course.Three ? "next.two" : "next.three"), Shapes.Cube), (Words.Say("next.club"), Shapes.Star) })
             {
+                if (sign == Shapes.Cube)
+                {
+                    var key = Ui.Button(Root, line, () => { Save.Take(other); App.Home(); }, false, Shapes.Cube, 38);
+                    key.GetComponent<RectTransform>().Strip(down, 100);
+                    key.Label.alignment = TextAlignmentOptions.Left;
+                    key.Label.enableAutoSizing = true; key.Label.fontSizeMin = 28; key.Label.fontSizeMax = 38;
+                    Motion.Arrive(key.GetComponent<RectTransform>(), 0.1f + (down - 1200) / 2400f, 0.94f);
+                    down += 112;
+                    continue;
+                }
                 var row = Ui.Sheet(Root, "next", 40).Strip(down, 100);
                 Ui.Picture(row, "sign", sign, Ui.Faint).rectTransform.Pin(0, 0.5f, 52, 52, 40);
                 var label = Ui.Label(row, line, 38, false, TextAlignmentOptions.Left);

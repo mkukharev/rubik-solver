@@ -12,18 +12,27 @@ child sees it.
 ## What was decided (Maxim, 19 Dec 2026)
 
 - **It's a teacher, not a solver.** A child who finishes it should solve a cube alone, without the app. A feature that
-  solves for the child only belongs here if it teaches.
+  solves for the child only belongs here if it teaches. The one exception is "Solve my cube"
+  (Maxim, 22 Dec 2026): that is for making a cube whole again quickly, and gives the short way.
 - Lessons on a 3D cube, plus help with the child's own cube, whose colours are tapped in. No camera for now.
 - **iOS first**, then Android, from the one project.
 - Free, with one purchase that opens the rest: lessons 1 to 3 are free; lessons 4 to 10 are paid, behind a parental
   gate. "Solve my cube", the help with the child's own cube, is free for everyone (Maxim, 21 Dec 2026). No ads,
   accounts, analytics or network use; progress stays on the device.
+- **More than one cube** (Maxim, 21 Dec 2026): the 3x3 and the 2x2 now; a pyramid and a 4x4 may follow. Each is a course
+  of its own (`Course`), as good as the 3x3's, with as many lessons as its method needs: never stretched or squeezed
+  to ten. Each is bought on its own, and about a third of each is free (`Course.Free`: the 3x3's first three of ten,
+  the 2x2's first two of six), its real cube's lesson besides. The child picks the cube on the home page; each keeps
+  its own progress.
 - The stack is mageholm's (the sibling project): Unity 6000.3.28f1, URP, uGUI and TextMeshPro built in code.
 
 ## How it teaches
 
-Yellow stays on top throughout; eight stages (`Stage`), a handful of moves. Every stage's lesson (`Lessons.Cards`) goes from
-watching to doing alone:
+Yellow stays on top throughout; eight stages (`Stage`), a handful of moves. The 2x2 is taught the way the 3x3's corners are,
+with the same moves: one white corner down, the others beside it, the yellow corners into their places, then twisted
+(`Teacher.Two.cs`). With no middles, the pieces already in say where a piece lives: a white corner goes beside the one
+with its front colour, a yellow corner sits on the white corner with its two colours. Every stage's lesson
+(`Lessons.Cards`) goes from watching to doing alone:
 
 1. **Tell / Watch**: why this stage, and one piece done step by step, each step with its reason.
 2. **Learn**: the move with arrows, then letters only, then by heart.
@@ -47,9 +56,13 @@ practised, and its warm-up still comes when it was due (`Progress.Finish`).
 The last lesson is the whole cube alone, five times over at least three days: only two a day count, and the last two have no
 Undo (`Progress.WholeGoes`). Two in one sitting doesn't mean knowing it next week.
 
-On the child's own cube the app can't see a wrong turn. So "Solve my cube" asks after every stage whether the two cubes
-still look alike, and "Looks different" is always there: only the squares that differ are painted again, and the way
-goes on from there.
+"Solve my cube" is for making a cube whole again quickly, not for showing what's learnt (Maxim, 22 Dec 2026): it's the
+one place where the app solves and doesn't teach. It gives the short way (`Solver`): about nineteen turns for a 3x3,
+twenty at most as far as it's been measured, eleven at most for a 2x2, a half turn counted as one; the way that's
+taught takes well over a hundred. Each turn is shown with an arrow and no reason, a half turn as one turn made twice.
+The app can't see a wrong turn on the child's own cube, and the short way has no stages to stop at: so "Looks
+different" is always there, and at the end it asks whether the cube is solved. Only the squares that differ are
+painted again, and a new short way goes on from there.
 
 Once the lessons are done, a whole cube can be solved against the clock (`PlayPage.Timed`, from the certificate). The
 clock starts with the first turn, and only a time made with no help can be the best (`Progress.Timed`).
@@ -64,13 +77,17 @@ open for everyone, paid or not.
 
 ## Where things are
 
-- `unity/Assets/Scripts/Cube`: plain C#, no Unity. `CubeState`, `Teacher` (solves the way it's taught), `Coach` (a hint from
-  anywhere, whatever the child did), `Checker` (a painted cube that can't be), `Quiz`, `Lessons` and `Progress`.
+- `unity/Assets/Scripts/Cube`: plain C#, no Unity. `Puzzle` (a cube's shape, by its size: where each sticker is and where
+  a turn takes it), `CubeState`, `Course` (a cube's lessons), `Teacher` (solves the way it's taught), `Solver` (solves in few turns, for
+  "Solve my cube" only), `Coach` (a hint
+  from anywhere, whatever the child did), `Checker` (a painted cube that can't be), `Quiz`, `Lessons`, and `Progress`
+  (a child's settings, and a `Learning` a course). What's the 2x2's own is in the `.Two.cs` files beside them; its
+  lines of text are named with `two` after their first word (`lesson.two.3`, `Course.Key`).
 - `unity/Assets/Scripts/App`: the Unity side. `CubeView` draws and is touched; `CubePage` is what every page with a cube
   shares; `LessonPage`, `RealPage`, `PlayPage`, `HomePage`, `GrownPage`, `LookPage`, `DonePage` (the certificate), `WhoPage`.
 - `Save` keeps progress, one file a child. `Family` is who plays on the device: up to six children, each a number and
-  a colour of the cube, never a name. Another child is added in the grown-ups' settings; what was paid for opens the
-  lessons for all of them.
+  a colour of the cube, never a name. Another child is added in the grown-ups' settings; what was paid for opens that
+  course's lessons for all of them. A save from before there were courses is read as the 3x3's.
 - `unity/Assets/Resources/Text/en.txt`: every line the app says. Another language is another file beside it with the
   same names (tested), picked by the phone's language (`Words`); English lies underneath. Nothing the app says is in
   the code: months, the voice's language, how a setting is written and why the phone asks about photos are lines too.
@@ -79,7 +96,8 @@ open for everyone, paid or not.
 - There are ten more languages beside English: de, es, fr, it, pt (Brazil's), ru, ja, ko, zh-Hans and zh-Hant. All
   are drafts (20 Dec 2026) that no native speaker has read yet; a teacher of that age should, before one ships. Each
   has its own pet names for Righty and Lefty and its own words for the pieces, the same all through; what was chosen
-  and which lines to look at first is in `reports/Translation notes.md`.
+  and which lines to look at first is in `reports/Translation notes.md`. The 2x2's own lines (the last part of
+  each file) followed on 22 Dec 2026, with the same words.
 - The app's font writes Latin and Cyrillic letters. Chinese, Japanese and Korean each have a font of their own in the
   app (`Alphabet`, `Letters`): Noto Sans, cut to the letters that language's text uses, so a translation that gains a
   letter needs `scripts/fonts.py` run again (tested). The phone's own font isn't used: an iPhone's Chinese one can't
@@ -136,7 +154,8 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
 ## Commands
 
 - `scripts/test.sh [word]`: the tests of everything in `Scripts/Cube` and of the text; seconds, no Unity.
-- `scripts/selfplay.sh <simulator's id> [first last [shape]]`: installs the build and plays the lessons itself;
+- `scripts/selfplay.sh <simulator's id> [two] [first last [shape]]`: installs the build and plays the lessons itself
+  (the 2x2's with `two`);
   a change to how the cube is touched is run on a tall phone's shape, a wide one's (1248x1972) and a tablet's
   (2448x1848, 1640x2360).
 - `scripts/ios.sh`: builds for the iPhone simulator, into `build/derived/Build/Products/Debug-iphonesimulator`. It seals
@@ -147,8 +166,9 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
 - `scripts/shots.sh <simulator's id> phone 1320x2868` and `... tablet -`: takes the shops' pictures of the app, six
   pages in each language, on an iPad simulator. `python3 store/check.py` checks the shops' texts against what they
   allow and writes them out for uploading; `python3 store/make.py` puts each picture on a page with its caption.
-- `scripts/language.sh <simulator's id> de`: shows every page and plays every lesson in that language, and prints the
-  labels whose words don't fit ("tight"). English prints a few that are meant to run over: compare with those.
+- `scripts/language.sh <simulator's id> de [two]`: shows every page and plays every lesson in that language (the
+  2x2's with `two`), and prints the labels whose words don't fit ("tight"). English prints a few that are meant to
+  run over: compare with those.
 
 A development build that finds a file called `auto` in its documents folder plays every lesson itself, with the right
 answers, and logs `[Cubewise]` lines: a quick check that nothing gets stuck. It turns the cube as a finger does, pressing

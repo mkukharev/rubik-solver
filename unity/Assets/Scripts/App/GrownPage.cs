@@ -6,7 +6,8 @@ using UnityEngine;
 
 namespace Cubewise
 {
-    /* What's for grown-ups only, behind a sum a child of ten won't do quickly: the purchase and the settings. */
+    /* What's for grown-ups only, behind a sum a child of ten won't do quickly: the purchase of the course the child is
+       on, and the settings. */
     public sealed class GrownPage : Page
     {
         public bool Unlock;
@@ -21,14 +22,14 @@ namespace Cubewise
             TopBar(Words.Say("grown.title"), App.Home);
             body = Ui.Node(Root, "body").Fill(0, 40, 0, 180);
             if (Part > 0) Show();
-            else if (Unlock && !Save.Progress.unlocked) Hand(); else Ask(Words.Say("grown.ask"));
+            else if (Unlock && !Save.Learning.unlocked) Hand(); else Ask(Words.Say("grown.ask"));
         }
 
         void Show()
         {
             passed = true;
             if (Part == 1) Hand();
-            else if (Part == 2) Offer(Words.Say("unlock.text"));
+            else if (Part == 2) Offer(Words.Say(Save.Course.Key("unlock.text")));
             else if (Part == 3) Settings();
             else if (Part == 4) Guide();
             else Sure(Words.Say("settings.gone"), Words.Say("settings.remove.yes"), Settings);
@@ -70,7 +71,7 @@ namespace Cubewise
                     if (typed.text.Length < answer.ToString().Length) return;
                     if (typed.text != answer.ToString()) { Sound.Play(Sound.Kind.Wrong); Ask(Words.Say("grown.wrong") + " " + Words.Say("grown.ask")); return; }
                     passed = true;
-                    if (Unlock && !Save.Progress.unlocked) Offer(Words.Say("unlock.text")); else Settings();
+                    if (Unlock && !Save.Learning.unlocked) Offer(Words.Say(Save.Course.Key("unlock.text"))); else Settings();
                 }, false, null, 70).GetComponent<RectTransform>().Pin(0.5f, 1, 250, 150, (column - 1) * 274, -440 - row * 170);
             }
         }
@@ -79,19 +80,21 @@ namespace Cubewise
         {
             if (!passed) return;
             Ui.Clear(body);
-            var title = Ui.Label(body, Words.Say("unlock.title"), 60, true);
+            var course = Save.Course;
+            var title = Ui.Label(body, Words.Say(course.Key("unlock.title")), 60, true);
             title.rectTransform.Strip(0, 90);
+            title.enableAutoSizing = true; title.fontSizeMin = 40; title.fontSizeMax = 60;
             /* how far the child has come, for the grown-up deciding */
-            Ui.Label(body, Words.Say("home.done", Save.Progress.DoneCount), 40, false, TextAlignmentOptions.Center, Ui.Faint).rectTransform.Strip(88, 54);
+            Ui.Label(body, Words.Say("home.done", Save.Learning.DoneCount, course.Count), 40, false, TextAlignmentOptions.Center, Ui.Faint).rectTransform.Strip(88, 54);
             Card(text, 400).transform.parent.GetComponent<RectTransform>().Strip(160, 400);
-            if (Save.Progress.unlocked)
+            if (Save.Learning.unlocked)
             {
                 Ui.Button(body, Words.Say("ok"), App.Home, true).GetComponent<RectTransform>().Strip(600, 140);
                 return;
             }
-            Action<bool> finished = worked => Offer(Words.Say(worked ? "unlock.thanks" : "unlock.none"));
-            Ui.Button(body, Words.Say("unlock.buy", Shop.Price).Trim(), () => Shop.Buy(finished), true).GetComponent<RectTransform>().Strip(600, 140);
-            Ui.Button(body, Words.Say("unlock.restore"), () => Shop.Restore(finished)).GetComponent<RectTransform>().Strip(760, 130);
+            Action<bool> finished = worked => Offer(worked ? Words.Say(course.Key("unlock.thanks")) : Words.Say("unlock.none"));
+            Ui.Button(body, Words.Say("unlock.buy", Shop.Price(course)).Trim(), () => Shop.Buy(course, finished), true).GetComponent<RectTransform>().Strip(600, 140);
+            Ui.Button(body, Words.Say("unlock.restore"), () => Shop.Restore(course, finished)).GetComponent<RectTransform>().Strip(760, 130);
         }
 
         void Settings()
@@ -106,7 +109,7 @@ namespace Cubewise
             Row(Words.Say("setting", Words.Say("settings.feel"), Words.Say(Save.Progress.still ? "off" : "on")), () => { Save.Progress.still = !Save.Progress.still; Save.Write(); Settings(); });
             Row(Words.Say("setting", Words.Say("settings.shapes"), Words.Say(Save.Progress.shapes ? "on" : "off")), () => { Save.Progress.shapes = !Save.Progress.shapes; Save.Write(); Settings(); });
             /* whoever tapped the wrong answer in the first lesson */
-            if (!Save.Progress.unlocked) Row(Words.Say("unlock.title"), () => Offer(Words.Say("unlock.text")));
+            if (!Save.Learning.unlocked) Row(Words.Say(Save.Course.Key("unlock.title")), () => Offer(Words.Say(Save.Course.Key("unlock.text"))));
             /* a brother or sister gets their own progress, and starts at once */
             if (Save.Family.players.Count < Family.Most) Row(Words.Say("settings.add"), () => { if (Save.Add() >= 0) App.Become(Save.Player); });
             Row(Words.Say("settings.reset"), () => Sure(Words.Say("settings.sure"), Words.Say("settings.yes"), () => { Save.Forget(); App.Home(); }));
