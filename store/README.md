@@ -1,7 +1,7 @@
 # The shops' files
 
 What the App Store and Google Play ask for, ready to be put in. Written 21 Dec 2026; nothing here needed a picture
-generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0 then, 1.0.1 since) was filled in with the texts and pictures in all
+generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0 then, 1.0.2 since) was filled in with the texts and pictures in all
 eleven languages, and both purchases with their names. Nothing has been submitted, and Google has nothing yet.
 
 ## What is here
@@ -108,9 +108,10 @@ To be checked against the form as it is on the day; these follow from what the a
   both products ready to submit, and already gives the app their real prices (23 Dec 2026, on a simulator). To buy one
   there it needs a Sandbox tester on the iPhone, and Google's shop its products and a license tester. A test build
   whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
-- **Apple has three builds**, all sent on 23 Dec 2026 with `scripts/release.sh upload` and all in TestFlight, where Maxim is
-  the one tester: 1.0 (1), 1.0 (2) and 1.0.1 (3). The draft in App Store Connect is version 1.0.1 with build 3; it isn't
-  submitted. The pictures were taken from a development build (they show nothing that a release build
+- **Apple has four builds**, all sent on 23 Dec 2026 with `scripts/release.sh upload` and all in TestFlight, where Maxim is
+  the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3) and 1.0.2 (4). The draft in App Store Connect is version 1.0.2 with build 4;
+  it isn't submitted. Not known yet: whether a purchase comes back on a phone after the app is deleted and put on again,
+  which it didn't in 1.0.1. The pictures were taken from a development build (they show nothing that a release build
   wouldn't). Android has no signing key or bundle yet.
 - **What TestFlight shows differently** (seen on Maxim's iPhone, 23 Dec 2026): the app's key said $2.99, the US price,
   and Apple's sheet $4.99, New Zealand's for the same purchase. Others report the same of TestFlight and say the
