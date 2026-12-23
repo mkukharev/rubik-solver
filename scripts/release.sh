@@ -3,9 +3,12 @@
 # some minutes later. Sending isn't submitting: nobody outside the team gets a build until someone says so there.
 #   CUBEWISE_TEAM=<team id> scripts/release.sh             builds and checks; nothing leaves this Mac
 #   CUBEWISE_TEAM=... CUBEWISE_KEY=<key id> CUBEWISE_ISSUER=<issuer id> scripts/release.sh upload
-# The key is App Store Connect's (Users and Access, Integrations), its file in ~/.appstoreconnect/private_keys. The first
-# upload also makes the app's shop profile on the developer account. The version is Setup.Player's; the build number
-# goes up by itself with each upload. What's sent is what's committed: "upload" stops if anything isn't.
+# The key is App Store Connect's (Users and Access, Integrations), its file in ~/.appstoreconnect/private_keys. It may
+# send builds but not have Apple sign them, so the app is signed here: with the profile "Daisy Cube App Store" (made on
+# the developer account on 23 Dec 2026; it ends with its certificate, on 12 Feb 2027) and Redium's distribution
+# certificate, both on this Mac. A new one: developer.apple.com, Profiles, App Store, that name; then open the file.
+# The version is Setup.Player's; the build number goes up by itself with each upload. What's sent is what's committed:
+# "upload" stops if anything isn't.
 set -eu
 cd "$(dirname "$0")/.."
 team="${CUBEWISE_TEAM:?the Apple developer team id}"
@@ -18,6 +21,14 @@ if [ "$mode" = upload ]; then
   # Unity writes these two again in every build
   left="$(git status --porcelain -- . ':!unity/Assets/Scenes/App.unity' ':!unity/ProjectSettings/ProjectSettings.asset')"
   [ -z "$left" ] || { echo "not committed yet:"; echo "$left"; exit 1; }
+  # the certificate the profile was made for: there may be two of the same name
+  profile="Daisy Cube App Store"; certificate=""
+  for one in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"/*.mobileprovision; do
+    inside="$(security cms -D -i "$one" 2>/dev/null)" || continue
+    [ "$(echo "$inside" | plutil -extract Name raw -o - -)" = "$profile" ] || continue
+    certificate="$(echo "$inside" | plutil -extract DeveloperCertificates.0 raw -o - - | base64 -D | shasum | cut -d' ' -f1 | tr a-f A-F)"
+  done
+  security find-identity -v -p codesigning | grep -q "${certificate:-none}" || { echo "no profile \"$profile\" on this Mac, or not its certificate"; exit 1; }
 fi
 
 scripts/unity.sh BuildIphone
@@ -53,7 +64,9 @@ cat > build/release/upload.plist <<PLIST
   <key>method</key><string>app-store-connect</string>
   <key>destination</key><string>upload</string>
   <key>teamID</key><string>$team</string>
-  <key>signingStyle</key><string>automatic</string>
+  <key>signingStyle</key><string>manual</string>
+  <key>signingCertificate</key><string>$certificate</string>
+  <key>provisioningProfiles</key><dict><key>nz.co.redium.daisycube</key><string>$profile</string></dict>
 </dict></plist>
 PLIST
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist build/release/upload.plist -exportPath build/release/sent \
