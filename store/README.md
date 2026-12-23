@@ -108,9 +108,9 @@ To be checked against the form as it is on the day; these follow from what the a
   both products ready to submit, and already gives the app their real prices (23 Dec 2026, on a simulator). To buy one
   there it needs a Sandbox tester on the iPhone, and Google's shop its products and a license tester. A test build
   whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
-- **No build is in either shop yet.** `scripts/release.sh` makes the iPhone's and iPad's, checks it and, when asked,
-  sends it. The pictures were taken from a development build (they show nothing that a release build wouldn't).
-  Android has no signing key or bundle yet.
+- **Apple has the first build** (1.0, build 1, sent on 23 Dec 2026 with `scripts/release.sh upload`), for TestFlight;
+  it isn't submitted. The pictures were taken from a development build (they show nothing that a release build
+  wouldn't). Android has no signing key or bundle yet.
 - **The Android test build asks for internet access.** Unity adds that to development builds for its own debugger.
   A release build must be checked to have no such permission, or "works with no internet" and "collects nothing"
   will be doubted by Google's own scan.
