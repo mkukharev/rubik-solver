@@ -40,7 +40,7 @@ namespace Cubewise
                 int known = saved.Length == paint.Length ? "YOGWRB".IndexOf(saved[index]) : -1;
                 paint[index] = puzzle.IsMiddle(index) ? (Colour)(index / puzzle.Face) : known >= 0 ? (Colour?)known : null;
             }
-            StartCoroutine(Run());
+            StartCoroutine(Run(Words.Say(course.Key("paint.hold"))));
         }
 
         void Keep()
@@ -51,14 +51,25 @@ namespace Cubewise
 
         int Left(int side) => Enumerable.Range(side * puzzle.Face, puzzle.Face).Count(index => paint[index] == null);
 
-        IEnumerator Run()
+        IEnumerator Run(string line)
         {
-            Say(Words.Say(course.Key("paint.hold")));
+            Say(line);
             while (true)
             {
+                Up = App.Home;
                 yield return Painting();
+                Up = Repaint;
                 yield return Solving(new CubeState(puzzle, paint.Select(one => one.Value).ToArray()));
             }
+        }
+
+        /* one step back from solving is the painted cube, as far as it has come */
+        void Repaint()
+        {
+            Settle();
+            Cube.Show(Cube.State);
+            Title.text = Words.Say("home.mycube");
+            StartCoroutine(Run(Words.Say("paint.full")));
         }
 
         void Palette()
@@ -96,6 +107,8 @@ namespace Cubewise
                 int left = paint.Count(one => one == null);
                 var made = Buttons(new Choice(Words.Say("clear")), new Choice(left > 0 ? Words.Say("paint.left", left) : Words.Say("check"), left == 0));
                 made[1].Off = left > 0;
+                bool some = Enumerable.Range(0, paint.Length).Any(index => !puzzle.IsMiddle(index) && paint[index] != null);
+                made[0].Off = !some;
                 Tapped = -1;
                 while (Pressed < 0 && Tapped < 0) yield return null;
                 if (Tapped >= 0)
@@ -122,6 +135,13 @@ namespace Cubewise
                 }
                 if (Pressed == 0)
                 {
+                    /* Many small taps went into it: it's asked first. "Back" is where the finger still is, so a second
+                       tap by mistake wipes nothing; the arrow says the same. */
+                    Say(Words.Say("paint.sure"));
+                    Up = () => Pressed = 0;
+                    yield return Wait(new Choice(Words.Say("back"), true), new Choice(Words.Say("clear")));
+                    Up = App.Home;
+                    if (Pressed == 0) { Say(left == 0 ? Words.Say("paint.full") : Words.Say(course.Key("paint.hold"))); continue; }
                     for (int index = 0; index < paint.Length; index++) if (!puzzle.IsMiddle(index)) paint[index] = null;
                     Keep();
                     Cube.Glow(null);
@@ -169,7 +189,8 @@ namespace Cubewise
                 int from = at / Shown * Shown;
                 Chips(turns.GetRange(from, Mathf.Min(Shown, turns.Count - from)), at - from);
                 Cube.Arrow(turn);
-                var made = Buttons(new Choice(Words.Say("back")), new Choice(Words.Say("solve.differs")), new Choice(Words.Say("solve.did"), true));
+                /* the turn before has the sign for that, not the word "back": the arrow at the top leads elsewhere */
+                var made = Buttons(new Choice("", false, Shapes.Before), new Choice(Words.Say("solve.differs")), new Choice(Words.Say("solve.did"), true));
                 made[0].Off = at == 0;
                 /* three keys in a row: its words stay on one line, smaller */
                 made[1].Label.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
@@ -192,6 +213,7 @@ namespace Cubewise
             Say(Words.Say("solve.end"));
             yield return Wait(new Choice(Words.Say("solve.differs")), new Choice(Words.Say("yes"), true));
             if (Pressed == 0) { Differs(); yield break; }
+            Up = App.Home;
             Say(Words.Say("solve.finished"));
             Confetti(true);
             yield return Wait(new Choice(Words.Say("close"), true));

@@ -10,13 +10,15 @@ namespace Cubewise
     public sealed class PlayPage : CubePage
     {
         public bool Timed;
+        /* opened from the certificate */
+        public bool Proud;
         /* when the clock started, or under 0 while it waits for the first turn */
         float began = -1;
         bool running;
 
         public override void Build()
         {
-            BuildCube(Words.Say(Timed ? "time.title" : "home.play"), Timed ? App.Done : App.Home);
+            BuildCube(Words.Say(Timed ? "time.title" : "home.play"), Timed || Proud ? App.Done : App.Home);
             Cube.Asked += _ => { if (running && began < 0) began = Time.realtimeSinceStartup; };
             StartCoroutine(Run());
         }
@@ -45,7 +47,7 @@ namespace Cubewise
                 }
                 else
                 {
-                    Say(Words.Say("card.meet.clockwise"));
+                    Say(Words.Say("play.free"));
                     Buttons(new Choice(Words.Say("mix"), true));
                     while (Pressed < 0)
                     {

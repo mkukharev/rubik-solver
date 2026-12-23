@@ -257,6 +257,7 @@ namespace Cubewise
             /* a window being pulled is drawn at every size it has on the way */
             if (Screen.safeArea != lastSafe || Screen.width != lastWide || Screen.height != lastTall || Feel.Buttons != lastButtons) { Motion.Quick(); Fit(); }
             Shop.Look();
+            if (Input.GetKeyDown(KeyCode.Escape) && page) page.Back();
             /* the light behind drifts, slowly enough not to be watched */
             for (int index = 0; index < glows.Length && !Motion.Calm && Motion.Seen; index++)
                 glows[index].anchoredPosition = glowHomes[index] + new Vector2(Mathf.Sin(Time.time * 0.11f + index * 2.1f), Mathf.Cos(Time.time * 0.07f + index * 1.3f)) * 90;
@@ -303,7 +304,8 @@ namespace Cubewise
 
         public static void Home() => Instance.Open<HomePage>(null, Home);
         public static void Lesson(int lesson, bool warmUp = false) => Instance.Open<LessonPage>(opened => { opened.Lesson = lesson; opened.WarmUp = warmUp; }, () => Lesson(lesson, warmUp));
-        public static void Play(bool timed = false) => Instance.Open<PlayPage>(opened => opened.Timed = timed, () => Play(timed));
+        /* proud: from the certificate, which is then where "back" leads */
+        public static void Play(bool timed = false, bool proud = false) => Instance.Open<PlayPage>(opened => { opened.Timed = timed; opened.Proud = proud; }, () => Play(timed, proud));
         public static void Who() => Instance.Open<WhoPage>(null, Who);
         public static void Real() => Instance.Open<RealPage>(null, Real);
         public static void Grown(bool unlock) => Instance.Open<GrownPage>(opened => opened.Unlock = unlock, () => Grown(unlock));
@@ -321,6 +323,8 @@ namespace Cubewise
             if (page) { page.gameObject.SetActive(false); Destroy(page.gameObject); }
             var opened = Ui.Node(column, typeof(T).Name).gameObject.AddComponent<T>();
             page = opened;
+            /* Android's own "back" goes a step back, as the arrow does, and leaves the app from the home page */
+            Input.backButtonLeavesApp = opened is HomePage;
             ready?.Invoke(opened);
             opened.Build();
             if (Auto) return;
@@ -337,9 +341,25 @@ namespace Cubewise
         protected RectTransform Root => (RectTransform)transform;
         public abstract void Build();
 
+        /* The arrow at the top. It goes one step back, to what was there before, never further (Maxim, 23 Dec 2026): a
+           page that shows one thing after another says where that is as it goes. It's the only way back there is, so two
+           never lead to different places. */
+        protected Action Up;
+        public void Back() => Up?.Invoke();
+
+        /* Everything the page was doing stops, and what was still on its way in is in its place. */
+        protected virtual void Settle()
+        {
+            StopAllCoroutines();
+            var group = GetComponent<CanvasGroup>();
+            if (group) group.alpha = 1;
+            Root.anchoredPosition = Vector2.zero;
+        }
+
         protected TMPro.TextMeshProUGUI TopBar(string title, Action back)
         {
-            var button = Ui.Round(Root, Shapes.Back, back);
+            Up = back;
+            var button = Ui.Round(Root, Shapes.Back, Back);
             button.GetComponent<RectTransform>().Pin(0, 1, 124, 124, 40, -18);
             var label = Ui.Label(Root, title, 54, true);
             label.rectTransform.Strip(18, 124, true, 184);

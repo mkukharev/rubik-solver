@@ -154,7 +154,14 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
   that row never turns alone, and a child pushing it means the cube. How far a finger must go is measured against the
   cube's picture, never the screen (`CubeView.Span`), and the ground in front stays in the picture on any screen
   (`CubeView.Ground`): a wide phone, an unfolded one and a tablet are where this went wrong.
-- Home is one path of lessons, with the next thing to do at the bottom, where a thumb is.
+- Home is one path of lessons, with the next thing to do at the bottom, where a thumb is. A lesson that can't be had yet
+  says which one comes first when it's tapped (`HomePage.First`): a key that does nothing looks broken.
+- "Back" goes one step, to what was there before, never further (Maxim, 23 Dec 2026): from a page of the settings to the
+  settings, from a finished lesson's part to the choice of parts, from solving to the painted cube. A page that shows one
+  thing after another sets `Page.Up` as it goes. There's one way back on a page, the arrow at the top; the card or the
+  turn before has a sign of its own (`Shapes.Before`), and taking a turn back another (the round arrow). Android's own
+  "back" does what the arrow does (not tried on a phone yet).
+- A key that does nothing just now is faint (`Pressable.Off`), and what can't be taken back is asked first.
 - Paper is thrown for a go won alone (a handful) and a lesson finished (the page). Never pink.
 - The certificate can be kept as a picture with the phone's photos (`Keep`): the app only ever adds there. The first
   time the phone asks, which is a grown-up's to answer, so that time the sum comes first (`App.Photos`).
@@ -182,7 +189,9 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
   signed with what the Mac already has.
 - `CUBEWISE_TEAM=<team id> scripts/release.sh`: builds the app as a family gets it and checks it; nothing leaves the
   Mac. With `upload` after it, and `CUBEWISE_KEY` and `CUBEWISE_ISSUER`, it goes to App Store Connect for TestFlight:
-  only what's committed is sent, and only when Maxim has said so.
+  only what's committed is sent, and only when Maxim has said so. Each upload with a change in it has a version of its own
+  (Maxim, 23 Dec 2026), three numbers as is usual: the last for fixes, the middle one for something new, the first for a
+  big change; and the next build number (both in `Setup.Player`). The App Store's draft has to have the same version.
 - `scripts/unity.sh All | BuildSimulator | BuildIphone | BuildAndroid`: one Unity command.
 - `scripts/shots.sh <simulator's id> phone 1320x2868` and `... tablet -`: takes the shops' pictures of the app, seven
   pages in each language, on an iPad simulator. `python3 store/check.py` checks the shops' texts against what they

@@ -17,7 +17,8 @@ namespace Cubewise
         Course course;
         Learning.Record record;
         List<Card> cards;
-        Coroutine running;
+        /* back to the card before */
+        Pressable earlier;
 
         public override void Build()
         {
@@ -28,10 +29,10 @@ namespace Cubewise
             if (WarmUp) { StartCoroutine(Warming()); return; }
             cards = Lessons.Cards(course, Lesson, random, Save.Learning.Learnt);
             if (record.card >= cards.Count) record.card = 0;
-            var earlier = Ui.Round(Root, Shapes.ArrowRound, Earlier);
-            earlier.Icon.Mirror();
+            earlier = Ui.Round(Root, Shapes.Before, Earlier);
+            earlier.Off = true;
             earlier.GetComponent<RectTransform>().Pin(1, 1, 124, 124, -40, -18);
-            running = StartCoroutine(record.done && !App.Auto ? Choose() : Run());
+            StartCoroutine(record.done && !App.Auto ? Choose() : Run());
         }
 
         /* A lesson finished before asks where to start: whoever comes back for its last go alone doesn't have to do
@@ -46,7 +47,22 @@ namespace Cubewise
             while (Pressed < 0) yield return null;
             record.card = parts[Pressed].Card;
             Save.Write();
+            /* one step back from any of the parts is this choice again */
+            Up = Rechoose;
             yield return Run();
+        }
+
+        void Rechoose()
+        {
+            Settle();
+            goBack = 0; practised = false;
+            earlier.Off = true;
+            Level();
+            Cube.Finger = true;
+            Cube.Show(course.Puzzle.Solved);
+            Title.text = Words.Say(course.Key("lesson", Lesson));
+            Up = App.Home;
+            StartCoroutine(Choose());
         }
 
         /* back to the card before, to hear it again */
@@ -55,9 +71,9 @@ namespace Cubewise
             if (record.card == 0) return;
             record.card--; record.won = 0;
             Save.Write();
-            StopAllCoroutines();
+            Settle();
             Cube.Show(course.Puzzle.Solved);
-            running = StartCoroutine(Run());
+            StartCoroutine(Run());
         }
 
         IEnumerator Run()
@@ -66,6 +82,7 @@ namespace Cubewise
             {
                 var card = cards[record.card];
                 Pips(record.card, cards.Count);
+                earlier.Off = record.card == 0;
                 Cube.Arrow(null); Cube.Glow(null); Cube.FromLeft = false; Cube.Finger = true;
                 Level();
                 Title.text = Words.Say(course.Key("lesson", Lesson));
@@ -88,7 +105,7 @@ namespace Cubewise
                 record.won = 0;
                 Save.Write();
             }
-            bool first = !record.done;
+            earlier.Off = true;
             Save.Learning.Finish(Lesson, Save.Today, practised);
             Save.Write();
             Pips(cards.Count, cards.Count);

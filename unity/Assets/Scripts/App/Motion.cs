@@ -77,13 +77,15 @@ namespace Cubewise
             var host = rect.GetComponentInParent<Page>();
             if (!host || App.Auto) return;
             var group = rect.GetComponent<CanvasGroup>() ?? rect.gameObject.AddComponent<CanvasGroup>();
-            float whole = group.alpha;
+            /* a key may be switched off on its way in, and stays faint then */
+            var key = rect.GetComponent<Pressable>();
+            float whole = key ? 1 : group.alpha;
             Spring(host, 0.42f, 0.28f, part =>
             {
                 if (!rect) return;
                 if (!Calm) rect.localScale = Vector3.one * Mathf.LerpUnclamped(from, 1, part);
             }, wait);
-            Spring(host, 0.2f, 0, part => { if (group) group.alpha = whole * Mathf.Clamp01(part); }, wait);
+            Spring(host, 0.2f, 0, part => { if (group) group.alpha = (key && key.Off ? Pressable.Faint : whole) * Mathf.Clamp01(part); }, wait);
         }
 
         /* a nudge that says "look here" or "done": bigger for a moment, then itself again */

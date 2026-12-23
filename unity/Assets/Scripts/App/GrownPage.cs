@@ -19,6 +19,9 @@ namespace Cubewise
         public int Part;
         static bool passed;
         RectTransform body;
+        TextMeshProUGUI title;
+        /* what was there before: the child's "ask a grown-up", or the settings */
+        bool handed, settled;
         /* while the course is for sale: the key with its price, or the dots that say the shop is being asked */
         Pressable buy;
         RectTransform dots;
@@ -27,10 +30,20 @@ namespace Cubewise
         public override void Build()
         {
             passed = false;
-            TopBar(Words.Say("grown.title"), Photos ? App.Done : (Action)App.Home);
+            title = TopBar(Words.Say("grown.title"), Out);
             body = Ui.Node(Root, "body").Fill(0, 40, 0, 180);
             if (Part > 0) Show();
             else if (Photos || Unlock && !Save.Learning.unlocked) Hand(); else Ask(Words.Say("grown.ask"));
+        }
+
+        void Out() { if (Photos) App.Done(); else App.Home(); }
+
+        /* something else is shown now, and "back" leads from it to here */
+        void Fresh(Action back, string name = "grown.title")
+        {
+            Ui.Clear(body);
+            title.text = Words.Say(name);
+            Up = back;
         }
 
         void Show()
@@ -47,7 +60,8 @@ namespace Cubewise
            there's nothing here for the child to do but fetch someone, or go back. */
         void Hand()
         {
-            Ui.Clear(body);
+            Fresh(Out);
+            handed = true;
             Ui.Picture(body, "lock", Shapes.Lock, Ui.Faint).rectTransform.Pin(0.5f, 1, 120, 120, 0, -30);
             Card(Words.Say("grown.hand"), 260).transform.parent.GetComponent<RectTransform>().Strip(190, 260);
             Ui.Button(body, Words.Say("grown.me"), () => Ask(Words.Say("grown.ask"))).GetComponent<RectTransform>().Strip(490, 136);
@@ -64,11 +78,15 @@ namespace Cubewise
 
         void Ask(string line)
         {
-            Ui.Clear(body);
+            Fresh(handed ? Hand : (Action)Out);
             int first = UnityEngine.Random.Range(12, 20), second = UnityEngine.Random.Range(6, 10), answer = first * second;
             Card(string.Format(line, first, second), 250);
             var typed = Ui.Label(body, "", 96, true);
             typed.rectTransform.Strip(280, 130);
+            Pressable erase = null;
+            erase = Ui.Button(body, "", () => { typed.text = typed.text.Substring(0, typed.text.Length - 1); erase.Off = typed.text.Length == 0; }, false, Shapes.Erase);
+            erase.GetComponent<RectTransform>().Pin(0.5f, 1, 250, 150, 274, -440 - 3 * 170);
+            erase.Off = true;
             for (int key = 1; key <= 10; key++)
             {
                 string digit = (key % 10).ToString();
@@ -76,6 +94,7 @@ namespace Cubewise
                 Ui.Button(body, digit, () =>
                 {
                     typed.text += digit;
+                    erase.Off = false;
                     if (typed.text.Length < answer.ToString().Length) return;
                     if (typed.text != answer.ToString()) { Sound.Play(Sound.Kind.Wrong); Ask(Words.Say("grown.wrong") + " " + Words.Say("grown.ask")); return; }
                     passed = true;
@@ -88,11 +107,12 @@ namespace Cubewise
         void Offer(string text)
         {
             if (!passed) return;
-            Ui.Clear(body);
+            /* from the settings it's back to them; a child who tapped something shut goes home */
+            Fresh(settled ? Settings : (Action)Out);
             var course = Save.Course;
-            var title = Ui.Label(body, Words.Say(course.Key("unlock.title")), 60, true);
-            title.rectTransform.Strip(0, 90);
-            title.enableAutoSizing = true; title.fontSizeMin = 40; title.fontSizeMax = 60;
+            var what = Ui.Label(body, Words.Say(course.Key("unlock.title")), 60, true);
+            what.rectTransform.Strip(0, 90);
+            what.enableAutoSizing = true; what.fontSizeMin = 40; what.fontSizeMax = 60;
             /* how far the child has come, for the grown-up deciding */
             Ui.Label(body, Words.Say("home.done", Save.Learning.DoneCount, course.Count), 40, false, TextAlignmentOptions.Center, Ui.Faint).rectTransform.Strip(88, 54);
             var card = Card(text, 400);
@@ -154,7 +174,8 @@ namespace Cubewise
         void Settings()
         {
             if (!passed) return;
-            Ui.Clear(body);
+            Fresh(Out);
+            settled = true;
             Card(Words.Say("settings.privacy"), 170);
             float down = 196;
             void Row(string text, Action pressed, bool main = false) { Ui.Button(body, text, pressed, main, null, 44).GetComponent<RectTransform>().Strip(down, 112); down += 126; }
@@ -167,7 +188,7 @@ namespace Cubewise
             if (!Save.Learning.unlocked) Row(Words.Say(Save.Course.Key("unlock.title")), () => Offer(Words.Say(Save.Course.Key("unlock.text"))));
             /* a brother or sister gets their own progress, and starts at once */
             if (Save.Family.players.Count < Family.Most) Row(Words.Say("settings.add"), () => { if (Save.Add() >= 0) App.Become(Save.Player); });
-            Row(Words.Say("settings.reset"), () => Sure(Words.Say("settings.sure"), Words.Say("settings.yes"), () => { Save.Forget(); App.Home(); }));
+            Row(Words.Say("settings.reset"), () => Sure(Words.Say(Save.Family.players.Count > 1 ? "settings.sure.one" : "settings.sure"), Words.Say("settings.yes"), () => { Save.Forget(); App.Home(); }));
             if (Save.Family.players.Count > 1)
                 Row(Words.Say("settings.remove"), () => Sure(Words.Say("settings.gone"), Words.Say("settings.remove.yes"), () => { Save.Remove(); App.Become(Save.Player); }));
         }
@@ -175,19 +196,20 @@ namespace Cubewise
         /* what can't be taken back is asked twice, and "no" is the big key */
         void Sure(string question, string yes, Action done)
         {
-            Ui.Clear(body);
-            Card(question, 220);
-            Ui.Button(body, Words.Say("no"), Settings, true).GetComponent<RectTransform>().Strip(250, 130);
-            Ui.Button(body, yes, done).GetComponent<RectTransform>().Strip(400, 130);
+            Fresh(Settings);
+            float down = 0;
+            /* with more than one child, whose it is: their own sign */
+            if (Save.Family.players.Count > 1) { WhoPage.Badge(body, Save.Player, 150).Pin(0.5f, 1, 150, 150, 0, -10); down = 190; }
+            Card(question, 250).transform.parent.GetComponent<RectTransform>().Strip(down, 250);
+            Ui.Button(body, Words.Say("no"), Settings, true).GetComponent<RectTransform>().Strip(down + 280, 130);
+            Ui.Button(body, yes, done).GetComponent<RectTransform>().Strip(down + 430, 130);
         }
 
         /* What a grown-up who has never solved a cube needs to know to help: read once, a card a thing. */
         void Guide()
         {
-            Ui.Clear(body);
-            var back = Ui.Button(body, Words.Say("back"), Settings, false, null, 44);
-            back.GetComponent<RectTransform>().Strip(0, 112, false);
-            var window = Ui.Node(body, "guide").Fill(0, 136, 0, 0);
+            Fresh(Settings, "settings.guide");
+            var window = Ui.Node(body, "guide").Fill();
             window.gameObject.AddComponent<UnityEngine.UI.RectMask2D>().softness = new Vector2Int(0, 40);
             window.gameObject.AddComponent<UnityEngine.UI.Image>().color = Color.clear;
             var content = Ui.Node(window, "content");
@@ -197,8 +219,8 @@ namespace Cubewise
             float down = 20;
             foreach (var name in new[] { "time", "cube", "help", "mess", "days", "wrong", "read", "share" })
             {
-                var title = Ui.Label(content, Words.Say("guide." + name + ".title"), 44, true, TextAlignmentOptions.Left);
-                title.rectTransform.Strip(down, 60, true, 64);
+                var about = Ui.Label(content, Words.Say("guide." + name + ".title"), 44, true, TextAlignmentOptions.Left);
+                about.rectTransform.Strip(down, 60, true, 64);
                 down += 68;
                 string text = Words.Say("guide." + name);
                 /* as tall as its words need */

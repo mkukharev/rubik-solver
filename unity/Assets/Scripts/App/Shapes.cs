@@ -235,6 +235,13 @@ namespace Cubewise
                 Stroke(point, new Vector2(0.54f, 0.12f), new Vector2(0.56f, 0.14f), 0.14f));
         });
         public static Sprite Back => Draw("back", point => Mathf.Min(Stroke(point, new Vector2(0.22f, 0.5f), new Vector2(-0.28f, 0), 0.13f), Stroke(point, new Vector2(0.22f, -0.5f), new Vector2(-0.28f, 0), 0.13f)));
+        /* the one before, as on a music player: not the round arrow, which takes a turn back */
+        public static Sprite Before => Draw("before", point => Mathf.Min(Stroke(point, new Vector2(-0.52f, 0.46f), new Vector2(-0.52f, -0.46f), 0.1f),
+            Polygon(point, new Vector2(0.48f, 0.46f), new Vector2(-0.2f, 0), new Vector2(0.48f, -0.46f)) - 0.1f));
+        /* takes the last digit away */
+        public static Sprite Erase => Draw("erase", point => Mathf.Max(
+            Polygon(point, new Vector2(-0.8f, 0), new Vector2(-0.34f, 0.46f), new Vector2(0.72f, 0.46f), new Vector2(0.72f, -0.46f), new Vector2(-0.34f, -0.46f)) - 0.12f,
+            -Mathf.Min(Stroke(point, new Vector2(0, 0.22f), new Vector2(0.44f, -0.22f), 0.08f), Stroke(point, new Vector2(0, -0.22f), new Vector2(0.44f, 0.22f), 0.08f))));
         public static Sprite Tick => Draw("tick", point => Mathf.Min(Stroke(point, new Vector2(-0.5f, -0.02f), new Vector2(-0.14f, -0.4f), 0.14f), Stroke(point, new Vector2(-0.14f, -0.4f), new Vector2(0.52f, 0.42f), 0.14f)));
         public static Sprite Lock => Draw("lock", point =>
         {

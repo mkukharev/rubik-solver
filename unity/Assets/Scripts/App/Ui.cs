@@ -232,6 +232,15 @@ namespace Cubewise
             goal = Mathf.Clamp(goal + further, 0, End);
         }
 
+        /* glides to so far down, by itself */
+        public void To(float down)
+        {
+            StopMovement();
+            glide = new Sprung(content.anchoredPosition.y, 0.5f, 0);
+            goal = Mathf.Clamp(down, 0, End);
+            gliding = true;
+        }
+
         public override void OnInitializePotentialDrag(PointerEventData pointer) { gliding = false; base.OnInitializePotentialDrag(pointer); }
         public override void OnBeginDrag(PointerEventData pointer) { gliding = false; held = true; base.OnBeginDrag(pointer); }
         public override void OnEndDrag(PointerEventData pointer) { held = false; base.OnEndDrag(pointer); }
@@ -258,6 +267,8 @@ namespace Cubewise
     public sealed class Pressable : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
     {
         public const float Lip = 12;
+        /* how much is left of a key that does nothing just now */
+        public const float Faint = 0.45f;
         public Image Face, Edge, Icon;
         public TextMeshProUGUI Label;
         public Action Pressed;
@@ -269,7 +280,7 @@ namespace Cubewise
         public bool Off
         {
             get => off;
-            set { off = value; var group = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>(); group.alpha = off ? 0.45f : 1; }
+            set { off = value; var group = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>(); group.alpha = off ? Faint : 1; }
         }
 
         public void Tint(Color face, Color edge, Color ink)

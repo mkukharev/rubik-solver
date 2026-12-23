@@ -14,6 +14,11 @@ namespace Cubewise
        to the last, and at the bottom, where a thumb is, the one thing to do next. */
     public sealed class HomePage : Page
     {
+        TextMeshProUGUI done;
+        RectTransform go, now;
+        Scroller scroll;
+        float nextDown;
+
         public override void Build()
         {
             var course = Save.Course;
@@ -55,7 +60,7 @@ namespace Cubewise
                 : next != course.Whole || progress.solved == 0 ? Words.Say("home.done", progress.DoneCount, course.Count)
                 : progress.WholeCounts(Save.Today) || progress.WholeLearnt ? Words.Say("home.whole", progress.solved, Learning.WholeGoes)
                 : Words.Say("home.tomorrow", progress.solved, Learning.WholeGoes);
-            var done = Ui.Label(Root, far, 42, false, TextAlignmentOptions.Center, Ui.Faint);
+            done = Ui.Label(Root, far, 42, false, TextAlignmentOptions.Center, Ui.Faint);
             done.rectTransform.Strip(704, 56);
 
             /* from the bottom up: the other two places to go, the next thing to do, and a warm-up if one is due */
@@ -65,9 +70,9 @@ namespace Cubewise
             if (!master)
             {
                 var record = progress.lessons[next];
-                var go = Ui.Button(Root, Words.Say(record.card > 0 || next > 0 ? "home.go" : "home.start"), () => Open(next), true, null, 60, 52);
-                go.GetComponent<RectTransform>().Strip(up, 152, false);
-                Motion.Arrive(go.GetComponent<RectTransform>(), 0.12f);
+                go = Ui.Button(Root, Words.Say(record.card > 0 || next > 0 ? "home.go" : "home.start"), () => Open(next), true, null, 60, 52).GetComponent<RectTransform>();
+                go.Strip(up, 152, false);
+                Motion.Arrive(go, 0.12f);
                 up += 152 + 20;
             }
             else
@@ -183,7 +188,7 @@ namespace Cubewise
             var content = Ui.Node(window, "content");
             content.anchorMin = new Vector2(0, 1); content.anchorMax = Vector2.one; content.pivot = new Vector2(0.5f, 1);
             content.sizeDelta = new Vector2(0, course.Total * apart + 60);
-            var scroll = window.gameObject.AddComponent<Scroller>();
+            scroll = window.gameObject.AddComponent<Scroller>();
             scroll.content = content; scroll.viewport = window; scroll.horizontal = false; scroll.scrollSensitivity = 40;
             scroll.decelerationRate = 0.96f;
             Vector2 At(int lesson) => new Vector2(Mathf.Sin(lesson * 1.05f + 0.4f) * 230, -first - lesson * apart);
@@ -194,7 +199,7 @@ namespace Cubewise
             {
                 int lesson = path[index];
                 var record = learning.lessons[lesson];
-                bool reached = learning.Reached(lesson), paid = learning.Paid(lesson), open = reached && paid, now = lesson == next && !record.done;
+                bool reached = learning.Reached(lesson), paid = learning.Paid(lesson), open = reached && paid, here = lesson == next && !record.done;
                 if (index + 1 < path.Length)
                     for (int dot = 0; dot < 2; dot++)
                     {
@@ -203,16 +208,18 @@ namespace Cubewise
                         Ui.Picture(content, "dot", Shapes.Disc, record.done ? Ui.GoodInk.Faded(0.6f) : Ui.Dim).rectTransform.Pin(0.5f, 1, 22, 22, between.x, between.y + 11);
                     }
                 var place = Ui.Node(content, "lesson " + lesson).Pin(0.5f, 1, 500, 240, At(index).x, At(index).y + 86);
-                if (now && !Motion.Calm) Halo(place);
+                if (here) now = place;
+                if (here && !Motion.Calm) Halo(place);
                 var button = Ui.Button(place, "", () =>
                 {
                     if (!learning.Paid(lesson)) App.Grown(true);
                     else if (learning.Reached(lesson)) App.Lesson(lesson);
-                }, now, null, 50, 76);
+                    else First(next);
+                }, here, null, 50, 76);
                 button.GetComponent<RectTransform>().Pin(0.5f, 1, 152, 164);
                 if (record.done) button.Tint(Ui.Good, Ui.GoodDark, Color.white);
-                else if (!now) button.Tint(open ? Ui.Plain : Ui.Quiet, open ? Ui.PlainDark : Ui.QuietDark, Ui.Ink);
-                var ink = record.done || now ? Color.white : open ? Ui.Ink : Ui.Faint;
+                else if (!here) button.Tint(open ? Ui.Plain : Ui.Quiet, open ? Ui.PlainDark : Ui.QuietDark, Ui.Ink);
+                var ink = record.done || here ? Color.white : open ? Ui.Ink : Ui.Faint;
                 var face = button.Face.transform;
                 if (record.done) Ui.Picture(face, "tick", Shapes.Tick, ink).rectTransform.Pin(0.5f, 0.5f, 84, 84);
                 /* a lock is only on what a grown-up opens: a lesson not reached yet just waits, its number faint */
@@ -234,7 +241,19 @@ namespace Cubewise
                 if (Mathf.Abs(index - nextPlace) < 4) Motion.Arrive(place, 0.05f * Mathf.Abs(index - nextPlace));
             }
             /* the next one in sight, with the one before above it */
-            content.anchoredPosition = new Vector2(0, Mathf.Max(0, nextPlace * apart - 190));
+            nextDown = Mathf.Max(0, nextPlace * apart - 190);
+            content.anchoredPosition = new Vector2(0, nextDown);
+        }
+
+        /* A lesson that can't be had yet was tapped: a key that does nothing looks broken, so it says which one comes
+           first, and that one nods. */
+        void First(int next)
+        {
+            done.text = Words.Say("home.first", Words.Say(Save.Course.Key("lesson", next)));
+            Motion.Pop(done.rectTransform, 0.08f);
+            scroll.To(nextDown);
+            if (now) Motion.Pop(now, 0.2f);
+            if (go) Motion.Pop(go, 0.06f);
         }
 
         /* a ring that spreads from the lesson that's next, again and again: here */

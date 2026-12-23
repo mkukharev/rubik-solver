@@ -46,6 +46,17 @@ namespace Cubewise
             Arrange(0);
         }
 
+        protected override void Settle()
+        {
+            base.Settle();
+            card.localScale = Vector3.one;
+            shownButtons = "";
+            Forget();
+            Pips(0, 0);
+            Chips(null, 0);
+            Cube.Arrow(null); Cube.Glow(null); Cube.FromLeft = false;
+        }
+
         /* new words come with a nudge, so they're noticed */
         protected void Say(string text)
         {
@@ -106,7 +117,8 @@ namespace Cubewise
         {
             Ui.Clear(buttons);
             Pressed = -1;
-            string all = string.Join("|", choices.Select(choice => choice.Text));
+            /* a number that counts down on a key doesn't make it another key */
+            string all = string.Concat(string.Join("|", choices.Select(choice => choice.Text)).Where(letter => !char.IsDigit(letter)));
             bool fresh = all != shownButtons;
             shownButtons = all;
             bool stacked = across == 1, rows = stacked || across < choices.Length;

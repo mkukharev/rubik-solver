@@ -52,12 +52,12 @@ namespace Cubewise
 
             Ui.Label(Root, Words.Say("done.next"), 46, true, TextAlignmentOptions.Left).rectTransform.Strip(1132, 64, true, 64);
             float down = 1204;
-            var fun = Ui.Button(Root, Words.Say("next.fun"), () => App.Play(), false, Shapes.Play, 40);
+            var fun = Ui.Button(Root, Words.Say("next.fun"), () => App.Play(false, true), false, Shapes.Play, 40);
             fun.GetComponent<RectTransform>().Strip(down, 108);
             fun.Label.alignment = TextAlignmentOptions.Left;
             down += 120;
             /* against the clock: only now, when solving it is no longer the hard part */
-            var time = Ui.Button(Root, progress.best > 0 ? Words.Say("next.best", PlayPage.Clock(progress.best)) : Words.Say("next.time"), () => App.Play(true), false, Shapes.Clock, 40);
+            var time = Ui.Button(Root, progress.best > 0 ? Words.Say("next.best", PlayPage.Clock(progress.best)) : Words.Say("next.time"), () => App.Play(true, true), false, Shapes.Clock, 40);
             time.GetComponent<RectTransform>().Strip(down, 108);
             time.Label.alignment = TextAlignmentOptions.Left;
             down += 124;
