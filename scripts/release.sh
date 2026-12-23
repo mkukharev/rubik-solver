@@ -7,7 +7,7 @@
 # send builds but not have Apple sign them, so the app is signed here: with the profile "Daisy Cube App Store" (made on
 # the developer account on 23 Dec 2026; it ends with its certificate, on 12 Feb 2027) and Redium's distribution
 # certificate, both on this Mac. A new one: developer.apple.com, Profiles, App Store, that name; then open the file.
-# The version is Setup.Player's; the build number goes up by itself with each upload. What's sent is what's committed:
+# The version and the build number are Setup.Player's; count the number up there before each upload. What's sent is what's committed:
 # "upload" stops if anything isn't.
 set -eu
 cd "$(dirname "$0")/.."
