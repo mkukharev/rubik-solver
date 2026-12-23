@@ -14,7 +14,7 @@ namespace Cubewise
        no test account) opens a course for free, and says "(test)" on the key. */
     public static class Shop
     {
-        public enum Answer { Bought, NotBought, Failed, Waiting, Nothing }
+        public enum Answer { Bought, NotBought, Failed, Waiting, Nothing, Unanswered }
 
         /* as the shops know them: App Store Connect and Google Play have products with these names */
         static readonly string[] names = { "three", "two" };
@@ -36,7 +36,8 @@ namespace Cubewise
         [DllImport("__Internal")] static extern string CubewiseShopPrice(string id);
         [DllImport("__Internal")] [return: MarshalAs(UnmanagedType.U1)] static extern bool CubewiseShopOwned(string id);
         [DllImport("__Internal")] static extern void CubewiseShopBuy(string id);
-        [DllImport("__Internal")] static extern void CubewiseShopRestore();
+        [DllImport("__Internal")] static extern void CubewiseShopRestore(string id);
+        [DllImport("__Internal")] static extern string CubewiseShopTrouble();
         [DllImport("__Internal")] static extern int CubewiseShopState();
         [DllImport("__Internal")] static extern int CubewiseShopChanged();
 
@@ -44,7 +45,8 @@ namespace Cubewise
         static string PriceOf(string id) => CubewiseShopPrice(id) ?? "";
         static bool Owned(string id) => CubewiseShopOwned(id);
         static void Purchase(string id) => CubewiseShopBuy(id);
-        static void Find() => CubewiseShopRestore();
+        static void Find(string id) => CubewiseShopRestore(id);
+        public static string Trouble => CubewiseShopTrouble() ?? "";
         static int State => CubewiseShopState();
         static int Changed => CubewiseShopChanged();
 #elif UNITY_ANDROID && !UNITY_EDITOR
@@ -59,7 +61,8 @@ namespace Cubewise
         static string PriceOf(string id) => Java.CallStatic<string>("price", id) ?? "";
         static bool Owned(string id) => Java.CallStatic<bool>("owned", id);
         static void Purchase(string id) { using (var activity = Activity()) Java.CallStatic("buy", activity, id); }
-        static void Find() => Java.CallStatic("restore");
+        static void Find(string id) => Java.CallStatic("restore");
+        public static string Trouble => "";
         static int State => Java.CallStatic<int>("state");
         static int Changed => Java.CallStatic<int>("changed");
 #else
@@ -67,7 +70,8 @@ namespace Cubewise
         static string PriceOf(string id) => "";
         static bool Owned(string id) => false;
         static void Purchase(string id) { }
-        static void Find() { }
+        static void Find(string id) { }
+        public static string Trouble => "";
         static int State => 4;
         static int Changed => 0;
 #endif
@@ -118,7 +122,7 @@ namespace Cubewise
             if (Pretend(course)) { Open(course); Last = Answer.Bought; return; }
             Busy = true;
             Purchase(Id(course));
-            App.Instance.StartCoroutine(Wait(course, Answer.Failed));
+            App.Instance.StartCoroutine(Wait(course, Answer.Failed, Answer.Failed));
         }
 
         /* "I bought it before": the shop looks again for what its account bought, and may ask the grown-up to sign in */
@@ -128,18 +132,18 @@ namespace Cubewise
             Asked = course;
             if (Pretend(course)) { Last = Save.Progress.Of(course).unlocked ? Answer.Bought : Answer.Nothing; return; }
             Busy = true;
-            Find();
-            App.Instance.StartCoroutine(Wait(course, Answer.Nothing));
+            Find(Id(course));
+            App.Instance.StartCoroutine(Wait(course, Answer.Nothing, Answer.Unanswered));
         }
 
         /* the shop's own sheet stays up as long as the grown-up takes */
-        static IEnumerator Wait(Course course, Answer none)
+        static IEnumerator Wait(Course course, Answer none, Answer wrong)
         {
             while (State == Asking) yield return null;
             int state = State;
             OpenOwned();
             Last = Save.Progress.Of(course).unlocked ? Answer.Bought : state == Done ? none : state == Declined ? Answer.NotBought
-                : state == Pending ? Answer.Waiting : Answer.Failed;
+                : state == Pending ? Answer.Waiting : wrong;
             Busy = false;
         }
     }

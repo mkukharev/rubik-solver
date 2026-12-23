@@ -137,6 +137,13 @@ namespace Cubewise
             Ui.Button(body, Words.Say("unlock.restore"), () => { Shop.Restore(course); Answered(); }).GetComponent<RectTransform>().Strip(760, 130);
         }
 
+        /* what the shop's own program said went wrong, for whoever tries the app before it's in the shop */
+        void Trouble()
+        {
+            if (Shop.Trouble.Length == 0 || buy == null) return;
+            Ui.Label(body, Shop.Trouble, 30, false, TextAlignmentOptions.Top, Ui.Faint).rectTransform.Strip(910, 120);
+        }
+
         static string Sale(Course course) => Words.Say("unlock.buy", Shop.Price(course)).Trim();
 
         /* What the shop said, or that it's still being asked. The page may have been left and opened again meanwhile, for
@@ -146,7 +153,8 @@ namespace Cubewise
             var course = Save.Course;
             var answer = Shop.Asked == course ? Shop.Last : Shop.Answer.NotBought;
             Offer(Words.Say(Save.Learning.unlocked ? course.Key("unlock.thanks") : answer == Shop.Answer.Waiting ? "unlock.waiting"
-                : answer == Shop.Answer.Nothing ? "unlock.nothing" : answer == Shop.Answer.Failed ? "unlock.none" : course.Key("unlock.text")));
+                : answer == Shop.Answer.Nothing ? "unlock.nothing" : answer == Shop.Answer.Failed ? "unlock.none" : answer == Shop.Answer.Unanswered ? "unlock.again" : course.Key("unlock.text")));
+            if (answer == Shop.Answer.Failed || answer == Shop.Answer.Unanswered) Trouble();
         }
 
         /* the three dots come forward one after another, slowly enough for a page at rest */

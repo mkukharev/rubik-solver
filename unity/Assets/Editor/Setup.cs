@@ -198,8 +198,8 @@ namespace Cubewise.EditorTools
             /* The version families see, as it's written in the shops: big change, something new, a fix. Whatever is sent
                with a change in it gets a version of its own (Maxim, 23 Dec 2026). The build number only counts up,
                one for every upload, and never starts again. */
-            PlayerSettings.bundleVersion = "1.0.1";
-            PlayerSettings.iOS.buildNumber = "3";
+            PlayerSettings.bundleVersion = "1.0.2";
+            PlayerSettings.iOS.buildNumber = "4";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SplashScreen.show = false;

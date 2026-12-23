@@ -402,6 +402,7 @@ unlock.buy = Abrir por {0}
 unlock.restore = Já comprei antes
 unlock.asking = Conectando à loja. Isso pode levar um momento.
 unlock.none = Não foi possível acessar a loja agora. Tente de novo mais tarde.
+unlock.again = A loja não respondeu. Se você já comprou com a mesma conta, compre de novo: você não será cobrado duas vezes.
 unlock.waiting = A compra ainda não foi concluída: talvez esteja esperando uma aprovação ou o pagamento. As lições abrem assim que ela for concluída.
 unlock.nothing = Nenhuma compra anterior destas lições foi encontrada. Precisa ser a mesma conta usada na compra.
 unlock.thanks = Todas as lições do 3×3 estão abertas. Obrigado!

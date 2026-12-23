@@ -18,6 +18,8 @@ final class CubewiseShop {
     // The shop is asked one thing at a time, and a purchase waits for what was asked before it: with prices asked for in
     // the middle of one, purchases twice hung for good in Apple's test shop. Why was never found.
     var asking: Task<Void, Never>?
+    // what went wrong last, in Apple's words, for the log and for whoever tries the app before it's in the shop
+    var trouble = ""
 
     func locked<T>(_ work: () -> T) -> T { lock.lock(); defer { lock.unlock() }; return work() }
 
@@ -38,7 +40,18 @@ final class CubewiseShop {
         locked {
             if state == 1 { return }
             let before = asking
-            asking = Task { await before?.value; await mine(); await prices() }
+            asking = Task { await Self.settle(before, 8); await mine(); await prices() }
+        }
+    }
+
+    // Waits for something, but not for ever: looking for what was bought is known to hang now and then, and buying must
+    // not wait for that.
+    static func settle(_ task: Task<Void, Never>?, _ seconds: Double) async {
+        guard let task else { return }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            let once = Once { done.resume() }
+            Task { await task.value; once.fire() }
+            Task { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); once.fire() }
         }
     }
 
@@ -55,6 +68,10 @@ final class CubewiseShop {
             var found = Set<String>()
             for await result in Transaction.currentEntitlements {
                 if case .verified(let transaction) = result, transaction.revocationDate == nil { found.insert(transaction.productID) }
+            }
+            // asked for one by one too: after the app is put on again, the list above has been seen empty
+            for id in locked({ wanted }) where !found.contains(id) {
+                if case .verified(let transaction)? = await Transaction.latest(for: id), transaction.revocationDate == nil { found.insert(id) }
             }
             settled = locked {
                 if changed != before { return false }
@@ -77,7 +94,7 @@ final class CubewiseShop {
     func buy(_ id: String) {
         let before = locked { state = 1; return asking }
         Task {
-            await before?.value
+            await Self.settle(before, 8)
             var product = locked { products[id] }
             if product == nil { product = try? await Product.products(for: [id]).first }
             guard let product else { locked { state = 4 }; return }
@@ -92,27 +109,63 @@ final class CubewiseShop {
                 case .userCancelled: locked { state = 3 }
                 @unknown default: locked { state = 4 }
                 }
-            } catch { locked { state = 4 } }
+            } catch { failed("buy", error); locked { state = 4 } }
         }
     }
 
-    // asks Apple for this account's purchases again; it may ask the grown-up to sign in
-    func restore() {
-        let before = locked { state = 1; return asking }
+    func failed(_ what: String, _ error: Error) {
+        locked { trouble = String("\(what): \(error)".prefix(160)) }
+        NSLog("[Cubewise] shop, %@: %@", what, String(describing: error))
+    }
+
+    // "I bought it before". What the phone knows already comes first, which needs no signing in. Then Apple is asked,
+    // which may have the grown-up sign in; that call fails now and then in TestFlight, so after it the older way of
+    // asking is tried too. If that finds nothing either, it isn't said that nothing was bought: who knows.
+    func restore(_ id: String) {
+        let before = locked { state = 1; trouble = ""; return asking }
         Task {
-            await before?.value
-            do {
-                try await AppStore.sync()
-                await mine()
-                locked { state = 2 }
-            } catch StoreKitError.userCancelled {
-                locked { state = 3 }
-            } catch {
-                await mine()
-                locked { state = 4 }
+            await Self.settle(before, 8)
+            await Self.settle(Task { await mine() }, 8)
+            if locked({ owned.contains(id) }) { locked { state = 2 }; return }
+            var wrong = false
+            do { try await AppStore.sync() }
+            catch StoreKitError.userCancelled { locked { state = 3 }; return }
+            catch {
+                failed("sync", error)
+                wrong = true
+                do { try await OlderRestore().ask() }
+                catch SKError.paymentCancelled { locked { state = 3 }; return }
+                catch { failed("restore", error) }
             }
+            await Self.settle(Task { await mine() }, 8)
+            locked { state = owned.contains(id) || !wrong ? 2 : 4 }
         }
     }
+}
+
+// does something the first time it's told to, and never again
+final class Once {
+    private let lock = NSLock()
+    private var work: (() -> Void)?
+    init(_ work: @escaping () -> Void) { self.work = work }
+    func fire() { lock.lock(); let now = work; work = nil; lock.unlock(); now?() }
+}
+
+// Apple's way of asking from before StoreKit 2, by another road to the same purchases.
+final class OlderRestore: NSObject, SKPaymentTransactionObserver {
+    private var done: CheckedContinuation<Void, Error>?
+
+    @MainActor func ask() async throws {
+        SKPaymentQueue.default().add(self)
+        defer { SKPaymentQueue.default().remove(self) }
+        try await withCheckedThrowingContinuation { done = $0; SKPaymentQueue.default().restoreCompletedTransactions() }
+    }
+
+    func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
+        for transaction in transactions where transaction.transactionState == .restored { queue.finishTransaction(transaction) }
+    }
+    func paymentQueueRestoreCompletedTransactionsFinished(_ queue: SKPaymentQueue) { done?.resume(); done = nil }
+    func paymentQueue(_ queue: SKPaymentQueue, restoreCompletedTransactionsFailedWithError error: Error) { done?.resume(throwing: error); done = nil }
 }
 
 @_cdecl("CubewiseShopAsk")
@@ -137,7 +190,14 @@ public func CubewiseShopOwned(_ id: UnsafePointer<CChar>) -> Bool {
 public func CubewiseShopBuy(_ id: UnsafePointer<CChar>) { CubewiseShop.shared.buy(String(cString: id)) }
 
 @_cdecl("CubewiseShopRestore")
-public func CubewiseShopRestore() { CubewiseShop.shared.restore() }
+public func CubewiseShopRestore(_ id: UnsafePointer<CChar>) { CubewiseShop.shared.restore(String(cString: id)) }
+
+// what went wrong last, but only where the app is being tried (TestFlight, Xcode): a family is never shown it
+@_cdecl("CubewiseShopTrouble")
+public func CubewiseShopTrouble() -> UnsafeMutablePointer<CChar>? {
+    let shop = CubewiseShop.shared, tried = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+    return strdup(tried ? shop.locked { shop.trouble } : "")
+}
 
 @_cdecl("CubewiseShopState")
 public func CubewiseShopState() -> Int32 { let shop = CubewiseShop.shared; return shop.locked { shop.state } }

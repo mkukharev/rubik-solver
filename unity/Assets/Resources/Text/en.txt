@@ -406,6 +406,7 @@ unlock.buy = Unlock {0}
 unlock.restore = I bought it before
 unlock.asking = Asking the shop. This can take a moment.
 unlock.none = The shop can't be reached right now. Please try again later.
+unlock.again = The shop didn't answer. If you bought this before with the same account, just buy it again: you won't be charged twice.
 unlock.waiting = The purchase hasn't gone through yet: it may be waiting for approval or payment. The lessons open as soon as it does.
 unlock.nothing = No earlier purchase of these lessons was found. It has to be the same account they were bought with.
 unlock.thanks = Every 3×3 lesson is open. Thank you!

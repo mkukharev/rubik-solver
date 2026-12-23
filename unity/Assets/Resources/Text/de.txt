@@ -402,6 +402,7 @@ unlock.buy = Kaufen für {0}
 unlock.restore = Kauf wiederherstellen
 unlock.asking = Der Store wird gefragt. Das kann einen Moment dauern.
 unlock.none = Der Store ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.
+unlock.again = Der Store hat nicht geantwortet. Wenn Sie das mit demselben Konto schon gekauft haben, kaufen Sie es einfach noch einmal: Es wird nicht doppelt berechnet.
 unlock.waiting = Der Kauf ist noch nicht abgeschlossen: Er wartet vielleicht auf eine Zustimmung oder Zahlung. Die Lektionen öffnen sich, sobald er durch ist.
 unlock.nothing = Für diese Lektionen wurde kein früherer Kauf gefunden. Es muss dasselbe Konto sein, mit dem sie gekauft wurden.
 unlock.thanks = Alle 3×3-Lektionen sind freigeschaltet. Vielen Dank!
