@@ -5,6 +5,7 @@
 #import <UIKit/UIKit.h>
 #import "UnityAppController.h"
 #import "UI/UnityAppController+ViewHandling.h"
+#import "UnityInterface.h"
 
 static UIView* firstMoment;
 
@@ -36,6 +37,8 @@ void CubewiseFirstDrawn()
 {
     [firstMoment removeFromSuperview];
     firstMoment = nil;
+    // a tablet's window (or a Mac's) no smaller than a small phone: under that a fingertip covers more than it means to
+    UnityGetGLView().window.windowScene.sizeRestrictions.minimumSize = CGSizeMake(375, 700);
 }
 
 }

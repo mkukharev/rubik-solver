@@ -7,10 +7,14 @@ using UnityEngine;
 namespace Cubewise
 {
     /* What's for grown-ups only, behind a sum a child of ten won't do quickly: the purchase of the course the child is
-       on, and the settings. */
+       on, the settings with the way out to the privacy policy, and what the phone itself asks (Photos). */
     public sealed class GrownPage : Page
     {
         public bool Unlock;
+        /* the certificate's picture waits: after the sum it's back to it, and the phone asks */
+        public bool Photos;
+        /* the only way out of the app: the phone's browser opens it (the shops want it to be found in the app too) */
+        const string Policy = "https://redium.co.nz/daisycube/privacy/";
         /* for the tour of the pages (App.Tour): which part to show, with no sum asked */
         public int Part;
         static bool passed;
@@ -19,10 +23,10 @@ namespace Cubewise
         public override void Build()
         {
             passed = false;
-            TopBar(Words.Say("grown.title"), App.Home);
+            TopBar(Words.Say("grown.title"), Photos ? App.Done : (Action)App.Home);
             body = Ui.Node(Root, "body").Fill(0, 40, 0, 180);
             if (Part > 0) Show();
-            else if (Unlock && !Save.Learning.unlocked) Hand(); else Ask(Words.Say("grown.ask"));
+            else if (Photos || Unlock && !Save.Learning.unlocked) Hand(); else Ask(Words.Say("grown.ask"));
         }
 
         void Show()
@@ -71,7 +75,8 @@ namespace Cubewise
                     if (typed.text.Length < answer.ToString().Length) return;
                     if (typed.text != answer.ToString()) { Sound.Play(Sound.Kind.Wrong); Ask(Words.Say("grown.wrong") + " " + Words.Say("grown.ask")); return; }
                     passed = true;
-                    if (Unlock && !Save.Learning.unlocked) Offer(Words.Say(Save.Course.Key("unlock.text"))); else Settings();
+                    if (Photos) App.Kept();
+                    else if (Unlock && !Save.Learning.unlocked) Offer(Words.Say(Save.Course.Key("unlock.text"))); else Settings();
                 }, false, null, 70).GetComponent<RectTransform>().Pin(0.5f, 1, 250, 150, (column - 1) * 274, -440 - row * 170);
             }
         }
@@ -110,6 +115,7 @@ namespace Cubewise
             Card(Words.Say("settings.privacy"), 170);
             float down = 196;
             void Row(string text, Action pressed, bool main = false) { Ui.Button(body, text, pressed, main, null, 44).GetComponent<RectTransform>().Strip(down, 112); down += 126; }
+            Row(Words.Say("settings.policy"), () => Application.OpenURL(Policy));
             Row(Words.Say("settings.guide"), () => Guide());
             Row(Words.Say("setting", Words.Say("settings.sound"), Words.Say(Save.Progress.quiet ? "off" : "on")), () => { Save.Progress.quiet = !Save.Progress.quiet; Save.Write(); Settings(); });
             Row(Words.Say("setting", Words.Say("settings.feel"), Words.Say(Save.Progress.still ? "off" : "on")), () => { Save.Progress.still = !Save.Progress.still; Save.Write(); Settings(); });

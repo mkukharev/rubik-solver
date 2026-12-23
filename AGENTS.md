@@ -18,7 +18,8 @@ child sees it.
 - **iOS first**, then Android, from the one project.
 - Free, with one purchase that opens the rest: lessons 1 to 3 are free; lessons 4 to 10 are paid, behind a parental
   gate. "Solve my cube", the help with the child's own cube, is free for everyone (Maxim, 21 Dec 2026). No ads,
-  accounts, analytics or network use; progress stays on the device.
+  accounts, analytics or network use; progress stays on the device. The one way out of the app is the privacy policy,
+  in the grown-ups' settings, which the phone's browser opens: Apple wants it to be found in the app too.
 - **More than one cube** (Maxim, 21 Dec 2026): the 3x3 and the 2x2 now; a pyramid and a 4x4 may follow. Each is a course
   of its own (`Course`), as good as the 3x3's, with as many lessons as its method needs: never stretched or squeezed
   to ten. Each is bought on its own, and about a third of each is free (`Course.Free`: the 3x3's first three of ten,
@@ -147,8 +148,11 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
   (`CubeView.Ground`): a wide phone, an unfolded one and a tablet are where this went wrong.
 - Home is one path of lessons, with the next thing to do at the bottom, where a thumb is.
 - Paper is thrown for a go won alone (a handful) and a lesson finished (the page). Never pink.
-- The certificate can be kept as a picture with the phone's photos (`Keep`): the app only ever adds there, and the
-  phone asks first.
+- The certificate can be kept as a picture with the phone's photos (`Keep`): the app only ever adds there. The first
+  time the phone asks, which is a grown-up's to answer, so that time the sum comes first (`App.Photos`).
+- A phone is held upright. A tablet turns every way, and its window can be pulled to any shape (`App.Fit`): the same page
+  gets larger or smaller, and nothing a child was in the middle of is lost. In a window that isn't the whole screen the
+  page begins below the window's own three buttons (`Feel.Buttons`), which would otherwise lie over "back".
 - On the home path a lock is only on what a grown-up opens; a lesson not reached yet shows its number, faint.
 - The grown-ups' settings have "Helping your child" (`guide.*` in the text): which cube to get, how to help, what a
   cube that can't be solved means.
@@ -168,6 +172,9 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
   the app's files with a signature for nobody: a simulator shows black in place of an unsealed app's start screen.
 - `CUBEWISE_TEAM=<team id> scripts/iphone.sh <phone's id>`: puts a test build on a paired iPhone, over the air too,
   signed with what the Mac already has.
+- `CUBEWISE_TEAM=<team id> scripts/release.sh`: builds the app as a family gets it and checks it; nothing leaves the
+  Mac. With `upload` after it, and `CUBEWISE_KEY` and `CUBEWISE_ISSUER`, it goes to App Store Connect for TestFlight:
+  only what's committed is sent, and only when Maxim has said so.
 - `scripts/unity.sh All | BuildSimulator | BuildIphone | BuildAndroid`: one Unity command.
 - `scripts/shots.sh <simulator's id> phone 1320x2868` and `... tablet -`: takes the shops' pictures of the app, seven
   pages in each language, on an iPad simulator. `python3 store/check.py` checks the shops' texts against what they

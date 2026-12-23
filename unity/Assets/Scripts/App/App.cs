@@ -22,6 +22,7 @@ namespace Cubewise
         public static int Presses;
 
         RectTransform column, safe;
+        CanvasScaler scaler;
         Transform screen;
         Action again;
 
@@ -42,6 +43,8 @@ namespace Cubewise
         }
         Page page;
         Rect lastSafe;
+        int lastWide, lastTall;
+        float lastButtons;
         /* A development build with a file called shape in its folder, holding a screen's size as 1248x1972, shows the
            pages as that screen would, in the middle of this one: a wide phone, an unfolded one or a tablet, tried on
            whatever is at hand. */
@@ -56,8 +59,9 @@ namespace Cubewise
                 return new Rect((Screen.width - shape.x * fit) / 2, (Screen.height - shape.y * fit) / 2, shape.x * fit, shape.y * fit);
             }
         }
-        /* about what a fingertip covers, each way from its middle */
-        public static float Fingertip => (Shown.width + Shown.height) / 2 * 0.035f;
+        /* about what a fingertip covers, each way from its middle: 4 mm, whatever the size of the screen or the window.
+           Another screen's shape is tried as large as that screen is, so there it's a part of the shape. */
+        public static float Fingertip => shape == Vector2.zero && Screen.dpi > 0 ? Screen.dpi * 0.16f : (Shown.width + Shown.height) / 2 * 0.035f;
 
         void Awake()
         {
@@ -84,11 +88,9 @@ namespace Cubewise
 
             var canvas = new GameObject("canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvas.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080, 1920);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            if (shape != Vector2.zero) { scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize; scaler.scaleFactor = Mathf.Min(Shown.width / 1080, Shown.height / 1920); }
+            /* how large everything is follows the window (Fit) */
+            scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             new GameObject("events", typeof(EventSystem), typeof(StandaloneInputModule));
 
             screen = canvas.transform;
@@ -154,22 +156,27 @@ namespace Cubewise
             var light = Ui.Node(cover, "light").gameObject.AddComponent<RawImage>();
             light.texture = Resources.Load<Texture2D>(Ui.Night ? "Art/Night" : "Art/Day");
             light.raycastTarget = false;
-            /* the square picture covers the screen, whatever its shape, cut about its middle */
-            float wide = Shown.width, tall = Shown.height;
-            light.uvRect = wide < tall ? new Rect((1 - wide / tall) / 2, 0, wide / tall, 1) : new Rect(0, (1 - tall / wide) / 2, 1, tall / wide);
-            /* as wide as 86 hundredths of the screen but never taller than half of it, its middle 44 hundredths down */
-            float across = Mathf.Min(wide * 0.86f, tall * 0.5f);
-            Vector2 middle = new Vector2(Shown.center.x / Screen.width, (Shown.yMin + tall * 0.56f) / Screen.height), half = new Vector2(across / Screen.width, across / Screen.height) / 2;
             var cube = Ui.Node(cover, "cube").gameObject.AddComponent<RawImage>();
             cube.texture = Resources.Load<Texture2D>(Ui.Night ? "Art/CubeNight" : "Art/Cube");
             cube.raycastTarget = false;
-            cube.rectTransform.anchorMin = middle - half; cube.rectTransform.anchorMax = middle + half;
             var name = Ui.Label(cover, Words.Say("app.name"), 100, true);
-            float below = across * 0.44f / Screen.height, room = across * 0.08f / Screen.height;
-            name.rectTransform.anchorMin = new Vector2(0, middle.y - below - room); name.rectTransform.anchorMax = new Vector2(1, middle.y - below + room);
             name.enableAutoSizing = true; name.fontSizeMin = 10; name.fontSizeMax = 400;
             name.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             name.raycastTarget = false;
+            /* again in every frame: a tablet may be turned just now */
+            void Place()
+            {
+                /* the square picture covers the screen, whatever its shape, cut about its middle */
+                float wide = Shown.width, tall = Shown.height;
+                light.uvRect = wide < tall ? new Rect((1 - wide / tall) / 2, 0, wide / tall, 1) : new Rect(0, (1 - tall / wide) / 2, 1, tall / wide);
+                /* as wide as 86 hundredths of the screen but never taller than half of it, its middle 44 hundredths down */
+                float across = Mathf.Min(wide * 0.86f, tall * 0.5f);
+                Vector2 middle = new Vector2(Shown.center.x / Screen.width, (Shown.yMin + tall * 0.56f) / Screen.height), half = new Vector2(across / Screen.width, across / Screen.height) / 2;
+                cube.rectTransform.anchorMin = middle - half; cube.rectTransform.anchorMax = middle + half;
+                float below = across * 0.44f / Screen.height, room = across * 0.08f / Screen.height;
+                name.rectTransform.anchorMin = new Vector2(0, middle.y - below - room); name.rectTransform.anchorMax = new Vector2(1, middle.y - below + room);
+            }
+            Place();
 
             const float up = 0.35f, shown = 0.9f, away = 0.35f;
             void Lit(float much) { light.color = new Color(1, 1, 1, much); name.alpha = much; }
@@ -179,7 +186,7 @@ namespace Cubewise
             FirstDrawn();
             /* the first frames are slow ones: time is counted in frames that were seen, none longer than a twentieth */
             float since = 0;
-            bool Until(float when) { since += Mathf.Min(Time.unscaledDeltaTime, 0.05f); return since < when; }
+            bool Until(float when) { Place(); since += Mathf.Min(Time.unscaledDeltaTime, 0.05f); return since < when; }
             yield return null;
             while (!Motion.Calm && Until(up)) { Lit(Mathf.SmoothStep(0, 1, since / up)); yield return null; }
             Lit(1);
@@ -242,7 +249,7 @@ namespace Cubewise
 
         void Update()
         {
-            if (Screen.safeArea != lastSafe) Fit();
+            if (Screen.safeArea != lastSafe || Screen.width != lastWide || Screen.height != lastTall || Feel.Buttons != lastButtons) Fit();
             Shop.Look();
             /* the light behind drifts, slowly enough not to be watched */
             for (int index = 0; index < glows.Length && !Motion.Calm; index++)
@@ -273,10 +280,16 @@ namespace Cubewise
             }
         }
 
+        /* Fits the pages to the window, now and whenever it changes: a tablet is turned, and its window (or a Mac's) is
+           pulled to any shape. A page needs 1080 across and 1920 down, with never less than 1840 of that clear of the
+           clock, the home bar and the window's own buttons: everything is made as large as leaves it that. The page is
+           the same one at another size, so nothing a child was in the middle of is lost. */
         void Fit()
         {
-            lastSafe = Screen.safeArea;
+            lastSafe = Screen.safeArea; lastWide = Screen.width; lastTall = Screen.height; lastButtons = Feel.Buttons;
             var area = shape == Vector2.zero ? lastSafe : Shown;
+            if (shape == Vector2.zero) area.yMax = Mathf.Min(area.yMax, Screen.height - lastButtons);
+            scaler.scaleFactor = Mathf.Max(0.1f, Mathf.Min(Mathf.Min(Shown.width, area.width) / 1080, Shown.height / 1920, area.height / 1840));
             safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);
             safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
             safe.offsetMin = safe.offsetMax = Vector2.zero;
@@ -288,8 +301,12 @@ namespace Cubewise
         public static void Who() => Instance.Open<WhoPage>(null, Who);
         public static void Real() => Instance.Open<RealPage>(null, Real);
         public static void Grown(bool unlock) => Instance.Open<GrownPage>(opened => opened.Unlock = unlock, () => Grown(unlock));
+        /* the phone is about to ask whether a picture may go with its photos: a grown-up's to answer */
+        public static void Photos() => Instance.Open<GrownPage>(opened => opened.Photos = true, Photos);
         public static void Look() => Instance.Open<LookPage>(null, Look);
         public static void Done() => Instance.Open<DonePage>(null, Done);
+        /* a grown-up has said so (Photos): the certificate again, and its picture is kept */
+        public static void Kept() => Instance.Open<DonePage>(opened => opened.Keeps = true, Done);
 
         void Open<T>(Action<T> ready, Action same) where T : Page
         {

@@ -1,5 +1,6 @@
 // What the app asks of the iPhone itself: a tap that can be felt, and what its owner has set for motion and text size.
 #import <UIKit/UIKit.h>
+#import "UnityInterface.h"
 
 extern "C" {
 
@@ -31,6 +32,22 @@ bool CubewiseNight()
 float CubewiseTextSize()
 {
     return [[UIFontMetrics defaultMetrics] scaledValueForValue:100.0] / 100.0;
+}
+
+// How far down from the window's top its own buttons (close, make small, make large) reach, in the screen's dots: a
+// tablet shows them inside the app's window when that isn't the whole screen, over whatever the app has there. The safe
+// area doesn't count them. 0 where there are none: then both upper corners take the same room.
+float CubewiseWindowButtons()
+{
+    if (@available(iOS 26.0, *))
+    {
+        UIView* view = UnityGetGLView();
+        if (view == nil) return 0;
+        UIEdgeInsets beside = [view edgeInsetsForLayoutRegion:[UIViewLayoutRegion safeAreaLayoutRegionWithCornerAdaptation:UIViewLayoutRegionAdaptivityAxisHorizontal]];
+        UIEdgeInsets below = [view edgeInsetsForLayoutRegion:[UIViewLayoutRegion safeAreaLayoutRegionWithCornerAdaptation:UIViewLayoutRegionAdaptivityAxisVertical]];
+        return fabs(beside.left - beside.right) < 1 ? 0 : below.top * view.contentScaleFactor;
+    }
+    return 0;
 }
 
 }

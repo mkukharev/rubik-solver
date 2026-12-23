@@ -451,6 +451,7 @@ settings.reset = Apagar todo o progresso
 settings.sure = Apagar mesmo todo o progresso? Não dá para voltar atrás.
 settings.yes = Sim, apagar
 settings.privacy = O progresso fica guardado só neste dispositivo. O app não coleta nada.
+settings.policy = Política de privacidade
 on = Sim
 off = Não
 whole.turn = cubo

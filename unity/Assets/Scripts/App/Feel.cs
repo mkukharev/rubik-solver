@@ -15,12 +15,15 @@ namespace Cubewise
         [DllImport("__Internal")] static extern bool CubewiseSolid();
         [DllImport("__Internal")] static extern float CubewiseTextSize();
         [DllImport("__Internal")] static extern bool CubewiseNight();
+        [DllImport("__Internal")] static extern float CubewiseWindowButtons();
 
         public static void Play(Kind kind) { if (!App.Auto && !Save.Progress.still) CubewiseFeel((int)kind); }
         public static bool Night => CubewiseNight();
         public static bool Calm => CubewiseCalm();
         public static bool Solid => CubewiseSolid();
         public static float TextSize => CubewiseTextSize();
+        /* how far down a tablet window's own buttons reach, in the screen's dots; 0 where it has none */
+        public static float Buttons => CubewiseWindowButtons();
 #elif UNITY_ANDROID && !UNITY_EDITOR
         static AndroidJavaObject view;
 
@@ -74,12 +77,14 @@ namespace Cubewise
         }
         public static bool Solid => false;
         public static float TextSize => Setting("font_scale", 1);
+        public static float Buttons => 0;
 #else
         public static void Play(Kind kind) { }
         public static bool Night => false;
         public static bool Calm => false;
         public static bool Solid => false;
         public static float TextSize => 1;
+        public static float Buttons => 0;
 #endif
     }
 }

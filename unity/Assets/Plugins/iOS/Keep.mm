@@ -23,4 +23,10 @@ int CubewiseKept()
     return kept;
 }
 
+// 1 if the phone hasn't asked its owner yet, and would now
+int CubewiseKeepAsks()
+{
+    return [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly] == PHAuthorizationStatusNotDetermined ? 1 : 0;
+}
+
 }

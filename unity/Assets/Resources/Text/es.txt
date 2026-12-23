@@ -451,6 +451,7 @@ settings.reset = Borrar todo el progreso
 settings.sure = ¿Seguro que quieres borrar todo el progreso? No se puede deshacer.
 settings.yes = Sí, borrarlo
 settings.privacy = El progreso se guarda solo en este dispositivo. La app no recopila ningún dato.
+settings.policy = Política de privacidad
 on = Sí
 off = No
 whole.turn = cubo

@@ -12,6 +12,10 @@ namespace Cubewise
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void CubewiseKeepPicture(byte[] png, int length);
         [DllImport("__Internal")] static extern int CubewiseKept();
+        [DllImport("__Internal")] static extern int CubewiseKeepAsks();
+
+        /* whether the phone would ask its owner now: only the first time, and never again whatever they said */
+        public static bool Asks => CubewiseKeepAsks() == 1;
 
         public static IEnumerator Picture(byte[] png, Action<bool> done)
         {
@@ -21,6 +25,9 @@ namespace Cubewise
             done(CubewiseKept() == 1);
         }
 #elif UNITY_ANDROID && !UNITY_EDITOR
+        /* it lets an app add a picture of its own without asking anyone */
+        public static bool Asks => false;
+
         public static IEnumerator Picture(byte[] png, Action<bool> done)
         {
             bool worked = false;
@@ -54,6 +61,7 @@ namespace Cubewise
             yield break;
         }
 #else
+        public static bool Asks => false;
         public static IEnumerator Picture(byte[] png, Action<bool> done) { done(false); yield break; }
 #endif
     }

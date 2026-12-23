@@ -445,6 +445,7 @@ settings.reset = 모든 진도 지우기
 settings.sure = 모든 진도를 정말 지울까요? 되돌릴 수 없어요.
 settings.yes = 네, 지울게요
 settings.privacy = 진도는 이 기기에만 저장돼요. 앱은 아무것도 수집하지 않아요.
+settings.policy = 개인정보 처리방침
 on = 켬
 off = 끔
 whole.turn = 큐브

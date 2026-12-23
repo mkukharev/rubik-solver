@@ -60,3 +60,15 @@ Il cubo vero non riesce? Tocca i suoi colori
 Poi lo risolvono da soli
 Anche il 2x2, tutto angoli
 Il loro cubo, il loro stile
+
+# three
+Tutte le lezioni del 3x3
+
+# three about
+Apre le lezioni da 4 a 10, per sempre.
+
+# two
+Tutte le lezioni del 2x2
+
+# two about
+Apre le lezioni da 3 a 6, per sempre.

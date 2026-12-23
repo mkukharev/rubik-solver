@@ -195,7 +195,10 @@ namespace Cubewise.EditorTools
             settings.ApplyModifiedPropertiesWithoutUndo();
             PlayerSettings.companyName = "Redium";
             PlayerSettings.productName = "Daisy Cube";
-            PlayerSettings.bundleVersion = "0.1.0";
+            /* the shops' version, as it's written there. Apple's shop wants another build number with each upload: Xcode
+               counts on from the last by itself (scripts/release.sh). */
+            PlayerSettings.bundleVersion = "1.0";
+            PlayerSettings.iOS.buildNumber = "1";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SplashScreen.show = false;
@@ -209,7 +212,8 @@ namespace Cubewise.EditorTools
             }
             PlayerSettings.iOS.targetOSVersionString = "15.0";
             PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
-            PlayerSettings.iOS.requiresFullScreen = true;
+            /* a tablet's window takes any shape, and the pages with it (App.Fit) */
+            PlayerSettings.iOS.requiresFullScreen = false;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         }
@@ -224,6 +228,13 @@ namespace Cubewise.EditorTools
             var list = new UnityEditor.iOS.Xcode.PlistDocument();
             list.ReadFromFile(path + "/Info.plist");
             list.root.SetBoolean("CADisableMinimumFrameDurationOnPhone", true);
+            /* no encryption but the phone's own, in talking to Apple's shop: said here, it isn't asked at every upload */
+            list.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            /* a phone is held upright; a tablet any way it's put down */
+            list.root.values.Remove("UIRequiresFullScreen");
+            void Held(string name, params string[] ways) { var all = list.root.CreateArray(name); foreach (var way in ways) all.AddString("UIInterfaceOrientation" + way); }
+            Held("UISupportedInterfaceOrientations", "Portrait");
+            Held("UISupportedInterfaceOrientations~ipad", "Portrait", "PortraitUpsideDown", "LandscapeLeft", "LandscapeRight");
             string Why(string file) => Line(file, "photos.why");
             list.root.SetString("NSPhotoLibraryAddUsageDescription", Why(Kept + "/Text/en.txt"));
             /* the languages the app speaks, for the phone's settings and the shop's page */
@@ -435,7 +446,12 @@ namespace Cubewise.EditorTools
             All();
             PlayerSettings.iOS.sdkVersion = sdk;
             PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
+            /* the engine turns with the device wherever Info.plist lets it, which on a phone is nowhere (Smooth) */
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = true;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
             Build(BuildTarget.iOS, folder, options);
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
         }
 

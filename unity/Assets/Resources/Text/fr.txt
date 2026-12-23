@@ -457,6 +457,7 @@ settings.reset = Effacer tous les progrès
 settings.sure = Vraiment effacer tous les progrès ? Impossible de revenir en arrière.
 settings.yes = Oui, effacer
 settings.privacy = Les progrès restent uniquement sur cet appareil. Cette appli ne collecte rien.
+settings.policy = Politique de confidentialité
 on = Oui
 off = Non
 whole.turn = cube

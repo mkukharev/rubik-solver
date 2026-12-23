@@ -60,3 +60,15 @@ Am echten Würfel ratlos? Farben eintippen
 Dann lösen sie ihn allein
 Auch der 2x2, nur aus Ecken
 Ihr Würfel, ihr Stil
+
+# three
+Alle 3x3-Lektionen
+
+# three about
+Öffnet die 3x3-Lektionen 4 bis 10, für immer.
+
+# two
+Alle 2x2-Lektionen
+
+# two about
+Öffnet die 2x2-Lektionen 3 bis 6, für immer.

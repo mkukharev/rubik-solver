@@ -60,3 +60,15 @@ Cada paso explica su porqué
 Y luego lo resuelven sin ayuda
 También el 2x2, todo esquinas
 Su cubo, a su manera
+
+# three
+Todas las lecciones del 3x3
+
+# three about
+Abre las lecciones 4 a 10 para siempre.
+
+# two
+Todas las lecciones del 2x2
+
+# two about
+Abre las lecciones 3 a 6 para siempre.

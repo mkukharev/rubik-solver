@@ -445,6 +445,7 @@ settings.reset = 清除全部进度
 settings.sure = 确定要清除全部进度吗？清除后无法恢复。
 settings.yes = 确定清除
 settings.privacy = 进度只保存在这台设备上。本应用不收集任何信息。
+settings.policy = 隐私政策
 on = 开
 off = 关
 whole.turn = 整个

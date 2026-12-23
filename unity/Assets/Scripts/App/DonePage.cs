@@ -8,9 +8,13 @@ using UnityEngine.UI;
 namespace Cubewise
 {
     /* The end of the lessons: a certificate to show a grown-up, and what a child who can solve the cube might do next.
-       Nothing here leads out of the app or costs anything. */
+       Nothing here leads out of the app or costs anything. The first picture kept has the phone ask about its photos,
+       which is a grown-up's to answer: that one goes by the sum (App.Photos), and comes back here to be kept. */
     public sealed class DonePage : Page
     {
+        /* a grown-up has said so: the picture is kept as soon as the page is still */
+        public bool Keeps;
+
         public override void Build()
         {
             TopBar(Words.Say("done.title"), App.Home);
@@ -41,9 +45,10 @@ namespace Cubewise
 
             /* to show a grandparent, or to print: a picture of it with the phone's photos */
             Pressable keep = null;
-            keep = Ui.Button(Root, Words.Say("done.keep"), () => StartCoroutine(Keeping(paper, keep)), false, Shapes.Star, 42);
+            keep = Ui.Button(Root, Words.Say("done.keep"), () => { if (Keep.Asks) App.Photos(); else StartCoroutine(Keeping(paper, keep)); }, false, Shapes.Star, 42);
             keep.Icon.color = Ui.Gold;
             keep.GetComponent<RectTransform>().Strip(996, 112, true, 200);
+            if (Keeps) StartCoroutine(Keeping(paper, keep, 1.2f));
 
             Ui.Label(Root, Words.Say("done.next"), 46, true, TextAlignmentOptions.Left).rectTransform.Strip(1132, 64, true, 64);
             float down = 1204;
@@ -81,9 +86,10 @@ namespace Cubewise
         }
 
         /* The certificate as it is on the screen, with a little of the page round it, goes to the phone's photos. */
-        IEnumerator Keeping(RectTransform paper, Pressable key)
+        IEnumerator Keeping(RectTransform paper, Pressable key, float wait = 0)
         {
             key.Off = true;
+            if (wait > 0) yield return new WaitForSecondsRealtime(wait);
             yield return new WaitForEndOfFrame();
             var corners = new Vector3[4];
             paper.GetWorldCorners(corners);

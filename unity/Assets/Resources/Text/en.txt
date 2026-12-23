@@ -455,6 +455,7 @@ settings.reset = Forget all progress
 settings.sure = Really forget all progress? This can't be taken back.
 settings.yes = Yes, forget it
 settings.privacy = Progress is kept on this device only. The app collects nothing.
+settings.policy = Privacy policy
 on = On
 off = Off
 whole.turn = cube

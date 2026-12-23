@@ -451,6 +451,7 @@ settings.reset = Ganzen Fortschritt löschen
 settings.sure = Wirklich den ganzen Fortschritt löschen? Das lässt sich nicht zurücknehmen.
 settings.yes = Ja, löschen
 settings.privacy = Der Fortschritt bleibt nur auf diesem Gerät. Die App sammelt nichts.
+settings.policy = Datenschutzerklärung
 on = An
 off = Aus
 whole.turn = ganz

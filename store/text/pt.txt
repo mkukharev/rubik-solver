@@ -60,3 +60,15 @@ Travou no cubo de verdade? Toque nas cores
 Depois, resolvem o cubo sem ajuda
 O 2x2 também, só de cantos
 Seu cubo, do seu jeito
+
+# three
+Todas as lições do 3x3
+
+# three about
+Abre as lições 4 a 10, para sempre.
+
+# two
+Todas as lições do 2x2
+
+# two about
+Abre as lições 3 a 6, para sempre.

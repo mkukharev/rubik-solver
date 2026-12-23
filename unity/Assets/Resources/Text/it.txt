@@ -451,6 +451,7 @@ settings.reset = Cancella tutti i progressi
 settings.sure = Cancellare davvero tutti i progressi? Non si può tornare indietro.
 settings.yes = Sì, cancella
 settings.privacy = I progressi restano solo su questo dispositivo. L’app non raccoglie nulla.
+settings.policy = Informativa sulla privacy
 on = Sì
 off = No
 whole.turn = cubo

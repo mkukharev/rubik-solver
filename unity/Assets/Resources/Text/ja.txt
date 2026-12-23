@@ -445,6 +445,7 @@ settings.reset = 記録をすべて消す
 settings.sure = これまでの記録をすべて消しますか？ この操作は取り消せません。
 settings.yes = はい、消します
 settings.privacy = 記録はこの端末の中だけに保存されます。このアプリは何の情報も集めません。
+settings.policy = プライバシーポリシー
 on = オン
 off = オフ
 whole.turn = キューブ

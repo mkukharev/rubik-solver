@@ -60,3 +60,15 @@ Stuck on a real cube? Tap in its colours
 Then they solve it alone
 The 2x2 too, all corners
 Their cube, their way
+
+# three
+All the 3x3 lessons
+
+# three about
+Opens lessons 4 to 10 of the 3x3, for good.
+
+# two
+All the 2x2 lessons
+
+# two about
+Opens lessons 3 to 6 of the 2x2, for good.

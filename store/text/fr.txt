@@ -60,3 +60,15 @@ Un vrai cube qui coince ? Entrez ses couleurs
 Puis ils le résolvent sans aide
 Le 2x2 aussi, rien que des coins
 Leur cube, leur style
+
+# three
+Toutes les leçons du 3x3
+
+# three about
+Ouvre les leçons 4 à 10, pour toujours.
+
+# two
+Toutes les leçons du 2x2
+
+# two about
+Ouvre les leçons 3 à 6, pour toujours.

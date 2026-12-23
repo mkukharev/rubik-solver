@@ -1,7 +1,8 @@
 # The shops' files
 
-What the App Store and Google Play ask for, ready to be put in. Written 21 Dec 2026. Nothing has been sent to either
-shop; nothing here needed a picture generator.
+What the App Store and Google Play ask for, ready to be put in. Written 21 Dec 2026; nothing here needed a picture
+generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0) was filled in with the texts and pictures in all
+eleven languages, and both purchases with their names. Nothing has been submitted, and Google has nothing yet.
 
 ## What is here
 
@@ -35,6 +36,8 @@ changed: `scripts/ios.sh`, `scripts/shots.sh <simulator> phone 1320x2868`, `scri
 | `description` | Description | Full description | 4000 |
 | `notes` | What's New | Release notes | |
 | `captions` | on the pictures | on the pictures | |
+| `three`, `two` | each cube's purchase: its display name | | 30 |
+| `three about`, `two about` | and its description | | 45 |
 
 `name` is the app's own name in that language (`app.name` in the app's text); the check fails if they differ.
 
@@ -70,11 +73,12 @@ To be checked against the form as it is on the day; these follow from what the a
 - **Age rating**: every question "None" or "No" (no violence, no chat, no web access, no gambling, no user content,
   no contests). That gives the lowest rating.
 - **App privacy ("nutrition label")**: "Data Not Collected".
-- **Uses encryption**: no (the app makes no network connection).
+- **Uses encryption**: only the phone's own, in talking to Apple's shop, which is exempt. The build says so itself
+  (`ITSAppUsesNonExemptEncryption`), so it isn't asked at each upload.
 - **Advertising identifier**: not used.
 - **Sign-in for review**: none needed. Notes for the reviewer: the grown-ups' page is behind a sum; each cube's
   lessons are opened by its own in-app purchase, chosen with the cube on the home page; "Keep a picture" on the
-  certificate is the only thing that asks a permission (to add to Photos).
+  certificate is the only thing that asks a permission (to add to Photos), and it's behind the same sum.
 - **In-app purchases**: two, both non-consumable, one a cube, with these product IDs (the app asks for exactly these,
   `Shop.Id`): `nz.co.redium.daisycube.three`, "All the 3×3 lessons" (lessons 4 to 10), and
   `nz.co.redium.daisycube.two`, "All the 2×2 lessons" (lessons 3 to 6). Family Sharing on: one purchase for the
@@ -98,18 +102,19 @@ To be checked against the form as it is on the day; these follow from what the a
 
 ## Not ready, and what only you can do
 
-- **The purchases are built but not tried with the real shops.** The app asks Apple's shop (`Shop.swift`, StoreKit 2)
+- **The purchases are built, but nothing has been bought from the real shops yet.** The app asks Apple's shop (`Shop.swift`, StoreKit 2)
   and Google Play (`Shop.java`, Play Billing) itself, with no package in between that could send anything elsewhere.
-  Run from Xcode, it sells from `Daisy Cube.storekit` at made-up prices, which is how it was tried. Against the real
-  shops it needs the products above, a Sandbox tester on the iPhone and a license tester on Android. A test build
+  Run from Xcode, it sells from `Daisy Cube.storekit` at made-up prices, which is how buying was tried. Apple's shop has
+  both products ready to submit, and already gives the app their real prices (23 Dec 2026, on a simulator). To buy one
+  there it needs a Sandbox tester on the iPhone, and Google's shop its products and a license tester. A test build
   whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
-- **No release build exists.** The pictures were taken from a development build (they show nothing that a release
-  build wouldn't). Android has no signing key or bundle yet.
+- **No build is in either shop yet.** `scripts/release.sh` makes the iPhone's and iPad's, checks it and, when asked,
+  sends it. The pictures were taken from a development build (they show nothing that a release build wouldn't).
+  Android has no signing key or bundle yet.
 - **The Android test build asks for internet access.** Unity adds that to development builds for its own debugger.
   A release build must be checked to have no such permission, or "works with no internet" and "collects nothing"
   will be doubted by Google's own scan.
-- **The app's pages aren't live yet.** Redium's new site has them at fixed addresses (22 Dec 2026), but it isn't
-  deployed: open each before submitting. Privacy: https://redium.co.nz/daisycube/privacy/ (`privacy.md`, the same
+- **The app's pages are live** (looked at on 22 Dec 2026), in English only. Privacy: https://redium.co.nz/daisycube/privacy/ (`privacy.md`, the same
   words). Support: https://redium.co.nz/daisycube/support/. About the app: https://redium.co.nz/daisycube/. Terms:
   https://redium.co.nz/daisycube/terms/, a draft nobody has reviewed: until it is, Apple's standard licence is the
   one to use. The support email for both shops is support@redium.co.nz; check the mailbox exists. The policy names
