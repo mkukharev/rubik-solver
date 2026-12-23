@@ -279,6 +279,8 @@ namespace Cubewise
             float come = Mathf.Clamp01(time / 0.35f), press = Mathf.Clamp01((time - 0.35f) / 0.4f), slid = Mathf.SmoothStep(0, 1, Mathf.Clamp01((time - 0.75f) / 1f)),
                 lift = Mathf.Clamp01((time - 1.85f) / 0.3f), gone = Mathf.Clamp01((time - 2.6f) / 0.4f);
             if (Motion.Calm) { come = press = 1; slid = lift = gone = 0; }
+            /* till it has lifted; the line it leaves only fades */
+            else if (lift < 1) Motion.Quick();
             var at = Vector3.Lerp(slideFrom, slideTo, slid);
             CubeMeshes.Line(lineEdge, slideFrom, Motion.Calm ? slideTo : at, slideUp, 0.05f);
             CubeMeshes.Line(lineFace, slideFrom, Motion.Calm ? slideTo : at, slideUp, 0);
@@ -380,6 +382,7 @@ namespace Cubewise
                 float left = 1 - time / seconds;
                 var turned = Quaternion.AngleAxis(angle * (1 - 1.9f * left * left * left + 0.9f * left * left), axis);
                 foreach (var piece in moving) { piece.Value.localPosition = turned * CubeMeshes.ToUnity(piece.Key, built); piece.Value.localRotation = turned; }
+                Motion.Quick();
                 yield return null;
             }
             StopTurning();
@@ -403,6 +406,7 @@ namespace Cubewise
 
         void LateUpdate()
         {
+            float yaw = Yaw, pitch = Pitch;
             if (Spinning) { Yaw += Time.deltaTime * 16; Pitch = 26 * Mathf.Sin(Time.time * 0.45f + 1); }
             else if (!dragging && !Loose)
             {
@@ -416,6 +420,8 @@ namespace Cubewise
                 Yaw = Mathf.Lerp(Yaw, goalYaw.Value, part); Pitch = Mathf.Lerp(Pitch, goalPitch.Value, part);
             }
             Aim();
+            /* faster than it ever goes round by itself */
+            if (shaking > 0 || Mathf.Abs(Yaw - yaw) + Mathf.Abs(Pitch - pitch) > 30 * Time.deltaTime) Motion.Quick();
 
             shaking = Mathf.Max(0, shaking - Time.deltaTime);
             cube.localRotation = Quaternion.Euler(0, Mathf.Sin(shaking * 40) * shaking * 18, 0);

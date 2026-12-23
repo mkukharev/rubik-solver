@@ -109,7 +109,8 @@ open for everyone, paid or not.
   app (`Alphabet`, `Letters`): Noto Sans, cut to the letters that language's text uses, so a translation that gains a
   letter needs `scripts/fonts.py` run again (tested). The phone's own font isn't used: an iPhone's Chinese one can't
   be drawn by anything but Apple's programs. Greek, Arabic, Hebrew, Hindi and Thai can't be written at all yet.
-- `unity/Assets/Editor/Setup.cs`: makes the scene, materials, fonts and icon, and builds.
+- `unity/Assets/Editor/Setup.cs`: makes the scene, materials, fonts and icon, and builds. It also keeps the engine from
+  starting the phone's motion sensors (`Setup.Still`), which nothing here reads: on a Mac they took nearly two cores.
 - `store`: what the App Store and Google Play ask for: the texts in every language (`store/text`), the privacy policy,
   the proposed answers to the shops' forms and what is still missing (`store/README.md`). The pictures are made, not
   kept.
@@ -139,6 +140,11 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
 - The cube is a toy under studio lamps (`Toy.shader`): its colours stay true, the shine and its shadow make it a thing.
 - Things move on springs (`Motion`), and a finger feels what it did (`Feel`): a key, a side clicking home. A mistake is
   never felt. With the phone's "reduce motion" on, nothing travels or bounces.
+- A page nobody touches is drawn 30 times a second, not 60 or 120: only slow things move on it, about a dot at a time.
+  Whatever moves faster says so in every frame it does (`Motion.Quick`; anything on a spring does by itself), and a
+  finger brings every frame back at once. Something new that moves fast and doesn't say so looks like a slideshow.
+- A list is a `Scroller`, not the engine's own `ScrollRect`: under a finger they're the same, but a wheel or a trackpad
+  (an iPad's, or a Mac's running the iPad's app) makes the engine's jump, and this one glide.
 - A turn the child is to make with their own finger is shown by a finger: it presses where to press and slides the way to
   slide, and the line it leaves is the arrow (`CubeView.Arrow`, `Turn.Slide`). A finger doing the same nearby is enough.
   Where the turn is made on a real cube (`CubeView.Finger` off), an arrow goes round the side as before.

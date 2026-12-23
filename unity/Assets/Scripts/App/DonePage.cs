@@ -90,6 +90,9 @@ namespace Cubewise
         {
             key.Off = true;
             if (wait > 0) yield return new WaitForSecondsRealtime(wait);
+            /* a page nobody touches isn't drawn in every frame: this one has to be */
+            Motion.Quick();
+            yield return null;
             yield return new WaitForEndOfFrame();
             var corners = new Vector3[4];
             paper.GetWorldCorners(corners);

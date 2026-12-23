@@ -134,6 +134,7 @@ namespace Cubewise
 
         IEnumerator Drawn()
         {
+            Motion.Quick();
             yield return new WaitForEndOfFrame();
             FirstDrawn();
         }
@@ -182,11 +183,12 @@ namespace Cubewise
             void Lit(float much) { light.color = new Color(1, 1, 1, much); name.alpha = much; }
             Lit(Motion.Calm ? 1 : 0);
             /* an iPhone keeps its start screen over the app until this has been drawn once (First.mm) */
+            Motion.Quick();
             yield return new WaitForEndOfFrame();
             FirstDrawn();
             /* the first frames are slow ones: time is counted in frames that were seen, none longer than a twentieth */
             float since = 0;
-            bool Until(float when) { Place(); since += Mathf.Min(Time.unscaledDeltaTime, 0.05f); return since < when; }
+            bool Until(float when) { Motion.Quick(); Place(); since += Mathf.Min(Time.unscaledDeltaTime, 0.05f); return since < when; }
             yield return null;
             while (!Motion.Calm && Until(up)) { Lit(Mathf.SmoothStep(0, 1, since / up)); yield return null; }
             Lit(1);
@@ -249,10 +251,14 @@ namespace Cubewise
 
         void Update()
         {
-            if (Screen.safeArea != lastSafe || Screen.width != lastWide || Screen.height != lastTall || Feel.Buttons != lastButtons) Fit();
+            /* a finger is down; and the self-play and the tour look at each page as it's drawn */
+            if (Input.touchCount > 0 || Input.GetMouseButton(0) || Auto || Tour) Motion.Quick();
+            else Motion.Rest();
+            /* a window being pulled is drawn at every size it has on the way */
+            if (Screen.safeArea != lastSafe || Screen.width != lastWide || Screen.height != lastTall || Feel.Buttons != lastButtons) { Motion.Quick(); Fit(); }
             Shop.Look();
             /* the light behind drifts, slowly enough not to be watched */
-            for (int index = 0; index < glows.Length && !Motion.Calm; index++)
+            for (int index = 0; index < glows.Length && !Motion.Calm && Motion.Seen; index++)
                 glows[index].anchoredPosition = glowHomes[index] + new Vector2(Mathf.Sin(Time.time * 0.11f + index * 2.1f), Mathf.Cos(Time.time * 0.07f + index * 1.3f)) * 90;
         }
 
@@ -377,6 +383,7 @@ namespace Cubewise
                     bits[index].localScale = new Vector3(1, Mathf.Cos(time * flip[index]), 1);
                 }
                 group.alpha = Mathf.Clamp01((lasts - time) * 3);
+                Motion.Quick();
                 yield return null;
             }
             Destroy(holder.gameObject);

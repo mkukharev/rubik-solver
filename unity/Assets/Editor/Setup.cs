@@ -205,6 +205,8 @@ namespace Cubewise.EditorTools
             PlayerSettings.SplashScreen.showUnityLogo = false;
             PlayerSettings.SplashScreen.backgroundColor = Paper;
             PlayerSettings.stripEngineCode = true;
+            /* the app never asks which way it's tilted; an iPhone's app needs more than this to leave it alone (Still) */
+            PlayerSettings.accelerometerFrequency = 0;
             foreach (var target in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android })
             {
                 PlayerSettings.SetApplicationIdentifier(target, Identifier);
@@ -271,6 +273,20 @@ namespace Cubewise.EditorTools
 #endif
 
 #if UNITY_IOS
+        /* The engine gets hold of the phone's motion sensors at the start even when it's told to read none. A Mac running
+           the iPad's app has no such sensors and makes them up from then on, as fast as it can: that took nearly two of
+           its cores, all the time. So where none is to be read, the engine doesn't get hold of them. */
+        [UnityEditor.Callbacks.PostProcessBuild(5)]
+        public static void Still(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS) return;
+            const string start = "extern \"C\" void UnityCoreMotionStart()\n{\n", none = "    if (UnityGetAccelerometerFrequency() <= 0 && !gEnableGyroscope) return; // Setup.Still\n";
+            string file = path + "/Classes/iPhone_Sensors.mm", text = File.ReadAllText(file);
+            if (text.Contains(none)) return;
+            if (!text.Contains(start)) throw new BuildFailedException("The engine starts the motion sensors somewhere else now: see Setup.Still");
+            File.WriteAllText(file, text.Replace(start, start + none));
+        }
+
         /* An iPhone's first moment: the cube on the page's own colour, by day or by night as the phone is, exactly where
            the loading page (App.Loading) then has it, so nothing jumps. And the icon's night and tinted forms, which the
            phone picks between itself. Both are written over what Unity made: it has no setting for either. */

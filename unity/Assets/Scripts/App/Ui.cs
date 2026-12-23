@@ -199,6 +199,60 @@ namespace Cubewise
         }
     }
 
+    /* A list longer than its window. A finger drags it, lets it run and pulls it past its ends as ever. A wheel, or two
+       fingers on a trackpad, only say how much further, in steps: many small ones or a few big ones. The list glides
+       after them all in one movement, and stops where it ends. A finger that lands on it has it at once. With motion
+       reduced it doesn't glide: it's there. */
+    public sealed class Scroller : ScrollRect
+    {
+        Sprung glide;
+        float goal;
+        bool gliding, held;
+
+        /* how far up its content can go: it hangs from the top of the window */
+        float End => Mathf.Max(0, content.rect.height - viewport.rect.height);
+
+        public override void OnScroll(PointerEventData pointer)
+        {
+            if (held) return;
+            /* A phone's own numbers for a wheel have up and down first, where across is looked for, and the other way
+               round: whichever is bigger is meant, as in every list of the engine's. */
+            Vector2 sent = pointer.scrollDelta;
+            float further = (Mathf.Abs(sent.x) > Mathf.Abs(sent.y) ? sent.x : -sent.y) * scrollSensitivity;
+            if (further == 0) return;
+            Motion.Quick();
+            if (!gliding)
+            {
+                /* on from where it is, and as fast as it was still running */
+                goal = content.anchoredPosition.y;
+                glide = new Sprung(goal, 0.3f, 0) { Speed = velocity.y };
+                gliding = true;
+            }
+            StopMovement();
+            goal = Mathf.Clamp(goal + further, 0, End);
+        }
+
+        public override void OnInitializePotentialDrag(PointerEventData pointer) { gliding = false; base.OnInitializePotentialDrag(pointer); }
+        public override void OnBeginDrag(PointerEventData pointer) { gliding = false; held = true; base.OnBeginDrag(pointer); }
+        public override void OnEndDrag(PointerEventData pointer) { held = false; base.OnEndDrag(pointer); }
+
+        protected override void LateUpdate()
+        {
+            if (gliding)
+            {
+                /* pulled past an end by a finger just before, it comes back, but it never goes further out */
+                float from = content.anchoredPosition.y;
+                glide.At = from;
+                float at = Motion.Calm ? goal : Mathf.Clamp(glide.Towards(goal, Time.unscaledDeltaTime), Mathf.Min(0, from), Mathf.Max(End, from));
+                if (Mathf.Abs(goal - at) < 0.25f && Mathf.Abs(glide.Speed) < 10 || Motion.Calm) { at = goal; gliding = false; }
+                content.anchoredPosition = new Vector2(content.anchoredPosition.x, at);
+            }
+            /* running on after a finger let go of it, or springing back */
+            else if (Mathf.Abs(velocity.y) > 60) Motion.Quick();
+            base.LateUpdate();
+        }
+    }
+
     /* What a finger presses. A key sinks onto its edge and springs back up; a round of glass gives a little. Either way
        the finger feels it the moment it lands. */
     public sealed class Pressable : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler

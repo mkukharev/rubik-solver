@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Cubewise
 {
@@ -12,6 +13,30 @@ namespace Cubewise
     {
         /* asked of the phone once, at the start */
         public static bool Calm;
+
+        /* How often the page is drawn, which is nearly all the work the app does. On a page nobody touches only slow
+           things move: a cube going round, light drifting, a ring spreading. Thirty times a second they go about a dot at
+           a time, and drawing them oftener shows nobody more. So that's all they get, until something moves fast and says
+           so here, in every frame it does (Quick), or a finger is down: from that very frame each one is drawn again.
+           Only drawing is left out: touches are looked for in every frame, so none is ever late. */
+        const float slow = 30, after = 0.4f;
+        static float until;
+
+        public static void Quick()
+        {
+            until = Time.unscaledTime + after;
+            OnDemandRendering.renderFrameInterval = 1;
+        }
+
+        /* Whether this frame is one that's drawn. What moves slowly on a page waits for one: moved in between, nobody sees
+           it, and the page is laid out again each time. */
+        public static bool Seen => OnDemandRendering.willCurrentFrameRender;
+
+        /* asked once a frame, before anything in it has moved: every how many frames is one drawn */
+        public static void Rest()
+        {
+            if (Time.unscaledTime >= until) OnDemandRendering.renderFrameInterval = Mathf.Max(1, Mathf.RoundToInt(1 / (slow * Time.smoothDeltaTime)));
+        }
 
         /* from 0 to 1 on a spring; "set" may be given more than 1 on the way if it bounces */
         public static Coroutine Spring(MonoBehaviour host, float seconds, float bounce, Action<float> set, float wait = 0, Action then = null) =>
@@ -38,6 +63,7 @@ namespace Cubewise
                     left -= step;
                 }
                 if (Mathf.Abs(1 - at) < 0.001f && Mathf.Abs(speed) < 0.01f) break;
+                Quick();
                 set(at);
                 yield return null;
             }
@@ -84,6 +110,7 @@ namespace Cubewise
 
         public float Towards(float goal, float passed)
         {
+            Motion.Quick();
             passed = Mathf.Min(passed, 0.05f);
             while (passed > 0)
             {
