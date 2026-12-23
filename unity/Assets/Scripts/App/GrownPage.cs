@@ -19,6 +19,10 @@ namespace Cubewise
         public int Part;
         static bool passed;
         RectTransform body;
+        /* while the course is for sale: the key with its price, or the dots that say the shop is being asked */
+        Pressable buy;
+        RectTransform dots;
+        float looked;
 
         public override void Build()
         {
@@ -91,21 +95,60 @@ namespace Cubewise
             title.enableAutoSizing = true; title.fontSizeMin = 40; title.fontSizeMax = 60;
             /* how far the child has come, for the grown-up deciding */
             Ui.Label(body, Words.Say("home.done", Save.Learning.DoneCount, course.Count), 40, false, TextAlignmentOptions.Center, Ui.Faint).rectTransform.Strip(88, 54);
-            Card(text, 400).transform.parent.GetComponent<RectTransform>().Strip(160, 400);
+            var card = Card(text, 400);
+            card.transform.parent.GetComponent<RectTransform>().Strip(160, 400);
             if (Save.Learning.unlocked)
             {
                 Ui.Button(body, Words.Say("ok"), App.Home, true).GetComponent<RectTransform>().Strip(600, 140);
                 return;
             }
-            /* the page may have been left while the shop's sheet was up */
-            Action<Shop.Answer> finished = answer =>
+            if (Shop.Busy)
             {
-                if (this == null) return;
-                Offer(Words.Say(answer == Shop.Answer.Bought ? course.Key("unlock.thanks") : answer == Shop.Answer.NotBought ? course.Key("unlock.text")
-                    : answer == Shop.Answer.Waiting ? "unlock.waiting" : answer == Shop.Answer.Nothing ? "unlock.nothing" : "unlock.none"));
-            };
-            Ui.Button(body, Words.Say("unlock.buy", Shop.Price(course)).Trim(), () => Shop.Buy(course, finished), true).GetComponent<RectTransform>().Strip(600, 140);
-            Ui.Button(body, Words.Say("unlock.restore"), () => Shop.Restore(course, finished)).GetComponent<RectTransform>().Strip(760, 130);
+                /* nothing to press until the shop has answered */
+                card.text = Words.Say("unlock.asking");
+                dots = Ui.Node(body, "dots").Strip(600, 140);
+                for (int index = -1; index <= 1; index++) Ui.Picture(dots, "dot", Shapes.Disc, Ui.Ink).rectTransform.Pin(0.5f, 0.5f, 30, 30, index * 62);
+                Beat();
+                return;
+            }
+            Shop.Start();
+            buy = Ui.Button(body, Sale(course), () => { Shop.Buy(course); Answered(); }, true);
+            buy.GetComponent<RectTransform>().Strip(600, 140);
+            Ui.Button(body, Words.Say("unlock.restore"), () => { Shop.Restore(course); Answered(); }).GetComponent<RectTransform>().Strip(760, 130);
+        }
+
+        static string Sale(Course course) => Words.Say("unlock.buy", Shop.Price(course)).Trim();
+
+        /* What the shop said, or that it's still being asked. The page may have been left and opened again meanwhile, for
+           the other cube too, which the answer isn't about. */
+        void Answered()
+        {
+            var course = Save.Course;
+            var answer = Shop.Asked == course ? Shop.Last : Shop.Answer.NotBought;
+            Offer(Words.Say(Save.Learning.unlocked ? course.Key("unlock.thanks") : answer == Shop.Answer.Waiting ? "unlock.waiting"
+                : answer == Shop.Answer.Nothing ? "unlock.nothing" : answer == Shop.Answer.Failed ? "unlock.none" : course.Key("unlock.text")));
+        }
+
+        /* the three dots come forward one after another, slowly enough for a page at rest */
+        void Beat()
+        {
+            for (int index = 0; index < dots.childCount; index++)
+            {
+                float part = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f - index * 0.9f);
+                dots.GetChild(index).GetComponent<UnityEngine.UI.Image>().color = Color.Lerp(Ui.Faint, Ui.Ink, part);
+                if (!Motion.Calm) dots.GetChild(index).localScale = Vector3.one * (0.75f + 0.35f * part);
+            }
+        }
+
+        void Update()
+        {
+            if (dots) { if (!Shop.Busy) Answered(); else if (Motion.Seen) Beat(); }
+            if (!buy || Time.unscaledTime < looked + 0.25f) return;
+            looked = Time.unscaledTime;
+            /* bought on another device, or approved, while the page is open; and a price that comes or changes meanwhile */
+            if (Save.Learning.unlocked) { Answered(); return; }
+            string sale = Sale(Save.Course);
+            if (buy.Label.text != sale) buy.Label.text = sale;
         }
 
         void Settings()

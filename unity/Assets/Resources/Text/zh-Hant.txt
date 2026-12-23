@@ -391,6 +391,7 @@ unlock.title = 開啟全部課程
 unlock.text = 前三課免費。只要購買一次，就能永久開啟其餘七課。沒有廣告，不必註冊帳號，孩子的任何資料都不會離開這台裝置。
 unlock.buy = 以{0}解鎖
 unlock.restore = 我之前買過
+unlock.asking = 正在連接商店。可能需要一點時間。
 unlock.none = 現在連不上商店。請稍後再試。
 unlock.waiting = 購買還沒有完成：可能在等待核准或付款。一完成，課程就會打開。
 unlock.nothing = 沒有找到這些課程以前的購買紀錄。需要使用當初購買時的同一個帳號。

@@ -391,6 +391,7 @@ unlock.title = 解锁全部课程
 unlock.text = 前三课免费。一次购买，永久解锁另外七课。没有广告，不用注册账号，孩子的任何信息都不会离开这台设备。
 unlock.buy = 解锁 {0}
 unlock.restore = 我以前买过
+unlock.asking = 正在连接商店。可能需要一点时间。
 unlock.none = 现在连不上商店。请稍后再试。
 unlock.waiting = 购买还没有完成：可能在等待批准或付款。一完成，课程就会打开。
 unlock.nothing = 没有找到这些课程以前的购买记录。需要使用当初购买时的同一个账号。

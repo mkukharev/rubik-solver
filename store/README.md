@@ -111,6 +111,10 @@ To be checked against the form as it is on the day; these follow from what the a
 - **Apple has the first build** (1.0, build 1, sent on 23 Dec 2026 with `scripts/release.sh upload`), for TestFlight;
   it isn't submitted. The pictures were taken from a development build (they show nothing that a release build
   wouldn't). Android has no signing key or bundle yet.
+- **What TestFlight shows differently** (seen on Maxim's iPhone, 23 Dec 2026): the app's key said $2.99, the US price,
+  and Apple's sheet $4.99, New Zealand's for the same purchase. Others report the same of TestFlight and say the
+  released app isn't so; Apple hasn't said. Look at the price on the key once the app is out. Apple's sheet also
+  had an empty square for the icon: at Apple, version 1.0 has no build put to it yet, which others found to be why.
 - **The Android test build asks for internet access.** Unity adds that to development builds for its own debugger.
   A release build must be checked to have no such permission, or "works with no internet" and "collects nothing"
   will be doubted by Google's own scan.

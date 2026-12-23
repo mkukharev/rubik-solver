@@ -13,31 +13,56 @@ final class CubewiseShop {
     var state: Int32 = 0
     // goes up whenever what's owned may have changed, also with nothing asked: an approval, a refund, another device
     var changed: Int32 = 0
-    var listening: Task<Void, Never>?
+    var listening: [Task<Void, Never>] = []
+    var wanted: [String] = []
+    // The shop is asked one thing at a time, and a purchase waits for what was asked before it: with prices asked for in
+    // the middle of one, purchases twice hung for good in Apple's test shop. Why was never found.
+    var asking: Task<Void, Never>?
 
     func locked<T>(_ work: () -> T) -> T { lock.lock(); defer { lock.unlock() }; return work() }
 
     func ask(_ ids: [String]) {
-        if listening == nil {
-            listening = Task.detached {
-                for await result in Transaction.updates { await self.take(result) }
-            }
+        locked { wanted = ids }
+        if listening.isEmpty {
+            listening = [
+                Task.detached { for await result in Transaction.updates { await self.take(result) } },
+                // another account's country has other prices
+                Task.detached { for await _ in Storefront.updates { self.ask() } }
+            ]
         }
-        Task {
-            if let found = try? await Product.products(for: ids) {
-                locked { for product in found { products[product.id] = product } }
-            }
-            await mine()
+        ask()
+    }
+
+    // while something is being bought, nothing: the page asks again when that's over
+    func ask() {
+        locked {
+            if state == 1 { return }
+            let before = asking
+            asking = Task { await before?.value; await mine(); await prices() }
         }
     }
 
-    // every course this account has bought, and not had refunded
+    func prices() async {
+        guard let found = try? await Product.products(for: locked { wanted }) else { return }
+        locked { for product in found { products[product.id] = product } }
+    }
+
+    // every course this account has bought, and not had refunded; looked at again if something was bought meanwhile
     func mine() async {
-        var found = Set<String>()
-        for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result, transaction.revocationDate == nil { found.insert(transaction.productID) }
+        var settled = false
+        while !settled {
+            let before = locked { changed }
+            var found = Set<String>()
+            for await result in Transaction.currentEntitlements {
+                if case .verified(let transaction) = result, transaction.revocationDate == nil { found.insert(transaction.productID) }
+            }
+            settled = locked {
+                if changed != before { return false }
+                owned = found
+                changed += 1
+                return true
+            }
         }
-        locked { owned = found; changed += 1 }
     }
 
     func take(_ result: VerificationResult<Transaction>) async {
@@ -50,8 +75,9 @@ final class CubewiseShop {
     }
 
     func buy(_ id: String) {
-        locked { state = 1 }
+        let before = locked { state = 1; return asking }
         Task {
+            await before?.value
             var product = locked { products[id] }
             if product == nil { product = try? await Product.products(for: [id]).first }
             guard let product else { locked { state = 4 }; return }
@@ -72,8 +98,9 @@ final class CubewiseShop {
 
     // asks Apple for this account's purchases again; it may ask the grown-up to sign in
     func restore() {
-        locked { state = 1 }
+        let before = locked { state = 1; return asking }
         Task {
+            await before?.value
             do {
                 try await AppStore.sync()
                 await mine()

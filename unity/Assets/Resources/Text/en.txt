@@ -401,6 +401,7 @@ unlock.title = Open all the lessons
 unlock.text = The first three lessons are free. One purchase opens the other seven, for good. No ads, no accounts, and nothing about your child leaves this device.
 unlock.buy = Unlock {0}
 unlock.restore = I bought it before
+unlock.asking = Asking the shop. This can take a moment.
 unlock.none = The shop can't be reached right now. Please try again later.
 unlock.waiting = The purchase hasn't gone through yet: it may be waiting for approval or payment. The lessons open as soon as it does.
 unlock.nothing = No earlier purchase of these lessons was found. It has to be the same account they were bought with.

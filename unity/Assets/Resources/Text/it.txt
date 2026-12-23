@@ -397,6 +397,7 @@ unlock.title = Apri tutte le lezioni
 unlock.text = Le prime tre lezioni sono gratis. Un solo acquisto apre le altre sette, per sempre. Niente pubblicità, niente account, e nessun dato sul tuo bambino esce da questo dispositivo.
 unlock.buy = Sblocca per {0}
 unlock.restore = L’ho già comprato
+unlock.asking = Connessione al negozio in corso. Può volerci un momento.
 unlock.none = In questo momento il negozio non è raggiungibile. Riprova più tardi.
 unlock.waiting = L’acquisto non è ancora concluso: forse aspetta un’approvazione o un pagamento. Le lezioni si aprono appena è concluso.
 unlock.nothing = Non è stato trovato nessun acquisto precedente di queste lezioni. Serve lo stesso account con cui sono state comprate.

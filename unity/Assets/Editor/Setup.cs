@@ -195,10 +195,10 @@ namespace Cubewise.EditorTools
             settings.ApplyModifiedPropertiesWithoutUndo();
             PlayerSettings.companyName = "Redium";
             PlayerSettings.productName = "Daisy Cube";
-            /* the shops' version, as it's written there. Apple's shop wants another build number with each upload: Xcode
-               counts on from the last by itself (scripts/release.sh). */
+            /* the shops' version, as it's written there. Apple's shop wants another build number with each upload:
+               it's counted up here after each one it has been given. */
             PlayerSettings.bundleVersion = "1.0";
-            PlayerSettings.iOS.buildNumber = "1";
+            PlayerSettings.iOS.buildNumber = "2";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SplashScreen.show = false;

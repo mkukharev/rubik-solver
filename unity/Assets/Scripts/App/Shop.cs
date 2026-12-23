@@ -22,7 +22,12 @@ namespace Cubewise
 
         /* the shop's numbers (Shop.swift, Shop.java): how the last purchase or restore came out */
         const int Asking = 1, Done = 2, Declined = 3, Pending = 5;
-        static bool busy;
+        /* the shop is being asked, or its own sheet is up. It can be many seconds before that sheet comes, so the page says
+           so (GrownPage.Offer), or a grown-up presses again and again and thinks it's broken. */
+        public static bool Busy { get; private set; }
+        /* what was asked last, and how it came out */
+        public static Course Asked { get; private set; }
+        public static Answer Last { get; private set; }
         static int seen = -1;
         static float looked;
 
@@ -67,7 +72,9 @@ namespace Cubewise
         static int Changed => 0;
 #endif
 
-        /* at the start: the prices, and what was bought before. The app playing itself leaves the shop alone. */
+        /* The prices, and what was bought before: at the start, and again whenever the page that sells is shown, as the
+           account may be another one by then, or there was no network at the start. The app playing itself leaves the
+           shop alone. */
         public static void Start()
         {
             if (App.Auto) return;
@@ -104,37 +111,36 @@ namespace Cubewise
         /* in the grown-up's own money, as the shop writes it; nothing until the shop has said */
         public static string Price(Course course) => Pretend(course) ? "(test)" : PriceOf(Id(course));
 
-        public static void Buy(Course course, Action<Answer> finished)
+        public static void Buy(Course course)
         {
-            if (busy) return;
-            if (Pretend(course)) { Open(course); finished(Answer.Bought); return; }
-            busy = true;
+            if (Busy) return;
+            Asked = course;
+            if (Pretend(course)) { Open(course); Last = Answer.Bought; return; }
+            Busy = true;
             Purchase(Id(course));
-            App.Instance.StartCoroutine(Wait(course, Answer.Failed, finished));
+            App.Instance.StartCoroutine(Wait(course, Answer.Failed));
         }
 
         /* "I bought it before": the shop looks again for what its account bought, and may ask the grown-up to sign in */
-        public static void Restore(Course course, Action<Answer> finished)
+        public static void Restore(Course course)
         {
-            if (busy) return;
-            if (Pretend(course)) { finished(Save.Progress.Of(course).unlocked ? Answer.Bought : Answer.Nothing); return; }
-            busy = true;
+            if (Busy) return;
+            Asked = course;
+            if (Pretend(course)) { Last = Save.Progress.Of(course).unlocked ? Answer.Bought : Answer.Nothing; return; }
+            Busy = true;
             Find();
-            App.Instance.StartCoroutine(Wait(course, Answer.Nothing, finished));
+            App.Instance.StartCoroutine(Wait(course, Answer.Nothing));
         }
 
         /* the shop's own sheet stays up as long as the grown-up takes */
-        static IEnumerator Wait(Course course, Answer none, Action<Answer> finished)
+        static IEnumerator Wait(Course course, Answer none)
         {
             while (State == Asking) yield return null;
-            busy = false;
             int state = State;
             OpenOwned();
-            if (Save.Progress.Of(course).unlocked) finished(Answer.Bought);
-            else if (state == Done) finished(none);
-            else if (state == Declined) finished(Answer.NotBought);
-            else if (state == Pending) finished(Answer.Waiting);
-            else finished(Answer.Failed);
+            Last = Save.Progress.Of(course).unlocked ? Answer.Bought : state == Done ? none : state == Declined ? Answer.NotBought
+                : state == Pending ? Answer.Waiting : Answer.Failed;
+            Busy = false;
         }
     }
 }

@@ -89,7 +89,9 @@ open for everyone, paid or not.
 - `Shop` sells each course's lessons (`nz.co.redium.daisycube.three`, `.two`), straight from Apple's shop
   (`Plugins/iOS/Shop.swift`, StoreKit 2) and Google Play (`Plugins/Android/Shop.java`, Play Billing), with no
   package in between that could send anything elsewhere; the shop checks its own purchases on the phone. What the
-  account bought opens again by itself at every start, and "I bought it before" asks the shop again. Run from Xcode,
+  account bought opens again by itself at every start, and "I bought it before" asks the shop again. It can be many
+  seconds before the shop's own sheet comes, so the page says it's being asked, with dots in place of the keys
+  (`GrownPage.Offer`). Prices are asked for each time that page is shown, never while something is being bought. Run from Xcode,
   the app sells from `store/Daisy Cube.storekit` at made-up prices (tried: buying, cancelling, Ask to Buy, finding a
   purchase again with nothing saved). A development build whose shop sells nothing still opens a course for free.
 - `Save` keeps progress, one file a child. `Family` is who plays on the device: up to six children, each a number and
