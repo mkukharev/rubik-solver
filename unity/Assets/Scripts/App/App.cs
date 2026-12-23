@@ -221,7 +221,7 @@ namespace Cubewise
         IEnumerator Round()
         {
             Action Part(int part) => () => Open<GrownPage>(opened => opened.Part = part, null);
-            foreach (var show in new Action[] { Home, Look, Part(1), Part(2), Part(3), Part(4), Part(5), () => Grown(false), () => Lesson(3), () => Lesson(Save.Course.RealCube), Real, () => Play(), () => Play(true), Done, Who })
+            foreach (var show in new Action[] { Home, Look, Part(1), Part(2), Part(3), Part(4), Part(5), Part(6), () => Grown(false), () => Lesson(3), () => Lesson(Save.Course.RealCube), Real, () => Play(), () => Play(true), Done, Who })
             {
                 show();
                 yield return new WaitForSeconds(1.3f);

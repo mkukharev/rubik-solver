@@ -92,9 +92,10 @@ open for everyone, paid or not.
   account bought opens again by itself at every start, and "I bought it before" asks the shop again. It can be many
   seconds before the shop's own sheet comes, so the page says it's being asked, with dots in place of the keys
   (`GrownPage.Offer`). Prices are asked for each time that page is shown, never while something is being bought. After the app was put on again
-  a purchase was once not found and Apple's own restore failed (TestFlight, 23 Dec 2026): so it's looked for in every way
-  there is (`CubewiseShop.restore`), nothing waits for ever, and the page says that buying it again costs nothing, which
-  is Apple's rule and Google's. In TestFlight the page also shows what Apple's program said. Run from Xcode,
+  a purchase was once not found and Apple's own restore failed (TestFlight, 23 Dec 2026), though buying it again gave it
+  back for free, which is Apple's rule and Google's. So when the shop can't say, the page has one key, "Get it back",
+  which buys, and says that the shop shows a price first (`GrownPage.Offer`). Apple is asked to restore once only: every
+  asking can want the password again. Nothing waits for ever. In TestFlight the page also shows what Apple's program said. Run from Xcode,
   the app sells from `store/Daisy Cube.storekit` at made-up prices (tried: buying, cancelling, Ask to Buy, finding a
   purchase again with nothing saved). A development build whose shop sells nothing still opens a course for free.
 - `Save` keeps progress, one file a child. `Family` is who plays on the device: up to six children, each a number and

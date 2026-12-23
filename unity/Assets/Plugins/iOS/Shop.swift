@@ -119,8 +119,9 @@ final class CubewiseShop {
     }
 
     // "I bought it before". What the phone knows already comes first, which needs no signing in. Then Apple is asked,
-    // which may have the grown-up sign in; that call fails now and then in TestFlight, so after it the older way of
-    // asking is tried too. If that finds nothing either, it isn't said that nothing was bought: who knows.
+    // which has the grown-up sign in. That call can fail, as it did in TestFlight; then it isn't said that nothing was
+    // bought: who knows. Apple is asked once only: asking the older way too found nothing more there, and every asking
+    // can want the password again.
     func restore(_ id: String) {
         let before = locked { state = 1; trouble = ""; return asking }
         Task {
@@ -130,13 +131,7 @@ final class CubewiseShop {
             var wrong = false
             do { try await AppStore.sync() }
             catch StoreKitError.userCancelled { locked { state = 3 }; return }
-            catch {
-                failed("sync", error)
-                wrong = true
-                do { try await OlderRestore().ask() }
-                catch SKError.paymentCancelled { locked { state = 3 }; return }
-                catch { failed("restore", error) }
-            }
+            catch { failed("sync", error); wrong = true }
             await Self.settle(Task { await mine() }, 8)
             locked { state = owned.contains(id) || !wrong ? 2 : 4 }
         }
@@ -149,23 +144,6 @@ final class Once {
     private var work: (() -> Void)?
     init(_ work: @escaping () -> Void) { self.work = work }
     func fire() { lock.lock(); let now = work; work = nil; lock.unlock(); now?() }
-}
-
-// Apple's way of asking from before StoreKit 2, by another road to the same purchases.
-final class OlderRestore: NSObject, SKPaymentTransactionObserver {
-    private var done: CheckedContinuation<Void, Error>?
-
-    @MainActor func ask() async throws {
-        SKPaymentQueue.default().add(self)
-        defer { SKPaymentQueue.default().remove(self) }
-        try await withCheckedThrowingContinuation { done = $0; SKPaymentQueue.default().restoreCompletedTransactions() }
-    }
-
-    func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
-        for transaction in transactions where transaction.transactionState == .restored { queue.finishTransaction(transaction) }
-    }
-    func paymentQueueRestoreCompletedTransactionsFinished(_ queue: SKPaymentQueue) { done?.resume(); done = nil }
-    func paymentQueue(_ queue: SKPaymentQueue, restoreCompletedTransactionsFailedWithError error: Error) { done?.resume(throwing: error); done = nil }
 }
 
 @_cdecl("CubewiseShopAsk")

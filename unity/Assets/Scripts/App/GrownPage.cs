@@ -24,6 +24,7 @@ namespace Cubewise
         bool handed, settled;
         /* while the course is for sale: the key with its price, or the dots that say the shop is being asked */
         Pressable buy;
+        bool back;
         RectTransform dots;
         float looked;
 
@@ -53,6 +54,7 @@ namespace Cubewise
             else if (Part == 2) Offer(Words.Say(Save.Course.Key("unlock.text")));
             else if (Part == 3) Settings();
             else if (Part == 4) Guide();
+            else if (Part == 6) Offer(Words.Say("unlock.again", "NZ$6.99"), true);
             else Sure(Words.Say("settings.gone"), Words.Say("settings.remove.yes"), Settings);
         }
 
@@ -104,7 +106,9 @@ namespace Cubewise
             }
         }
 
-        void Offer(string text)
+        /* `again`: the shop couldn't say whether it was bought before. Buying is the way to get it back then, at no cost if it
+           was, so there's one key, with no price on it; what it costs whoever hasn't bought it is in the text. */
+        void Offer(string text, bool again = false)
         {
             if (!passed) return;
             /* from the settings it's back to them; a child who tapped something shut goes home */
@@ -132,9 +136,10 @@ namespace Cubewise
                 return;
             }
             Shop.Start();
+            back = again;
             buy = Ui.Button(body, Sale(course), () => { Shop.Buy(course); Answered(); }, true);
             buy.GetComponent<RectTransform>().Strip(600, 140);
-            Ui.Button(body, Words.Say("unlock.restore"), () => { Shop.Restore(course); Answered(); }).GetComponent<RectTransform>().Strip(760, 130);
+            if (!again) Ui.Button(body, Words.Say("unlock.restore"), () => { Shop.Restore(course); Answered(); }).GetComponent<RectTransform>().Strip(760, 130);
         }
 
         /* what the shop's own program said went wrong, for whoever tries the app before it's in the shop */
@@ -144,7 +149,7 @@ namespace Cubewise
             Ui.Label(body, Shop.Trouble, 30, false, TextAlignmentOptions.Top, Ui.Faint).rectTransform.Strip(910, 120);
         }
 
-        static string Sale(Course course) => Words.Say("unlock.buy", Shop.Price(course)).Trim();
+        string Sale(Course course) => back ? Words.Say("unlock.back") : Words.Say("unlock.buy", Shop.Price(course)).Trim();
 
         /* What the shop said, or that it's still being asked. The page may have been left and opened again meanwhile, for
            the other cube too, which the answer isn't about. */
@@ -152,8 +157,11 @@ namespace Cubewise
         {
             var course = Save.Course;
             var answer = Shop.Asked == course ? Shop.Last : Shop.Answer.NotBought;
-            Offer(Words.Say(Save.Learning.unlocked ? course.Key("unlock.thanks") : answer == Shop.Answer.Waiting ? "unlock.waiting"
-                : answer == Shop.Answer.Nothing ? "unlock.nothing" : answer == Shop.Answer.Failed ? "unlock.none" : answer == Shop.Answer.Unanswered ? "unlock.again" : course.Key("unlock.text")));
+            /* with no price either, the shop isn't there at all */
+            bool again = !Save.Learning.unlocked && answer == Shop.Answer.Unanswered && Shop.Price(course).Length > 0;
+            if (again) Offer(Words.Say("unlock.again", Shop.Price(course)), true);
+            else Offer(Words.Say(Save.Learning.unlocked ? course.Key("unlock.thanks") : answer == Shop.Answer.Waiting ? "unlock.waiting"
+                : answer == Shop.Answer.Nothing ? "unlock.nothing" : answer == Shop.Answer.Failed || answer == Shop.Answer.Unanswered ? "unlock.none" : course.Key("unlock.text")));
             if (answer == Shop.Answer.Failed || answer == Shop.Answer.Unanswered) Trouble();
         }
 
