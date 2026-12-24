@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs one of the Unity project's editor commands headless: scripts/unity.sh All (set up only), BuildSimulator, BuildIphone,
-# BuildIphoneTest or BuildAndroid. The full log is unity/Logs/<command>.log; its [Cubewise] lines are printed. UNITY_PATH overrides where
+# BuildIphoneTest, BuildAndroid or BuildAndroidRelease. The full log is unity/Logs/<command>.log; its [Cubewise] lines are printed. UNITY_PATH overrides where
 # Unity is.
 set -eu
 cd "$(dirname "$0")/.."

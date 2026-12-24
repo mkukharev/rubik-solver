@@ -75,6 +75,21 @@ namespace Cubewise
                 catch (System.Exception) { return false; }
             }
         }
+        /* a colour as Android writes it */
+        static int Number(Color32 colour) => unchecked((int)0xff000000) | colour.r << 16 | colour.g << 8 | colour.b;
+
+        /* the phone's clock and its own bar, written to be read on the page (Bars.java) */
+        public static void Bars(bool night, Color top, Color bottom)
+        {
+            try
+            {
+                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var bars = new AndroidJavaClass("cubewise.Bars")) bars.CallStatic("dress", activity, night, Number(top), Number(bottom));
+            }
+            catch (System.Exception error) { Debug.LogWarning("[Cubewise] the phone's bars stay as they are: " + error.Message); }
+        }
+
         public static bool Solid => false;
         public static float TextSize => Setting("font_scale", 1);
         public static float Buttons => 0;

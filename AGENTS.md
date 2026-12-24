@@ -117,6 +117,9 @@ open for everyone, paid or not.
   be drawn by anything but Apple's programs. Greek, Arabic, Hebrew, Hindi and Thai can't be written at all yet.
 - `unity/Assets/Editor/Setup.cs`: makes the scene, materials, fonts and icon, and builds. It also keeps the engine from
   starting the phone's motion sensors (`Setup.Still`), which nothing here reads: on a Mac they took nearly two cores.
+  `Setup.Manners` is what an Android phone is told: Google's shop library brings a part that sends Google a log, and the leave
+  to use the network; a family's build has neither. A child's progress stays out of Google's cloud backup, and goes along
+  only straight from an old phone to a new one.
 - `store`: what the App Store and Google Play ask for: the texts in every language (`store/text`), the privacy policy,
   the proposed answers to the shops' forms and what is still missing (`store/README.md`). The pictures are made, not
   kept.
@@ -164,11 +167,13 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
   settings, from a finished lesson's part to the choice of parts, from solving to the painted cube. A page that shows one
   thing after another sets `Page.Up` as it goes. There's one way back on a page, the arrow at the top; the card or the
   turn before has a sign of its own (`Shapes.Before`), and taking a turn back another (the round arrow). Android's own
-  "back" does what the arrow does (not tried on a phone yet).
+  "back" does what the arrow does, with one swipe (tried on an emulator, 24 Dec 2026).
 - A key that does nothing just now is faint (`Pressable.Off`), and what can't be taken back is asked first.
 - Paper is thrown for a go won alone (a handful) and a lesson finished (the page). Never pink.
 - The certificate can be kept as a picture with the phone's photos (`Keep`): the app only ever adds there. The first
   time the phone asks, which is a grown-up's to answer, so that time the sum comes first (`App.Photos`).
+- On Android the clock and the phone's own bar stay in sight (`Bars.java`), as on an iPhone: with them hidden, "back" took
+  two swipes and a new phone began with a card of its own.
 - A phone is held upright. A tablet turns every way, and its window can be pulled to any shape (`App.Fit`): the same page
   gets larger or smaller, and nothing a child was in the middle of is lost. In a window that isn't the whole screen the
   page begins below the window's own three buttons (`Feel.Buttons`), which would otherwise lie over "back".
@@ -196,7 +201,11 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
   only what's committed is sent, and only when Maxim has said so. Each upload with a change in it has a version of its own
   (Maxim, 23 Dec 2026), three numbers as is usual: the last for fixes, the middle one for something new, the first for a
   big change; and the next build number (both in `Setup.Player`). The App Store's draft has to have the same version.
-- `scripts/unity.sh All | BuildSimulator | BuildIphone | BuildAndroid`: one Unity command.
+- `scripts/android.sh`: builds the Android app as a family gets it (`build/release/daisycube.aab`, and an `.apk` of it to
+  try) and checks it: what it asks leave for, above all. Nothing leaves the Mac. With `upload` after
+  it, it goes to Play's internal testing: only what's committed, and only when Maxim has said so. It's signed and sent with
+  Receptioner's keys: both are in Redium's one Play account (Maxim, 24 Dec 2026).
+- `scripts/unity.sh All | BuildSimulator | BuildIphone | BuildAndroid | BuildAndroidRelease`: one Unity command.
 - `scripts/shots.sh <simulator's id> phone 1320x2868` and `... tablet -`: takes the shops' pictures of the app, seven
   pages in each language, on an iPad simulator. `python3 store/check.py` checks the shops' texts against what they
   allow and writes them out for uploading; `python3 store/make.py` puts each picture on a page with its caption.

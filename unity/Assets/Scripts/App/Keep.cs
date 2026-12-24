@@ -46,7 +46,7 @@ namespace Cubewise
                 {
                     values.Call("put", "_display_name", "cube-certificate.png");
                     values.Call("put", "mime_type", "image/png");
-                    values.Call("put", "relative_path", "Pictures/Cubewise");
+                    values.Call("put", "relative_path", "Pictures/" + Application.productName);
                     using (var place = resolver.Call<AndroidJavaObject>("insert", pictures.GetStatic<AndroidJavaObject>("EXTERNAL_CONTENT_URI"), values))
                     using (var stream = resolver.Call<AndroidJavaObject>("openOutputStream", place))
                     {

@@ -2,7 +2,8 @@
 
 What the App Store and Google Play ask for, ready to be put in. Written 21 Dec 2026; nothing here needed a picture
 generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0 then, 1.0.3 since) was filled in with the texts and pictures in all
-eleven languages, and both purchases with their names. Nothing has been submitted, and Google has nothing yet.
+eleven languages, and both purchases with their names. Apple's version has been submitted (Maxim, 24 Dec 2026). Google
+has nothing yet: the bundle is ready and signed.
 
 ## What is here
 
@@ -100,7 +101,8 @@ To be checked against the form as it is on the day; these follow from what the a
   a privacy policy, and content fit for children.
 - **Ads**: no.
 - **Content rating questionnaire**: every question "No". Expect "Everyone" / PEGI 3.
-- **Data safety**: no data collected, no data shared. (A purchase is handled by Google, not by the app.)
+- **Data safety**: no data collected, no data shared. (A purchase is handled by Google, not by the app; the app has no leave
+  to use the network, and is left out of Google's cloud backup.)
 - **In-app products**: the same two, with the same IDs, as one-time products. Play lets them be made only once a
   bundle that uses billing has been uploaded (to internal testing is enough).
 - **App access**: all of it is reachable with no sign-in; the 3×3's lessons 4 to 10 and the 2×2's 3 to 6 need a
@@ -117,8 +119,16 @@ To be checked against the form as it is on the day; these follow from what the a
   whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
 - **Apple has five builds**, all sent on 23 Dec 2026 with `scripts/release.sh upload` and all in TestFlight, where Maxim is
   the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3), 1.0.2 (4) and 1.0.3 (5). The draft in App Store Connect is version 1.0.3 with build 5;
-  it isn't submitted. The pictures were taken from a development build (they show nothing that a release build
-  wouldn't). Android has no signing key or bundle yet.
+  it was submitted by 24 Dec 2026. The pictures were taken from a development build (they show nothing that a release build
+  wouldn't).
+- **Android's bundle is made by `scripts/android.sh`** (24 Dec 2026: 1.0.3, Google's number 1), and tried on an Android 15
+  phone and tablet in the emulator only, with no Google account: not on a real phone since, not on Android 16, and nothing
+  has been bought. A few times the emulator's app stood still, just as it opened or a page changed, while this Mac was
+  loaded to the limit; in over fifty starts after that it never did, so why isn't known. Watch for it on a real phone: a
+  page whose light behind no longer drifts. It's signed with
+  Receptioner's upload key: Daisy Cube goes into the same Play account, Redium's (Maxim, 24 Dec 2026). The release account
+  (`~/receptioner-google-play-releaser.json`) works, and sees no Daisy Cube there yet: the app has to be made in Play's
+  console first, which only a person can do.
 - **Restoring fails in TestFlight** (Maxim's iPhone, 1.0.2): after the password, Apple's `AppStore.sync` says `noAccount`,
   though the same account then buys and is told "already been bought, restored for free". Why isn't known. Others have
   found purchases missing in the released shop too, so "Get it back" (1.0.3) matters there as well.
@@ -127,9 +137,9 @@ To be checked against the form as it is on the day; these follow from what the a
   released app isn't so; Apple hasn't said. Look at the price on the key once the app is out. Apple's sheet also
   had an empty square for the icon: version 1.0 had no build put to it then, which others found to be why. It has one
   since build 2, and the square was still empty in 1.0.2: so that wasn't why, or not all of it.
-- **The Android test build asks for internet access.** Unity adds that to development builds for its own debugger.
-  A release build must be checked to have no such permission, or "works with no internet" and "collects nothing"
-  will be doubted by Google's own scan.
+- **The Android app asks for no internet access.** Google's own shop library brings that leave along, to send Google a log of
+  how the library did; both are taken out of the release build (`Setup.Manners`), and `scripts/android.sh` fails if they come
+  back, say with a newer library. The test build still asks: Unity's debugger wants it.
 - **The app's pages are live** (looked at on 22 Dec 2026), in English only. Privacy: https://redium.co.nz/daisycube/privacy/ (`privacy.md`, the same
   words). Support: https://redium.co.nz/daisycube/support/. About the app: https://redium.co.nz/daisycube/. Terms:
   https://redium.co.nz/daisycube/terms/, a draft nobody has reviewed: until it is, Apple's standard licence is the
@@ -152,10 +162,10 @@ To be checked against the form as it is on the day; these follow from what the a
    the page that sells it and a note for the reviewer; make a Sandbox tester and sign in with it on the test iPhone.
 4. Apple: the forms (privacy "Data Not Collected", age rating, Education and Kids, free, the countries); upload a
    build; TestFlight; submit the version with both purchases.
-5. Google: an organisation developer account (the same D-U-N-S number; an organisation needs no 12-tester closed
-   test), a payments profile with bank and tax, the app `nz.co.redium.daisycube` with Play App Signing, the upload key
-   kept safe, the first bundle in internal testing, then the two products with the same IDs and prices, and license
-   testers.
+5. Google: Redium's account is there already, with Receptioner in it (Maxim, 24 Dec 2026); a payments profile with bank and
+   tax if it has none, the app `nz.co.redium.daisycube` with Play App Signing, the release account allowed to release it, the first bundle (`build/release/daisycube.aab`) in internal testing, then the two products with the same IDs and
+   prices, and license testers. The texts are in `store/google/<locale>` (the title, the short and the full description,
+   what's new), the pictures in `store/pictures/google/<locale>`, the icon in `store/pictures/google-icon.png`.
 6. Google: the forms (Data safety: nothing collected or shared; Target audience: children, so the Families policy;
    content rating; no ads).
 7. Both: redium.co.nz live with the app's pages, support@redium.co.nz open, the terms read; a native speaker for each

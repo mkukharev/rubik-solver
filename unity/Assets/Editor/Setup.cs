@@ -219,6 +219,13 @@ namespace Cubewise.EditorTools
             PlayerSettings.iOS.requiresFullScreen = false;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            /* the clock and the phone's own bar stay in sight (Bars.java); the engine hides the clock of an app that draws
+               beside the camera */
+            PlayerSettings.Android.startInFullscreen = false;
+            PlayerSettings.Android.renderOutsideSafeArea = false;
+            PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
+            /* Google's own count of uploads, apart from Apple's: one up for every bundle sent */
+            PlayerSettings.Android.bundleVersionCode = 1;
         }
 
 #if UNITY_IOS
@@ -384,6 +391,68 @@ namespace Cubewise.EditorTools
             }
         }
 
+        /* What the app says of itself to an Android phone, where Unity's words don't fit. It isn't a game: a Samsung phone
+           would put it with the games, under a bar of its own. It wants no upright screen, or some tablets wouldn't be
+           offered it. And a child's progress never goes into Google's cloud backup, as the app says that nothing leaves the
+           device; straight from the old phone to a new one, it does go along. */
+        sealed class Manners : UnityEditor.Android.IPostGenerateGradleAndroidProject
+        {
+            public int callbackOrder => 3;
+            public void OnPostGenerateGradleAndroidProject(string path)
+            {
+                string file = path + "/src/main/AndroidManifest.xml", text = File.ReadAllText(file);
+                text = text.Replace(" android:appCategory=\"game\"", "").Replace(" android:isGame=\"true\"", "");
+                if (!text.Contains("dataExtractionRules"))
+                    text = text.Replace("<application ", "<application android:dataExtractionRules=\"@xml/moving\" android:fullBackupContent=\"@xml/moving_before\" ")
+                        .Replace("</manifest>", "  <uses-feature android:name=\"android.hardware.screen.portrait\" android:required=\"false\" />\n</manifest>");
+                /* Every way up is allowed here, or an older tablet would show the app between two black bars; the activity
+                   then holds a phone upright from its first moment, whatever the engine asks for (Bars.java). */
+                text = text.Replace("android:screenOrientation=\"portrait\"", "android:screenOrientation=\"fullUser\"");
+                File.WriteAllText(file, text);
+                string activity = path + "/src/main/java/com/unity3d/player/UnityPlayerGameActivity.java", code = File.ReadAllText(activity);
+                if (!code.Contains("cubewise.Bars"))
+                {
+                    foreach (var (line, with) in new[]
+                    {
+                        ("    protected UnityPlayerForGameActivity mUnityPlayer;\n", "{0}\n    @Override public void setRequestedOrientation(int wanted) {{ super.setRequestedOrientation(cubewise.Bars.way(this)); }}\n\n"),
+                        ("        super.onCreate(savedInstanceState);\n", "        setRequestedOrientation(0);\n{0}"),
+                        ("        super.onConfigurationChanged(newConfig);\n", "{0}        setRequestedOrientation(0);\n"),
+                    })
+                    {
+                        if (!code.Contains(line)) throw new BuildFailedException("Unity's activity has changed: no line \"" + line.Trim() + "\"");
+                        code = code.Replace(line, string.Format(with, line));
+                    }
+                    File.WriteAllText(activity, code);
+                }
+
+                const string Head = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+                string rules = path + "/src/main/res/xml";
+                Directory.CreateDirectory(rules);
+                /* since Android 12: what isn't named here, moving to another phone, takes everything along */
+                File.WriteAllText(rules + "/moving.xml", Head + "<data-extraction-rules>\n  <cloud-backup>\n"
+                    + string.Concat(new[] { "root", "file", "database", "sharedpref", "external" }.Select(where => $"    <exclude domain=\"{where}\" path=\".\" />\n"))
+                    + "  </cloud-backup>\n</data-extraction-rules>\n");
+                /* and before it */
+                File.WriteAllText(rules + "/moving_before.xml", Head + "<full-backup-content>\n  <include domain=\"external\" path=\".\" requireFlags=\"deviceToDeviceTransfer\" />\n</full-backup-content>\n");
+
+                /* Google's shop library brings a part that sends Google a log of how the library did, and with it the leave
+                   to use the network. The app promises neither, so a family's build has neither: with nothing to send it, the
+                   library drops its log, and buying goes through the Play app, which has a network of its own. Only the
+                   release build: Unity's debugger wants the network in the others. */
+                string release = path + "/../launcher/src/release";
+                Directory.CreateDirectory(release);
+                const string Sender = "com.google.android.datatransport.runtime.";
+                File.WriteAllText(release + "/AndroidManifest.xml", Head
+                    + "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">\n"
+                    + string.Concat(new[] { "INTERNET", "ACCESS_NETWORK_STATE" }.Select(leave => $"  <uses-permission android:name=\"android.permission.{leave}\" tools:node=\"remove\" />\n"))
+                    + "  <application>\n"
+                    + $"    <service android:name=\"{Sender}backends.TransportBackendDiscovery\" tools:node=\"remove\" />\n"
+                    + $"    <service android:name=\"{Sender}scheduling.jobscheduling.JobInfoSchedulerService\" tools:node=\"remove\" />\n"
+                    + $"    <receiver android:name=\"{Sender}scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver\" tools:node=\"remove\" />\n"
+                    + "  </application>\n</manifest>\n");
+            }
+        }
+
         /* Google Play's shop (Shop.java): the library that talks to the Play app on the phone, and nothing else. It brings
            a newer Kotlin than Unity's own pieces were made with; the Kotlin list (bom) puts every part of it at one age. */
         sealed class Billing : UnityEditor.Android.IPostGenerateGradleAndroidProject
@@ -475,7 +544,35 @@ namespace Cubewise.EditorTools
         public static void BuildAndroid()
         {
             All();
+            EditorUserBuildSettings.buildAppBundle = false;
             Build(BuildTarget.Android, "../build/cubewise.apk", BuildOptions.Development);
+        }
+
+        /* As a family gets it, the way Google Play wants it (scripts/android.sh). Signed with the upload key the
+           script hands over, which is never written into the project; without one it's signed for trying only. */
+        public static void BuildAndroidRelease()
+        {
+            All();
+            string key = System.Environment.GetEnvironmentVariable("CUBEWISE_KEYSTORE");
+            bool signed = !string.IsNullOrEmpty(key);
+            PlayerSettings.Android.useCustomKeystore = signed;
+            if (signed)
+            {
+                PlayerSettings.Android.keystoreName = key;
+                PlayerSettings.Android.keyaliasName = System.Environment.GetEnvironmentVariable("CUBEWISE_KEY_NAME");
+                PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = System.Environment.GetEnvironmentVariable("CUBEWISE_KEY_WORD");
+            }
+            EditorUserBuildSettings.buildAppBundle = true;
+#if UNITY_ANDROID
+            /* the names inside the engine, so that a crash in Google's console can be read */
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.SymbolTable;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.IncludeInBundle;
+#endif
+            Build(BuildTarget.Android, "../build/release/daisycube.aab", BuildOptions.None);
+            EditorUserBuildSettings.buildAppBundle = false;
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = "";
+            AssetDatabase.SaveAssets();
         }
 
         static void Build(BuildTarget target, string path, BuildOptions options)

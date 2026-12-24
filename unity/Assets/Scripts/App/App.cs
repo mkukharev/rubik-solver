@@ -40,6 +40,10 @@ namespace Cubewise
         void OnApplicationFocus(bool back)
         {
             if (back && page && !Auto && Save.Progress.theme == 0 && Feel.Night != Ui.Night) Dress();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            /* the engine sees to the phone's bars again whenever the app comes back */
+            if (back) Feel.Bars(Ui.Night, Ui.Top, Ui.Back);
+#endif
         }
         Page page;
         Rect lastSafe;
@@ -285,6 +289,9 @@ namespace Cubewise
                 glows[index] = Ui.Picture(sky.transform, "light", Shapes.Soft, colour.Faded(Ui.Night ? much * 0.09f : much)).rectTransform.Pin(x, y, size, size);
                 glowHomes[index] = glows[index].anchoredPosition;
             }
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Feel.Bars(Ui.Night, Ui.Top, Ui.Back);
+#endif
         }
 
         /* Fits the pages to the window, now and whenever it changes: a tablet is turned, and its window (or a Mac's) is

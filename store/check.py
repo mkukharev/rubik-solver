@@ -6,8 +6,8 @@ import pathlib, sys
 
 here = pathlib.Path(__file__).parent
 # the most letters each may have: Apple's name, subtitle, promotional text and keywords; Google's title and short
-# description; and the long description both take
-most = {"name": 30, "subtitle": 30, "title": 30, "promo": 170, "short": 80, "keywords": 100, "description": 4000, "notes": 4000,
+# description; what's new (Google's limit, Apple allows 4000); and the long description both take
+most = {"name": 30, "subtitle": 30, "title": 30, "promo": 170, "short": 80, "keywords": 100, "description": 4000, "notes": 500,
         # each cube's purchase as Apple's own sheet shows it: its name and what it does
         "three": 30, "three about": 45, "two": 30, "two about": 45}
 apple = {"en": "en-US", "de": "de-DE", "es": "es-ES", "fr": "fr-FR", "it": "it", "pt": "pt-BR", "ru": "ru", "ja": "ja", "ko": "ko", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}
@@ -40,9 +40,14 @@ def check(language):
 
 def write(language, parts):
     for folder, files in ((here / "apple" / apple[language], {"name": "name", "subtitle": "subtitle", "promotional_text": "promo", "keywords": "keywords", "description": "description", "release_notes": "notes"}),
-                          (here / "google" / google[language], {"title": "title", "short_description": "short", "full_description": "description"})):
+                          (here / "google" / google[language], {"title": "title", "short_description": "short", "full_description": "description",
+                              # what's new, for every version that has no file named after its own number
+                              "changelogs/default": "notes"})):
         folder.mkdir(parents=True, exist_ok=True)
-        for file, name in files.items(): (folder / f"{file}.txt").write_text(parts[name] + "\n")
+        for file, name in files.items():
+            place = folder / f"{file}.txt"
+            place.parent.mkdir(exist_ok=True)
+            place.write_text(parts[name] + "\n")
     for file, address in addresses.items(): (here / "apple" / apple[language] / f"{file}.txt").write_text(address + "\n")
 
 if __name__ == "__main__":
