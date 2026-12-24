@@ -20,7 +20,7 @@ Parts 2, 4, 5 and 6 are ticked as Maxim said on 24 Dec 2026; what the console ho
 ## 2. The first test release
 
 - [x] **(Claude)** Send the bundle to internal testing: 1.0.3, Google's number 1, on 24 Dec 2026.
-- [ ] **(Claude)** Send 1.0.4, number 2: 1.0.3 stood still for seconds on the Samsung (24 Dec 2026).
+- [x] **(Claude)** Send 1.0.4, number 2, on 24 Dec 2026: 1.0.3 stood still for seconds on the Samsung (24 Dec 2026).
 - [x] **Test and release > Testing > Internal testing > Testers**: make an email list with the Google account of the Samsung, and keep the link it gives.
 - [x] **Manage account > Play apps settings > Monetization settings > License testing**: add the same list, so that
       buying costs nothing.

@@ -129,8 +129,8 @@ To be checked against the form as it is on the day; these follow from what the a
   hundreds (`Motion.Rest`); the emulator, at 60 Hz, had hardly shown it. In 1.0.4 every frame is drawn on Android: in the
   emulator at 120 Hz the longest wait went from 5.4 seconds to a fiftieth of one. It isn't tried on the Samsung yet. It's signed with
   Receptioner's upload key: Daisy Cube goes into the same Play account, Redium's (Maxim, 24 Dec 2026). The release account
-  (`~/receptioner-google-play-releaser.json`) may release to the testing tracks and change the store page. Number 1 was sent on
-  24 Dec 2026, number 2 isn't yet; each bundle sent needs the next number (`bundleVersionCode`, `Setup.Player`).
+  (`~/receptioner-google-play-releaser.json`) may release to the testing tracks and change the store page. Numbers 1 and 2 were
+  sent on 24 Dec 2026, so the next bundle needs `bundleVersionCode` 3 (`Setup.Player`).
 - **Restoring fails in TestFlight** (Maxim's iPhone, 1.0.2): after the password, Apple's `AppStore.sync` says `noAccount`,
   though the same account then buys and is told "already been bought, restored for free". Why isn't known. Others have
   found purchases missing in the released shop too, so "Get it back" (1.0.3) matters there as well.
