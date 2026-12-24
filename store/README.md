@@ -123,14 +123,14 @@ To be checked against the form as it is on the day; these follow from what the a
   the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3), 1.0.2 (4) and 1.0.3 (5). The draft in App Store Connect is version 1.0.3 with build 5;
   it was submitted by 24 Dec 2026. The pictures were taken from a development build (they show nothing that a release build
   wouldn't).
-- **Android's bundle is made by `scripts/android.sh`** (24 Dec 2026: 1.0.3, Google's number 1), and tried on an Android 15
-  phone and tablet in the emulator only, with no Google account: not on a real phone since, not on Android 16, and nothing
-  has been bought. A few times the emulator's app stood still, just as it opened or a page changed, while this Mac was
-  loaded to the limit; in over fifty starts after that it never did, so why isn't known. Watch for it on a real phone: a
-  page whose light behind no longer drifts. It's signed with
+- **Android's bundle is made by `scripts/android.sh`** (24 Dec 2026: 1.0.4, Google's number 2), and tried on an Android 15
+  phone in the emulator. 1.0.3 (number 1) was on Maxim's Samsung from internal testing, 24 Dec 2026: buying worked, but
+  the app stood still for seconds at a time. Frames were left out on a page nobody touches, and at 120 Hz Android left out
+  hundreds (`Motion.Rest`); the emulator, at 60 Hz, had hardly shown it. In 1.0.4 every frame is drawn on Android: in the
+  emulator at 120 Hz the longest wait went from 5.4 seconds to a fiftieth of one. It isn't tried on the Samsung yet. It's signed with
   Receptioner's upload key: Daisy Cube goes into the same Play account, Redium's (Maxim, 24 Dec 2026). The release account
   (`~/receptioner-google-play-releaser.json`) may release to the testing tracks and change the store page. Number 1 was sent on
-  24 Dec 2026, so the next bundle needs `bundleVersionCode` 2 (`Setup.Player`).
+  24 Dec 2026, number 2 isn't yet; each bundle sent needs the next number (`bundleVersionCode`, `Setup.Player`).
 - **Restoring fails in TestFlight** (Maxim's iPhone, 1.0.2): after the password, Apple's `AppStore.sync` says `noAccount`,
   though the same account then buys and is told "already been bought, restored for free". Why isn't known. Others have
   found purchases missing in the released shop too, so "Get it back" (1.0.3) matters there as well.

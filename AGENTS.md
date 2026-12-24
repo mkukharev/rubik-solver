@@ -152,6 +152,9 @@ Why it's so is in `reports/Modern kids app design 2027.md`.
 - A page nobody touches is drawn 30 times a second, not 60 or 120: only slow things move on it, about a dot at a time.
   Whatever moves faster says so in every frame it does (`Motion.Quick`; anything on a spring does by itself), and a
   finger brings every frame back at once. Something new that moves fast and doesn't say so looks like a slideshow.
+  Not on Android, where every frame is drawn: leaving some out made the app stand still for seconds on a 120 Hz phone
+  (Maxim's Samsung, 24 Dec 2026), which an emulator at its usual 60 Hz never showed. Try Android at 120 Hz
+  (`emulator -vsync-rate 120`, and `min_refresh_rate` 120 in the phone's system settings) and in a hand.
 - A list is a `Scroller`, not the engine's own `ScrollRect`: under a finger they're the same, but a wheel or a trackpad
   (an iPad's, or a Mac's running the iPad's app) makes the engine's jump, and this one glide.
 - A turn the child is to make with their own finger is shown by a finger: it presses where to press and slides the way to

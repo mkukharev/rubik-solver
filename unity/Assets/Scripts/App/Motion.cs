@@ -32,10 +32,17 @@ namespace Cubewise
            it, and the page is laid out again each time. */
         public static bool Seen => OnDemandRendering.willCurrentFrameRender;
 
-        /* asked once a frame, before anything in it has moved: every how many frames is one drawn */
+        /* Asked once a frame, before anything in it has moved: every how many frames is one drawn. Never on Android: there
+           a frame that isn't drawn isn't waited for either, so frames seem to take no time, hundreds of them were left out,
+           and then the engine did wait for them all: the app stood still for seconds (a 120 Hz Samsung, 24 Dec 2026).
+           Elsewhere no more are ever left out than a screen at its fastest needs. */
         public static void Rest()
         {
-            if (Time.unscaledTime >= until) OnDemandRendering.renderFrameInterval = Mathf.Max(1, Mathf.RoundToInt(1 / (slow * Time.smoothDeltaTime)));
+#if !UNITY_ANDROID || UNITY_EDITOR
+            if (Time.unscaledTime < until) return;
+            int most = Mathf.RoundToInt(Application.targetFrameRate / slow);
+            OnDemandRendering.renderFrameInterval = Mathf.Clamp(Mathf.RoundToInt(1 / (slow * Time.smoothDeltaTime)), 1, Mathf.Max(1, most));
+#endif
         }
 
         /* from 0 to 1 on a spring; "set" may be given more than 1 on the way if it bounces */

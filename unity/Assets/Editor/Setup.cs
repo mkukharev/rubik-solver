@@ -198,7 +198,7 @@ namespace Cubewise.EditorTools
             /* The version families see, as it's written in the shops: big change, something new, a fix. Whatever is sent
                with a change in it gets a version of its own (Maxim, 23 Dec 2026). The build number only counts up,
                one for every upload, and never starts again. */
-            PlayerSettings.bundleVersion = "1.0.3";
+            PlayerSettings.bundleVersion = "1.0.4";
             PlayerSettings.iOS.buildNumber = "5";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -225,7 +225,7 @@ namespace Cubewise.EditorTools
             PlayerSettings.Android.renderOutsideSafeArea = false;
             PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
             /* Google's own count of uploads, apart from Apple's: one up for every bundle sent */
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.Android.bundleVersionCode = 2;
         }
 
 #if UNITY_IOS
