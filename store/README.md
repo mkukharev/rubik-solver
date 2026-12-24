@@ -12,6 +12,7 @@ eleven languages, and both purchases with their names. Nothing has been submitte
 | The same texts as the upload tools want them (fastlane's layout) | `apple/<locale>/*.txt`, `google/<locale>/*.txt` | `python3 store/check.py`, which also checks every length |
 | The app's own pictures, seven in each language, as a phone and as a tablet | `shots/<language>/` | `scripts/shots.sh` on a simulator |
 | The shops' pictures: each of those on a page with its caption | `pictures/apple/<locale>/`, `pictures/google/<locale>/` | `python3 store/make.py` |
+| What iOS 27 shows of the app: the header of its page (3840 x 1646, one for every language) and, in each language, the picture in the search results (3840 x 2560) | `pictures/apple/header.png`, `pictures/apple/<locale>/search.jpg` | `store/make.py`, from `art` and the second of the app's own pictures |
 | Google's icon (512) and, in each language, its banner (1024 x 500) | `pictures/google-icon.png`, `pictures/google/<locale>/banner.png` | `store/make.py`, from `art` |
 | A sheet of each language's pictures, to look them over | `pictures/sheets/<language>.jpg` | `store/make.py` |
 | The privacy policy | `privacy.md` | by hand; it needs an address on the web |
@@ -52,6 +53,12 @@ Seven, in this order, the same in every language:
 5. The certificate.
 6. The 2×2's home page, with the switch between the two cubes.
 7. "My look", in the night colours.
+
+Besides these, Apple has had a header and a search picture since iOS 27 ("creative assets"; optional, one of each a
+language, an image or a film). A phone or tablet may cut off all but the middle, so `store/make.py` keeps the cube and
+the words inside the part Apple calls safe (`header_safe`, `search_safe`). No price, no award, no web address on them.
+With a search picture, the search shows it in place of the first three pictures. Both are in
+the draft in every language since 24 Dec 2026.
 
 | Shop | Size | Why this size |
 | --- | --- | --- |
