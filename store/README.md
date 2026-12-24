@@ -3,7 +3,8 @@
 What the App Store and Google Play ask for, ready to be put in. Written 21 Dec 2026; nothing here needed a picture
 generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0 then, 1.0.3 since) was filled in with the texts and pictures in all
 eleven languages, and both purchases with their names. Apple's version has been submitted (Maxim, 24 Dec 2026). Google
-has nothing yet: the bundle is ready and signed.
+has the bundle in internal testing, and the texts and pictures in all eleven languages (24 Dec 2026); nothing is public. Both
+purchases are there too, switched on, at US$2.99 and NZ$4.99.
 
 ## What is here
 
@@ -100,7 +101,8 @@ To be checked against the form as it is on the day; these follow from what the a
 - **Target audience**: ages 6 to 8 and 9 to 12. That puts the app under the Families policy: no ads (there are none),
   a privacy policy, and content fit for children.
 - **Ads**: no.
-- **Content rating questionnaire**: every question "No". Expect "Everyone" / PEGI 3.
+- **Content rating questionnaire**: every question "No", but "Yes" if it asks whether digital things can be bought. Expect
+  "Everyone" / PEGI 3.
 - **Data safety**: no data collected, no data shared. (A purchase is handled by Google, not by the app; the app has no leave
   to use the network, and is left out of Google's cloud backup.)
 - **In-app products**: the same two, with the same IDs, as one-time products. Play lets them be made only once a
@@ -115,7 +117,7 @@ To be checked against the form as it is on the day; these follow from what the a
   and Google Play (`Shop.java`, Play Billing) itself, with no package in between that could send anything elsewhere.
   Run from Xcode, it sells from `Daisy Cube.storekit` at made-up prices, which is how buying was tried. Apple's shop has
   both products ready to submit, and already gives the app their real prices (23 Dec 2026, on a simulator). To buy one
-  there it needs a Sandbox tester on the iPhone, and Google's shop its products and a license tester. A test build
+  there it needs a Sandbox tester on the iPhone, and Google's shop a license tester. A test build
   whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
 - **Apple has five builds**, all sent on 23 Dec 2026 with `scripts/release.sh upload` and all in TestFlight, where Maxim is
   the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3), 1.0.2 (4) and 1.0.3 (5). The draft in App Store Connect is version 1.0.3 with build 5;
@@ -127,8 +129,8 @@ To be checked against the form as it is on the day; these follow from what the a
   loaded to the limit; in over fifty starts after that it never did, so why isn't known. Watch for it on a real phone: a
   page whose light behind no longer drifts. It's signed with
   Receptioner's upload key: Daisy Cube goes into the same Play account, Redium's (Maxim, 24 Dec 2026). The release account
-  (`~/receptioner-google-play-releaser.json`) works, and sees no Daisy Cube there yet: the app has to be made in Play's
-  console first, which only a person can do.
+  (`~/receptioner-google-play-releaser.json`) may release to the testing tracks and change the store page. Number 1 was sent on
+  24 Dec 2026, so the next bundle needs `bundleVersionCode` 2 (`Setup.Player`).
 - **Restoring fails in TestFlight** (Maxim's iPhone, 1.0.2): after the password, Apple's `AppStore.sync` says `noAccount`,
   though the same account then buys and is told "already been bought, restored for free". Why isn't known. Others have
   found purchases missing in the released shop too, so "Get it back" (1.0.3) matters there as well.
@@ -152,6 +154,8 @@ To be checked against the form as it is on the day; these follow from what the a
 - **The developer accounts**, the tax and banking forms, and pressing "submit" are yours.
 
 ## By hand, in order
+
+Google's steps one by one, to tick off: `Google Play steps.md`.
 
 1. Decide the two prices, and Apple's Kids age band (6 to 8 or 9 to 11; it can't be changed after release).
 2. Apple: the developer membership in Redium Limited's name (needs a D-U-N-S number). Business: accept the Paid Apps
