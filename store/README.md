@@ -1,8 +1,9 @@
 # The shops' files
 
 What the App Store and Google Play ask for, ready to be put in. Written 21 Dec 2026; nothing here needed a picture
-generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0 then, 1.0.3 since) was filled in with the texts and pictures in all
-eleven languages, and both purchases with their names. Apple's version has been submitted (Maxim, 24 Dec 2026). Google
+generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0 then, 1.0.5 since 25 Dec) was filled in with the texts and pictures in all
+eleven languages, and both purchases with their names. Apple's 1.0.3 was submitted (Maxim, 24 Dec 2026)
+and taken out of review again on 25 Dec for 1.0.5, which isn't submitted yet: both purchases have to go in with it. Google
 has the bundle in internal testing, and the texts and pictures in all eleven languages (24 Dec 2026); nothing is public. Both
 purchases are there too, switched on, at US$2.99 and NZ$4.99.
 
@@ -119,18 +120,19 @@ To be checked against the form as it is on the day; these follow from what the a
   both products ready to submit, and already gives the app their real prices (23 Dec 2026, on a simulator). To buy one
   there it needs a Sandbox tester on the iPhone, and Google's shop a license tester. A test build
   whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
-- **Apple has five builds**, all sent on 23 Dec 2026 with `scripts/release.sh upload` and all in TestFlight, where Maxim is
-  the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3), 1.0.2 (4) and 1.0.3 (5). The draft in App Store Connect is version 1.0.3 with build 5;
-  it was submitted by 24 Dec 2026. The pictures were taken from a development build (they show nothing that a release build
+- **Apple has six builds**, five sent on 23 Dec 2026 and 1.0.5 (6) on 25 Dec, with `scripts/release.sh upload` and all in TestFlight, where Maxim is
+  the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3), 1.0.2 (4), 1.0.3 (5) and 1.0.5 (6); 1.0.4 was
+  Android's alone. The draft in App Store Connect is version 1.0.5 with build 6. Neither shop's page has the wording mended on
+  25 Dec yet: the descriptions in German, Italian, Korean and simplified Chinese, and the captions of the French and Russian pictures. The pictures were taken from a development build (they show nothing that a release build
   wouldn't).
-- **Android's bundle is made by `scripts/android.sh`** (24 Dec 2026: 1.0.4, Google's number 2), and tried on an Android 15
+- **Android's bundle is made by `scripts/android.sh`** (25 Dec 2026: 1.0.5, Google's number 3), and tried on an Android 15
   phone in the emulator. 1.0.3 (number 1) was on Maxim's Samsung from internal testing, 24 Dec 2026: buying worked, but
   the app stood still for seconds at a time. Frames were left out on a page nobody touches, and at 120 Hz Android left out
   hundreds (`Motion.Rest`); the emulator, at 60 Hz, had hardly shown it. In 1.0.4 every frame is drawn on Android: in the
   emulator at 120 Hz the longest wait went from 5.4 seconds to a fiftieth of one. On the Samsung it's smooth (Maxim, 24 Dec 2026). It's signed with
   Receptioner's upload key: Daisy Cube goes into the same Play account, Redium's (Maxim, 24 Dec 2026). The release account
   (`~/receptioner-google-play-releaser.json`) may release to the testing tracks and change the store page. Numbers 1 and 2 were
-  sent on 24 Dec 2026, so the next bundle needs `bundleVersionCode` 3 (`Setup.Player`).
+  sent on 24 Dec 2026 and 3 (the translations mended) on 25 Dec, so the next bundle needs `bundleVersionCode` 4 (`Setup.Player`).
 - **Restoring fails in TestFlight** (Maxim's iPhone, 1.0.2): after the password, Apple's `AppStore.sync` says `noAccount`,
   though the same account then buys and is told "already been bought, restored for free". Why isn't known. Others have
   found purchases missing in the released shop too, so "Get it back" (1.0.3) matters there as well.

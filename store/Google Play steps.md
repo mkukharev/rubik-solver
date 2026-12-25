@@ -21,6 +21,7 @@ Parts 2, 4, 5 and 6 are ticked as Maxim said on 24 Dec 2026; what the console ho
 
 - [x] **(Claude)** Send the bundle to internal testing: 1.0.3, Google's number 1, on 24 Dec 2026.
 - [x] **(Claude)** Send 1.0.4, number 2, on 24 Dec 2026: 1.0.3 stood still for seconds on the Samsung (24 Dec 2026).
+- [x] **(Claude)** Send 1.0.5, number 3, on 25 Dec 2026: the translations mended.
 - [x] **Test and release > Testing > Internal testing > Testers**: make an email list with the Google account of the Samsung, and keep the link it gives.
 - [x] **Manage account > Play apps settings > Monetization settings > License testing**: add the same list, so that
       buying costs nothing.
@@ -37,6 +38,7 @@ Parts 2, 4, 5 and 6 are ticked as Maxim said on 24 Dec 2026; what the console ho
 - [x] Delete any earlier test build first: it's signed with another key, so Google's can't go over it.
 - [x] Open the testers' link on the phone and install from Google Play.
 - [x] Try 1.0.4: smooth, Maxim said on 24 Dec 2026. 1.0.3 wasn't.
+- [ ] Try 1.0.5.
 - [x] Turn on "Read to me": the voice has never been tried on Android.
 - [x] Buy one cube's lessons. The sheet should say it's a test purchase.
 - [x] Delete the app, install it again: the bought lessons should open by themselves. If not, try "I bought it before".
@@ -70,7 +72,7 @@ Parts 2, 4, 5 and 6 are ticked as Maxim said on 24 Dec 2026; what the console ho
 
 ## 8. Release
 
-- [x] **(Claude)** 1.0.4 is in the production draft in place of 1.0.3 (24 Dec 2026), the same bundle as in internal testing.
+- [x] **(Claude)** 1.0.5 is in the production draft in place of 1.0.4 (25 Dec 2026), the same bundle as in internal testing.
       Google lets the release account go no further than a draft with the first one.
 - [x] **Test and release > Production > Countries/regions**: all of them, and the rest of the world (seen there on 24 Dec 2026).
 - [ ] **Production**: open the draft, go through to its last page and save it.
