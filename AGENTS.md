@@ -110,7 +110,8 @@ open for everyone, paid or not.
   are drafts (20 Dec 2026) that no native speaker has read yet; a teacher of that age should, before one ships. Each
   has its own pet names for Righty and Lefty and its own words for the pieces, the same all through; what was chosen
   and which lines to look at first is in `reports/Translation notes.md`. The 2x2's own lines (the last part of
-  each file) followed on 22 Dec 2026, with the same words.
+  each file) followed on 22 Dec 2026, with the same words. On 25 Dec 2026 a second Claude, told nothing of the first,
+  compared every line with the English, and what held up was mended (the notes say what).
 - The app's font writes Latin and Cyrillic letters. Chinese, Japanese and Korean each have a font of their own in the
   app (`Alphabet`, `Letters`): Noto Sans, cut to the letters that language's text uses, so a translation that gains a
   letter needs `scripts/fonts.py` run again (tested). The phone's own font isn't used: an iPhone's Chinese one can't

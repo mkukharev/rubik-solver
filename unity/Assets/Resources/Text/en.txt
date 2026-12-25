@@ -460,6 +460,7 @@ look.hand.1 = Left hand
 settings.reset = Forget all progress
 settings.sure = Really forget all progress? This can't be taken back.
 settings.sure.one = Really forget all this player's progress? The others keep theirs. This can't be taken back.
+settings.sure.no = No
 settings.yes = Yes, forget it
 settings.privacy = Progress is kept on this device only. The app collects nothing.
 settings.policy = Privacy policy

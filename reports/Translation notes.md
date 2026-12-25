@@ -71,7 +71,7 @@ year olds to look at first. A line is named as in the text file.
 ## Portuguese (`pt.txt`), Brazil's, readable in Portugal
 
 - Righty, Lefty: Direitinha, Esquerdinha. Move: jogada. Edge, corner, middle: aresta, canto, centro. Row: camada.
-- Look at: `look.title` (Meu jeito), `home.play` (Brincar livre), `lesson.10` ("de verdade" makes
+- Look at: `look.title` (Meu jeito), `home.play` (Jogo livre since 25 Dec 2026), `lesson.10` ("de verdade" makes
   it long), `shape.corner`, "tem" for "there is" (Brazilian).
 
 ## Russian (`ru.txt`)
@@ -179,7 +179,7 @@ matter more than any line in the app, since they are read before it is opened. W
   "cube magique" where it says "le cube 3x3".
 - "Their cube, their way" (the last caption) reads as "your" as easily as "their" in German, Spanish and Portuguese.
   Chinese says it in the child's voice.
-- "Stuck" was said without a word that needs the child's gender: German "ratlos", French "qui coince", Spanish
+- "Stuck" was said without a word that needs the child's gender: German "ratlos", French "résiste", Spanish
   "¿No sale…?", Italian "non riesce", Portuguese "trava" (Brazilian).
 - Portuguese: the subtitle says "resolver", as the app does; Brazilian parents search for "montar o cubo mágico".
 - Spanish "cubo mágico" is Latin America's everyday word, understood but less used in Spain.
@@ -187,7 +187,7 @@ matter more than any line in the app, since they are read before it is opened. W
 - Japanese and Korean use the app's own child-level words for a move and a warm-up (わざ, 준비 운동) in copy for
   adults; Korean is in the 해요 style where many listings use 합니다. "マジックキューブ" and "매직큐브" in the keywords
   are generic names for unbranded cubes: drop them if they feel like a product's name.
-- Chinese: 解法器 and 解題程式 for "a solver" are the least sure; traditional says 招 for a move, as the app does.
+- Chinese: 解題程式 for "a solver" is unsure (simplified has 解题软件 since 25 Dec 2026); traditional says 招 for a move, as the app does.
 - Keywords in every language are guesses at what parents there type. Nobody has checked them against what is
   searched for.
 
@@ -247,11 +247,33 @@ pieces tell each other instead") is the loosest line everywhere and the first to
   `step.two.place.top`); simplified 挨在一起 and traditional 靠在一起 for "side by side"; traditional
   `card.two.first.hold` says "not yet mixed up when bought", and uses 相同 where the file elsewhere says 一樣.
 
+## Read again with fresh eyes (25 Dec 2026)
+
+Another Claude, told nothing of who wrote them or what was doubted, compared every line of all ten languages with the
+English, the shops' texts too. It's no native speaker either. 119 lines were changed after that, about 27 only in a space:
+
+- Italian: "until" is **finché non** ("finché il bianco non è sotto"). Without "non" it reads as "as long as", the opposite.
+- Spanish, Italian, Portuguese, Russian: `card.two.3.home.2` and `why.two.placed.yes` name the yellow corner. "It" was,
+  or could be, the white one.
+- `paint.hold` and `paint.two.hold` say "like yours", where "the same" could be taken for all alike (de, es, pt, ja, ko).
+- `card.first.round` says that green stayed in front, where "you never lost the front" was word for word (es, fr, it, pt, zh-Hans).
+- French: "à l'étage", not "dans l'étage"; a non-breaking space before every ! ? : in the 2x2's lines too.
+- Portuguese: a colour on a piece's side is "na lateral" ("do lado" is beside it); free play is "Jogo livre".
+- Russian: `step.corner.hold` is two sentences, so the colours need no other ending.
+- Japanese: the yellow sides are 黄色い エッジ. Korean: "still right" is 맞춰져 있는.
+- Traditional Chinese: the help key is 提示, not 幫忙. Both Chinese texts: "sits on the white corner with the same two
+  colours" is short now.
+- "No" to "really forget?" has a line of its own (`settings.sure.no`): in Chinese it isn't the quiz's 不是.
+
+Left as it is: ミギー, which is also a creature in the manga 寄生獣. A parent may smile; a child won't know.
+
 ## Seen on a screen
 
 All ten were walked through every page and every lesson on an iPhone simulator (`scripts/language.sh`), with nothing
 stuck, no letter missing and no label too small for its words. Chinese, Japanese and Korean are written with Noto
 Sans, cut to the letters each text uses and kept in the app.
+
+After the changes of 25 Dec 2026 all ten were walked through again, both cubes: nothing too small for its words.
 
 ## Not seen on a screen
 

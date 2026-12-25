@@ -17,7 +17,7 @@ Brevi lezioni per risolvere da soli il 3x3 e 2x2. Niente pubblicità né account
 cubo magico,rompicapo,bambini,imparare,lezioni,tutorial,soluzione,speedcube,puzzle,logica,giochi,2x2
 
 # description
-Cubo Margheritina insegna ai bambini dai 7 ai 10 anni a risolvere il cubo 3x3, e anche il 2x2, da soli. Non copiando le mosse di un’app che lo risolve al posto loro, ma capendolo, un piccolo passo alla volta, finché ci riescono senza nessuna app.
+Cubo Margheritina insegna ai bambini dai 7 ai 10 anni a risolvere il cubo 3x3, e anche il 2x2, da soli. Non copiando le mosse di un’app che lo risolve al posto loro, ma capendolo, un piccolo passo alla volta, finché non ci riescono senza nessuna app.
 
 DIECI BREVI LEZIONI
 Si comincia da una margherita: un centro giallo con quattro petali bianchi. Poi vengono la croce bianca, gli angoli, la fila di mezzo e infine il lato giallo, in cima. Ogni lezione segue la stessa strada: prima si guarda, poi si impara la mossa, si capisce quando usarla, la si fa insieme e alla fine senza aiuto.

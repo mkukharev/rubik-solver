@@ -160,7 +160,7 @@ card.mixed.5 = Du hast das gelbe Kreuz geschafft! Kommst du mit einem gemischten
 card.mixed.6 = Die Seiten passen! Kommst du mit einem gemischten Würfel auch so weit?
 card.mixed.7 = Alle Ecken sind an ihrem Platz. Probier es mit einem gemischten Würfel. Nur noch eine Lektion!
 mixed.go = Noch eine Runde
-mixed.won = Aus einem gemischten Würfel, und ganz allein!
+mixed.won = Das alles aus einem gemischten Würfel, und ganz allein!
 mixed.helped = Geschafft! Ein bisschen Hilfe ist in Ordnung.
 
 # --- my first real cube
@@ -344,7 +344,7 @@ step.twist.next = Oben gelb! Jetzt dreh nur oben und hol die nächste Ecke. Die 
 step.twist.last = Jede Ecke ist gelb. Dreh oben, und er ist gelöst!
 
 # --- my real cube
-paint.hold = Halte deinen Würfel so: Gelb oben, Grün vorne. Wähl eine Farbe und tippe auf die Felder, bis alles gleich aussieht.
+paint.hold = Halte deinen Würfel so: Gelb oben, Grün vorne. Wähl eine Farbe und tippe auf die Felder, bis dieser hier aussieht wie deiner.
 paint.left = Felder übrig: {0}
 paint.full = Alles angemalt! Wir prüfen es.
 paint.sure = Neu anfangen? Alle Farben, die du gemalt hast, sind dann weg.
@@ -363,7 +363,7 @@ solve.twice = Mach diese Drehung zweimal.
 solve.end = Das war die letzte Drehung! Ist dein Würfel gelöst?
 solve.finished = Du hast deinen Würfel gelöst!
 solve.differs = Sieht anders aus
-paint.again = Das passiert! Halte ihn so: Gelb oben, Grün vorne. Tippe auf die Felder, die anders aussehen.
+paint.again = Kann passieren! Halte ihn so: Gelb oben, Grün vorne. Tippe auf die Felder, die anders aussehen.
 
 # --- the end, and what next
 home.certificate = Meine Urkunde
@@ -456,6 +456,7 @@ look.hand.1 = Linke Hand
 settings.reset = Ganzen Fortschritt löschen
 settings.sure = Wirklich den ganzen Fortschritt löschen? Das lässt sich nicht zurücknehmen.
 settings.sure.one = Wirklich den ganzen Fortschritt dieses Profils löschen? Die anderen behalten ihren. Das lässt sich nicht zurücknehmen.
+settings.sure.no = Nein
 settings.yes = Ja, löschen
 settings.privacy = Der Fortschritt bleibt nur auf diesem Gerät. Die App sammelt nichts.
 settings.policy = Datenschutzerklärung
@@ -530,8 +531,8 @@ why.next.firstcorner = Noch ist keine weiße Ecke drin. Zuerst kommt die erste E
 why.next.whiteside = Eine weiße Ecke ist drin. Jetzt kommen die anderen daneben.
 why.next.cornerplaces = Die weiße Seite ist fertig. Jetzt kommen die gelben Ecken an ihren Platz.
 why.next.cornertwist = Jede Ecke ist an ihrem Platz, nur noch verdreht.
-paint.two.hold = Halte deinen 2×2, wie du willst, und bleib dann dabei. Wähl eine Farbe und tippe auf die Felder, bis alles gleich aussieht.
-paint.two.again = Das passiert! Halte deinen genau wie diesen hier. Tippe auf die Felder, die anders aussehen.
+paint.two.hold = Halte deinen 2×2, wie du willst, und bleib dann dabei. Wähl eine Farbe und tippe auf die Felder, bis dieser hier aussieht wie deiner.
+paint.two.again = Kann passieren! Halte deinen genau wie diesen hier. Tippe auf die Felder, die anders aussehen.
 check.two.many = Es gibt {1} {0:e} Felder. Ein 2×2 hat vier von jeder Farbe. Such ein falsches.
 done.two.can = Ich kann den 2×2 lösen
 next.three = Probier auch den 3×3. Rechti kennst du schon!

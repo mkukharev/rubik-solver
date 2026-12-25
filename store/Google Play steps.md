@@ -36,7 +36,7 @@ Parts 2, 4, 5 and 6 are ticked as Maxim said on 24 Dec 2026; what the console ho
 
 - [x] Delete any earlier test build first: it's signed with another key, so Google's can't go over it.
 - [x] Open the testers' link on the phone and install from Google Play.
-- [ ] Play a lesson in 1.0.4, folded and unfolded: everything should answer at once. 1.0.3 didn't.
+- [x] Try 1.0.4: smooth, Maxim said on 24 Dec 2026. 1.0.3 wasn't.
 - [x] Turn on "Read to me": the voice has never been tried on Android.
 - [x] Buy one cube's lessons. The sheet should say it's a test purchase.
 - [x] Delete the app, install it again: the bought lessons should open by themselves. If not, try "I bought it before".
@@ -70,9 +70,9 @@ Parts 2, 4, 5 and 6 are ticked as Maxim said on 24 Dec 2026; what the console ho
 
 ## 8. Release
 
-- [ ] **(Claude)** Put 1.0.4 into the production draft, once it's good on the Samsung. The draft holds 1.0.3 (24 Dec 2026),
-      which must **not** go out. Google lets the release account go no further than a draft with the first one.
-- [ ] **Test and release > Production > Countries/regions**: choose them (none were chosen on 24 Dec 2026).
+- [x] **(Claude)** 1.0.4 is in the production draft in place of 1.0.3 (24 Dec 2026), the same bundle as in internal testing.
+      Google lets the release account go no further than a draft with the first one.
+- [x] **Test and release > Production > Countries/regions**: all of them, and the rest of the world (seen there on 24 Dec 2026).
 - [ ] **Production**: open the draft, go through to its last page and save it.
 - [ ] **Publishing overview**: turn on managed publishing to choose the day yourself, then send for review. Google says up to 7
       days, sometimes longer.

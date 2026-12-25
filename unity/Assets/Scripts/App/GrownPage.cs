@@ -217,7 +217,7 @@ namespace Cubewise
             /* with more than one child, whose it is: their own sign */
             if (Save.Family.players.Count > 1) { WhoPage.Badge(body, Save.Player, 150).Pin(0.5f, 1, 150, 150, 0, -10); down = 190; }
             Card(question, 250).transform.parent.GetComponent<RectTransform>().Strip(down, 250);
-            Ui.Button(body, Words.Say("no"), Settings, true).GetComponent<RectTransform>().Strip(down + 280, 130);
+            Ui.Button(body, Words.Say("settings.sure.no"), Settings, true).GetComponent<RectTransform>().Strip(down + 280, 130);
             Ui.Button(body, yes, done).GetComponent<RectTransform>().Strip(down + 430, 130);
         }
 

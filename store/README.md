@@ -127,7 +127,7 @@ To be checked against the form as it is on the day; these follow from what the a
   phone in the emulator. 1.0.3 (number 1) was on Maxim's Samsung from internal testing, 24 Dec 2026: buying worked, but
   the app stood still for seconds at a time. Frames were left out on a page nobody touches, and at 120 Hz Android left out
   hundreds (`Motion.Rest`); the emulator, at 60 Hz, had hardly shown it. In 1.0.4 every frame is drawn on Android: in the
-  emulator at 120 Hz the longest wait went from 5.4 seconds to a fiftieth of one. It isn't tried on the Samsung yet. It's signed with
+  emulator at 120 Hz the longest wait went from 5.4 seconds to a fiftieth of one. On the Samsung it's smooth (Maxim, 24 Dec 2026). It's signed with
   Receptioner's upload key: Daisy Cube goes into the same Play account, Redium's (Maxim, 24 Dec 2026). The release account
   (`~/receptioner-google-play-releaser.json`) may release to the testing tracks and change the store page. Numbers 1 and 2 were
   sent on 24 Dec 2026, so the next bundle needs `bundleVersionCode` 3 (`Setup.Player`).
