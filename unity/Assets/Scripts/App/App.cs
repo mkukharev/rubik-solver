@@ -107,6 +107,7 @@ namespace Cubewise
             column.sizeDelta = new Vector2(1080, 0);
             Fit();
             Shop.Start();
+            Sound.Aloud();
             if (Auto || Tour) { Log(); StartCoroutine(Watch()); }
             /* A development build with a file called show in its folder, holding a page's name (home, look, real, done,
                play, or lesson and its number), opens straight at that page: how the shops' pictures are taken. A number

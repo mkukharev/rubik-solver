@@ -12,6 +12,14 @@ namespace Cubewise
         static readonly Dictionary<Kind, int> last = new Dictionary<Kind, int>();
         static AudioSource source;
 
+        /* an iPhone in Silent Mode plays them too, and the voice (Aloud.mm). The app's own switch still turns the sounds off */
+#if UNITY_IOS && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void CubewiseAloud();
+        public static void Aloud() => CubewiseAloud();
+#else
+        public static void Aloud() { }
+#endif
+
         public static void Play(Kind kind)
         {
             if (Save.Progress.quiet) return;

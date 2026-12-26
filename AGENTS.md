@@ -138,7 +138,10 @@ the Codex CLI's Sound tool: `art/sound/sounds.py` has the briefs, cuts and tunes
 Codex's hearing model mark them against another set without knowing which is which. All of one family: a marimba on one
 five-note scale (C D E G A), up for good, two low notes going gently down for "not that one", never a buzzer. The one
 voice is the phone's own (`Speak`): the loudspeaker on a line reads it out, and "Read to me" reads every line. Nothing
-is recorded and nothing is sent. The font is
+is recorded and nothing is sent. An iPhone in Silent Mode plays the sounds and the voice too (Maxim, 26 Dec 2026, who had
+taken the silence for a fault): `Aloud.mm`. The engine's own kind of sound is muted then, and it goes back to that after
+every phone call, so it's set again each time. The settings' own switch still turns the sounds off. The iOS simulator
+can't tell: the engine's build for it has no sound at all. The font is
 Nunito, a semibold and an extra bold cut from its one file (`scripts/fonts.py`, from `third_party/fonts`, under the Open
 Font License). Noto Sans is under the same licence; its four big files (`third_party/fonts/noto`, 50 MB) aren't kept
 with the project, and the script fetches one that's missing.
