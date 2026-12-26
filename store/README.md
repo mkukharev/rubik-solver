@@ -3,7 +3,7 @@
 What the App Store and Google Play ask for, ready to be put in. Written 21 Dec 2026; nothing here needed a picture
 generator. On 22 and 23 Dec 2026 the App Store's draft (version 1.0 then, 1.0.5 since 25 Dec) was filled in with the texts and pictures in all
 eleven languages, and both purchases with their names. Apple's 1.0.3 was submitted (Maxim, 24 Dec 2026)
-and taken out of review again on 25 Dec for 1.0.5, which isn't submitted yet: both purchases have to go in with it. Google
+and taken out of review again on 25 Dec for 1.0.5, which went in with both purchases the same day and comes out by itself once approved. Google
 has the bundle in internal testing, and the texts and pictures in all eleven languages (24 Dec 2026); nothing is public. Both
 purchases are there too, switched on, at US$2.99 and NZ$4.99.
 
