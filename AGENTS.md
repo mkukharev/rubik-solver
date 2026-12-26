@@ -132,8 +132,11 @@ open for everyone, paid or not.
   cube at the same place for a second while the light and the name come up. `First.mm` keeps an iPhone's start screen
   up until the app has drawn once, or there is a black second in between. Self-play and the tour skip the loading page.
 
-Everything drawn while the app is used, and every sound, is made in code (`Shapes`, `CubeMeshes`, `Sound`, the shaders
-in `Resources/Shaders`); only the icon and the first moment are pictures (`art`). The one
+Everything drawn while the app is used is made in code (`Shapes`, `CubeMeshes`, the shaders in `Resources/Shaders`); only
+the icon and the first moment are pictures (`art`). The sounds are files (`Resources/Sounds`), made since 26 Dec 2026 with
+the Codex CLI's Sound tool: `art/sound/sounds.py` has the briefs, cuts and tunes the takes (`art/sound/kept`), and has
+Codex's hearing model mark them against another set without knowing which is which. All of one family: a marimba on one
+five-note scale (C D E G A), up for good, two low notes going gently down for "not that one", never a buzzer. The one
 voice is the phone's own (`Speak`): the loudspeaker on a line reads it out, and "Read to me" reads every line. Nothing
 is recorded and nothing is sent. The font is
 Nunito, a semibold and an extra bold cut from its one file (`scripts/fonts.py`, from `third_party/fonts`, under the Open

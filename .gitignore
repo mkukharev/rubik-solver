@@ -17,3 +17,5 @@ __pycache__/
 # the shops' pictures are made by scripts/shots.sh and store/make.py: 180 MB, and made again in half an hour
 /store/shots/
 /store/pictures/
+# what Codex made for the sounds: the takes the app is made from are in art/sound/kept
+/art/sound/takes/
