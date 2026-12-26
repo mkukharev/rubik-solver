@@ -233,6 +233,10 @@ screen's size (`1248x1972`) shows the app as that screen would. It is not the ph
 
 ## Rules
 
+- **Pictures, sounds and voices are made with the Codex CLI** (Maxim, 26 Dec 2026), whenever the app needs them, and are
+  **as realistic as possible**: a picture with real materials and light, a sound like a recording of a real object, a
+  voice like a person speaking. Pictures: its image generation (`reports/Picture prompts.md`). Sounds:
+  `art/sound/sounds.py`. A voice: the same Sound tool; none is made yet, the phone's own reads the lines.
 - Names are whole words, as in mageholm.
 - A rule of the cube or of teaching goes in `Scripts/Cube` with a test. Randomness and the day are passed in.
 - Lines are short, say one thing, and never tell a child off. "One thing" is meant strictly (Maxim, 21 Dec 2026): a line that is
