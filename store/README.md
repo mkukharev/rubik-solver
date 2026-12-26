@@ -120,8 +120,8 @@ To be checked against the form as it is on the day; these follow from what the a
   both products ready to submit, and already gives the app their real prices (23 Dec 2026, on a simulator). To buy one
   there it needs a Sandbox tester on the iPhone, and Google's shop a license tester. A test build
   whose shop has nothing to sell still opens a course for free, "(test)" on the key; a release build never does.
-- **Apple has six builds**, five sent on 23 Dec 2026 and 1.0.5 (6) on 25 Dec, with `scripts/release.sh upload` and all in TestFlight, where Maxim is
-  the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3), 1.0.2 (4), 1.0.3 (5) and 1.0.5 (6); 1.0.4 was
+- **Apple has seven builds**, five sent on 23 Dec 2026, 1.0.5 (6) on 25 Dec and 1.0.6 (7), the recorded sounds, on 26 Dec, with `scripts/release.sh upload` and all in TestFlight, where Maxim is
+  the one tester: 1.0 (1), 1.0 (2), 1.0.1 (3), 1.0.2 (4), 1.0.3 (5), 1.0.5 (6) and 1.0.6 (7); 1.0.4 was
   Android's alone. The draft in App Store Connect is version 1.0.5 with build 6. Both shops' pages have had the
   wording mended on 25 Dec since that day, and were compared with these files: texts and pictures the same in all eleven
   languages. The pictures were taken from a development build (they show nothing that a release build wouldn't).
